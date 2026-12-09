@@ -6,16 +6,15 @@
   "use strict";
 
   const STORAGE_KEY = "critter_multiply_save_v1";
-  const QUESTIONS_PER_ROUND = 10;
 
   // ---------------------------------------------------------
-  // 12 Adorable Custom SVG Critters
+  // 12 Adorable Custom SVG Critters (Unlock every 2–3 rounds!)
   // ---------------------------------------------------------
   const CRITTERS = [
     {
       id: "axolotl",
       name: "Pip the Axolotl",
-      starsNeeded: 0,
+      roundsNeeded: 0,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g stroke="#d85a8a" stroke-width="5" stroke-linecap="round">
           <line x1="25" y1="45" x2="10" y2="34"/>
@@ -39,7 +38,7 @@
     {
       id: "bunny",
       name: "Mochi the Bunny",
-      starsNeeded: 5,
+      roundsNeeded: 2,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="42" cy="30" rx="11" ry="25" transform="rotate(-10 42 30)" fill="#fff5e6" stroke="#d9c3a9" stroke-width="3"/>
         <ellipse cx="42" cy="32" rx="5.5" ry="16" transform="rotate(-10 42 32)" fill="#ffc2d1"/>
@@ -59,7 +58,7 @@
     {
       id: "fox",
       name: "Rusty the Fox",
-      starsNeeded: 10,
+      roundsNeeded: 5,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="26,52 30,16 54,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="32,46 34,25 48,39" fill="#ffe4cc"/>
@@ -78,7 +77,7 @@
     {
       id: "frog",
       name: "Hopper the Frog",
-      starsNeeded: 15,
+      roundsNeeded: 7,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="38" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
         <circle cx="82" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
@@ -98,7 +97,7 @@
     {
       id: "owl",
       name: "Hoot the Starry Owl",
-      starsNeeded: 20,
+      roundsNeeded: 10,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="30,36 24,18 46,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="90,36 96,18 74,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
@@ -117,7 +116,7 @@
     {
       id: "panda",
       name: "Bamboo the Panda",
-      starsNeeded: 25,
+      roundsNeeded: 12,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="31" cy="34" r="13" fill="#2d3748"/>
         <circle cx="89" cy="34" r="13" fill="#2d3748"/>
@@ -137,7 +136,7 @@
     {
       id: "duck",
       name: "Sunny the Duckling",
-      starsNeeded: 30,
+      roundsNeeded: 15,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <path d="M55 24 Q60 12 66 24 Q72 16 70 28" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/>
         <circle cx="60" cy="64" r="36" fill="#ffe156" stroke="#ebb200" stroke-width="3"/>
@@ -154,7 +153,7 @@
     {
       id: "octopus",
       name: "Coral the Octopus",
-      starsNeeded: 35,
+      roundsNeeded: 17,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g fill="#ff758f" stroke="#d94b68" stroke-width="2.5">
           <ellipse cx="30" cy="92" rx="10" ry="7" transform="rotate(-25 30 92)"/>
@@ -175,7 +174,7 @@
     {
       id: "dragon",
       name: "Ember the Baby Dragon",
-      starsNeeded: 40,
+      roundsNeeded: 20,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="34,36 26,16 46,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
         <polygon points="86,36 94,16 74,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
@@ -193,7 +192,7 @@
     {
       id: "unicorn",
       name: "Cloud the Unicorn",
-      starsNeeded: 45,
+      roundsNeeded: 22,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="60,8 51,38 69,38" fill="#ffd166" stroke="#e0a400" stroke-width="2.5" stroke-linejoin="round"/>
         <ellipse cx="36" cy="40" rx="9" ry="16" transform="rotate(-24 36 40)" fill="#fff" stroke="#d9c9f0" stroke-width="3"/>
@@ -212,7 +211,7 @@
     {
       id: "penguin",
       name: "Pebble the Penguin",
-      starsNeeded: 50,
+      roundsNeeded: 25,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="60" cy="64" rx="36" ry="38" fill="#3a506b" stroke="#253652" stroke-width="3"/>
         <path d="M32 68 Q34 42 50 48 Q60 54 70 48 Q86 42 88 68 Q88 96 60 98 Q32 96 32 68 Z" fill="#ffffff"/>
@@ -228,7 +227,7 @@
     {
       id: "spacecat",
       name: "Cosmo the Space Cat",
-      starsNeeded: 55,
+      roundsNeeded: 27,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="28,50 32,20 52,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="92,50 88,20 68,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
@@ -616,11 +615,14 @@
 
   let selectedTables = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   let playMode = "choice"; // "choice" | "type"
+  let sessionMinutes = 10; // Default 10-minute practice round
   let previousScreen = "home";
 
-  // Active Round State
-  let roundQuestions = [];
-  let currentIndex = 0;
+  // Active Timed Practice Session State
+  let questionQueue = [];
+  let currentQuestion = null;
+  let lastQuestionKey = "";
+  let questionsSolvedInRound = 0;
   let currentSolved = false;
   let currentMissed = false;
   let roundFirstTryWins = 0;
@@ -630,9 +632,16 @@
   let prevUnlockedCount = 1;
   let shopCategory = "all";
 
+  let sessionTotalSec = 600;
+  let sessionElapsedSec = 0;
+  let sessionTimerId = null;
+  let sessionPaused = false;
+  let sessionTimeUp = false;
+
   function loadSave() {
     const fallback = {
       totalStars: 0,
+      completedRounds: 0,
       coins: 5, // Welcome gift so students can try the shop right away!
       tableStars: {},
       activeBuddyId: "axolotl",
@@ -645,12 +654,14 @@
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       const totalStars = Number(parsed.totalStars) || 0;
+      const completedRounds = Number(parsed.completedRounds) || 0;
       const coins =
         typeof parsed.coins === "number" && !Number.isNaN(parsed.coins)
           ? parsed.coins
           : totalStars * 2 + 5;
       return {
         totalStars,
+        completedRounds,
         coins,
         tableStars: parsed.tableStars && typeof parsed.tableStars === "object" ? parsed.tableStars : {},
         activeBuddyId: parsed.activeBuddyId || "axolotl",
@@ -672,7 +683,7 @@
   }
 
   function getUnlockedCritters() {
-    return CRITTERS.filter((c) => saveData.totalStars >= c.starsNeeded);
+    return CRITTERS.filter((c) => saveData.completedRounds >= c.roundsNeeded);
   }
 
   function getActiveBuddy() {
@@ -861,11 +872,19 @@
 
   const elTableGrid = document.getElementById("table-grid");
   const elSelectionHint = document.getElementById("selection-hint");
-  const presetChips = document.querySelectorAll(".preset-chip");
+  const presetChips = document.querySelectorAll(".preset-chip:not(.duration-chip)");
+  const durationChips = document.querySelectorAll(".duration-chip");
   const modeBtns = document.querySelectorAll(".mode-btn");
+  const elStartBtn = document.getElementById("btn-start");
 
-  const elProgressDots = document.getElementById("progress-dots");
-  const elProgressLabel = document.getElementById("progress-label");
+  const elSessionBarFill = document.getElementById("session-bar-fill");
+  const elSessionTimeLabel = document.getElementById("session-time-label");
+  const elSessionSolvedPill = document.getElementById("session-solved-pill");
+  const elPauseBtn = document.getElementById("btn-pause");
+  const elResumeBtn = document.getElementById("btn-resume");
+  const elPauseBanner = document.getElementById("pause-banner");
+  const elWrapUpBanner = document.getElementById("wrap-up-banner");
+  const elGameCard = document.querySelector(".game-card");
   const elSpeechBubble = document.getElementById("speech-bubble");
   const elFactorA = document.getElementById("factor-a");
   const elFactorB = document.getElementById("factor-b");
@@ -892,6 +911,9 @@
   const elUnlockBanner = document.getElementById("unlock-banner");
   const elUnlockSvg = document.getElementById("unlock-critter-svg");
   const elUnlockName = document.getElementById("unlock-critter-name");
+  const elNextCritterBox = document.getElementById("next-critter-progress");
+  const elNextCritterText = document.getElementById("next-critter-text");
+  const elNextCritterFill = document.getElementById("next-critter-fill");
   const elTrickyReview = document.getElementById("tricky-review");
   const elTrickyList = document.getElementById("tricky-list");
 
@@ -902,6 +924,9 @@
   // Screen Navigation & Header Updates
   // ---------------------------------------------------------
   function showScreen(name) {
+    if (name !== "play") {
+      stopSessionTimer();
+    }
     Object.entries(screens).forEach(([key, sec]) => {
       sec.classList.toggle("active", key === name);
     });
@@ -1014,6 +1039,18 @@
     });
   });
 
+  durationChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      playTapSound();
+      sessionMinutes = Number(chip.dataset.minutes) || 10;
+      durationChips.forEach((c) => c.classList.toggle("active", c === chip));
+      const labelSpan = elStartBtn.querySelector("span");
+      if (labelSpan) {
+        labelSpan.textContent = `Start ${sessionMinutes}-Minute Practice!`;
+      }
+    });
+  });
+
   modeBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       playTapSound();
@@ -1023,15 +1060,14 @@
   });
 
   // ---------------------------------------------------------
-  // Question Generator (1–12 Facts)
+  // Continuous Question Queue (1–12 Facts)
   // ---------------------------------------------------------
-  function generateRoundQuestions() {
+  function refillQuestionQueue() {
     const tables = Array.from(selectedTables);
     const pool = [];
 
     for (const t of tables) {
       for (let other = 1; other <= 12; other++) {
-        // Randomly display t × other or other × t so students practice both orders
         const flip = Math.random() < 0.5;
         const a = flip ? other : t;
         const b = flip ? t : other;
@@ -1039,31 +1075,30 @@
       }
     }
 
-    // Shuffle pool (Fisher-Yates)
+    // Fisher-Yates shuffle
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
 
-    const picked = [];
-    const seenKeys = new Set();
+    questionQueue.push(...pool);
+  }
 
-    for (const q of pool) {
-      const key = `${Math.min(q.a, q.b)}x${Math.max(q.a, q.b)}`;
-      if (!seenKeys.has(key) || tables.length === 1) {
-        seenKeys.add(key);
-        picked.push(q);
-      }
-      if (picked.length === QUESTIONS_PER_ROUND) break;
+  function pullNextQuestion() {
+    if (questionQueue.length < 3) {
+      refillQuestionQueue();
     }
+    let next = questionQueue.shift();
+    let key = `${Math.min(next.a, next.b)}x${Math.max(next.a, next.b)}`;
 
-    // Fallback if somehow fewer than 10
-    while (picked.length < QUESTIONS_PER_ROUND) {
-      const q = pool[Math.floor(Math.random() * pool.length)];
-      picked.push({ ...q });
+    // Avoid repeating the exact same fact back-to-back
+    if (key === lastQuestionKey && questionQueue.length > 0) {
+      questionQueue.push(next);
+      next = questionQueue.shift();
+      key = `${Math.min(next.a, next.b)}x${Math.max(next.a, next.b)}`;
     }
-
-    return picked;
+    lastQuestionKey = key;
+    return next;
   }
 
   function generateChoices(a, b, correct) {
@@ -1111,38 +1146,80 @@
   }
 
   // ---------------------------------------------------------
-  // Start & Render Gameplay
+  // Calm Practice Timer & Gameplay
   // ---------------------------------------------------------
+  function stopSessionTimer() {
+    if (sessionTimerId) {
+      clearInterval(sessionTimerId);
+      sessionTimerId = null;
+    }
+  }
+
+  function updateSessionUI() {
+    const pct = Math.min(100, Math.round((sessionElapsedSec / sessionTotalSec) * 100));
+    elSessionBarFill.style.width = `${pct}%`;
+
+    const remainingSec = Math.max(0, sessionTotalSec - sessionElapsedSec);
+    if (sessionTimeUp || remainingSec === 0) {
+      elSessionTimeLabel.textContent = "Final problem!";
+    } else if (remainingSec < 60) {
+      elSessionTimeLabel.textContent = "Almost done!";
+    } else {
+      const minsLeft = Math.ceil(remainingSec / 60);
+      elSessionTimeLabel.textContent = `${minsLeft} min left`;
+    }
+
+    elSessionSolvedPill.textContent = `⭐ ${questionsSolvedInRound} solved`;
+  }
+
+  function setSessionPaused(paused) {
+    sessionPaused = paused;
+    elPauseBanner.classList.toggle("hidden", !paused);
+    elGameCard.classList.toggle("is-paused", paused);
+    elPauseBtn.textContent = paused ? "▶️ Resume" : "⏸️ Pause";
+  }
+
+  function startSessionTimer() {
+    stopSessionTimer();
+    sessionTimerId = setInterval(() => {
+      if (sessionPaused || sessionTimeUp) return;
+      sessionElapsedSec += 1;
+      if (sessionElapsedSec >= sessionTotalSec) {
+        sessionTimeUp = true;
+        stopSessionTimer();
+        elWrapUpBanner.textContent = `🌟 Awesome ${sessionMinutes} minutes! Finish this last problem to collect your round rewards!`;
+        if (currentSolved) {
+          elNextBtn.textContent = "See My Rewards! 🎉";
+        } else {
+          elWrapUpBanner.classList.remove("hidden");
+        }
+      }
+      updateSessionUI();
+    }, 1000);
+  }
+
   function startRound() {
     playTapSound();
-    roundQuestions = generateRoundQuestions();
-    currentIndex = 0;
+    questionQueue = [];
+    lastQuestionKey = "";
+    questionsSolvedInRound = 0;
     roundFirstTryWins = 0;
     roundStarsEarned = 0;
     roundCoinsEarned = 0;
     roundTrickyFacts = [];
     prevUnlockedCount = getUnlockedCritters().length;
 
+    sessionTotalSec = sessionMinutes * 60;
+    sessionElapsedSec = 0;
+    sessionTimeUp = false;
+    setSessionPaused(false);
+    elWrapUpBanner.classList.add("hidden");
+
     refreshHeaderAndBuddies();
     showScreen("play");
+    updateSessionUI();
+    startSessionTimer();
     renderCurrentQuestion();
-  }
-
-  function renderProgressDots() {
-    elProgressDots.innerHTML = "";
-    for (let i = 0; i < QUESTIONS_PER_ROUND; i++) {
-      const dot = document.createElement("span");
-      dot.className = "prog-dot";
-      if (i < currentIndex) {
-        dot.classList.add("done");
-        dot.textContent = "★";
-      } else if (i === currentIndex) {
-        dot.classList.add("current");
-        dot.textContent = "•";
-      }
-      elProgressDots.appendChild(dot);
-    }
-    elProgressLabel.textContent = `Question ${currentIndex + 1} of ${QUESTIONS_PER_ROUND}`;
   }
 
   function setSpeech(text, tone = "neutral") {
@@ -1153,11 +1230,12 @@
   }
 
   function renderCurrentQuestion() {
-    const q = roundQuestions[currentIndex];
+    const q = pullNextQuestion();
+    currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
 
-    renderProgressDots();
+    updateSessionUI();
 
     elFactorA.textContent = String(q.a);
     elFactorB.textContent = String(q.b);
@@ -1172,7 +1250,7 @@
     // Reset Next Button
     elNextRow.classList.add("hidden");
 
-    const introMsg = INTRO_MESSAGES[currentIndex % INTRO_MESSAGES.length];
+    const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
     setSpeech(introMsg, "neutral");
 
     if (playMode === "choice") {
@@ -1270,6 +1348,7 @@
     saveData.totalStars += 1;
     saveData.coins += coinsWon;
     saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+    questionsSolvedInRound += 1;
     roundStarsEarned += 1;
     roundCoinsEarned += coinsWon;
 
@@ -1279,22 +1358,14 @@
 
     persistSave();
     refreshHeaderAndBuddies();
+    updateSessionUI();
 
     const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
     setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer}) +${coinsWon} 🪙`, "success");
 
     // Update next button text
-    elNextBtn.textContent =
-      currentIndex + 1 >= QUESTIONS_PER_ROUND ? "See My Rewards! 🎉" : "Next Question →";
+    elNextBtn.textContent = sessionTimeUp ? "See My Rewards! 🎉" : "Next Question →";
     elNextRow.classList.remove("hidden");
-
-    // Mark current dot done
-    const dots = elProgressDots.querySelectorAll(".prog-dot");
-    if (dots[currentIndex]) {
-      dots[currentIndex].classList.remove("current");
-      dots[currentIndex].classList.add("done");
-      dots[currentIndex].textContent = "★";
-    }
   }
 
   function handleWrongAttempt(q) {
@@ -1308,12 +1379,12 @@
   }
 
   function checkTypedAnswer() {
-    if (currentSolved) return;
+    if (currentSolved || sessionPaused) return;
     const raw = elTypeInput.value.trim();
     if (!raw) return;
 
     const val = parseInt(raw, 10);
-    const q = roundQuestions[currentIndex];
+    const q = currentQuestion;
 
     if (val === q.answer) {
       elTypeInput.disabled = true;
@@ -1331,8 +1402,7 @@
 
   function advanceQuestion() {
     playTapSound();
-    if (currentIndex + 1 < QUESTIONS_PER_ROUND) {
-      currentIndex += 1;
+    if (!sessionTimeUp) {
       renderCurrentQuestion();
     } else {
       showCelebrationScreen();
@@ -1343,39 +1413,57 @@
   // Celebration Screen
   // ---------------------------------------------------------
   function showCelebrationScreen() {
+    stopSessionTimer();
     playCelebrateSound();
     launchConfetti(90);
 
-    // Bonus 5 coins for finishing the round!
-    saveData.coins += 5;
-    roundCoinsEarned += 5;
+    // Record completed practice round + bonus 10 shop coins!
+    saveData.completedRounds += 1;
+    saveData.coins += 10;
+    roundCoinsEarned += 10;
     persistSave();
     refreshHeaderAndBuddies();
 
-    elRoundStarsEarned.textContent = `+${roundStarsEarned} ⭐`;
+    elRoundStarsEarned.textContent = `${questionsSolvedInRound} ⭐`;
     elRoundCoinsEarned.textContent = `+${roundCoinsEarned} 🪙`;
-    elRoundFirstTry.textContent = `${roundFirstTryWins} / ${QUESTIONS_PER_ROUND}`;
+    elRoundFirstTry.textContent = `${roundFirstTryWins} / ${questionsSolvedInRound}`;
 
-    if (roundFirstTryWins === QUESTIONS_PER_ROUND) {
-      elCelebrateTitle.textContent = "Perfect Round! Math Champion!";
-      elCelebrateSubtitle.textContent = "You got every single fact on your very first try!";
-    } else if (roundFirstTryWins >= 7) {
+    const ratio = questionsSolvedInRound > 0 ? roundFirstTryWins / questionsSolvedInRound : 1;
+    if (ratio >= 0.9 && questionsSolvedInRound > 0) {
+      elCelebrateTitle.textContent = `Awesome ${sessionMinutes}-Minute Practice!`;
+      elCelebrateSubtitle.textContent = `You practiced for ${sessionMinutes} minutes and solved ${questionsSolvedInRound} multiplication facts!`;
+    } else if (ratio >= 0.65) {
       elCelebrateTitle.textContent = "Superstar Effort!";
-      elCelebrateSubtitle.textContent = "You worked carefully and solved all 10 multiplication facts!";
+      elCelebrateSubtitle.textContent = `You stayed focused for ${sessionMinutes} minutes and completed Round #${saveData.completedRounds}!`;
     } else {
       elCelebrateTitle.textContent = "Awesome Stick-With-It Power!";
-      elCelebrateSubtitle.textContent = "You kept trying and finished all 10 facts — that's how math muscles grow!";
+      elCelebrateSubtitle.textContent = `You kept trying all ${sessionMinutes} minutes — that's how math muscles grow!`;
     }
 
-    // Check if a new critter was unlocked during this round
+    // Check if a new critter was unlocked on this round (every 2-3 rounds!)
     const unlockedNow = getUnlockedCritters();
     if (unlockedNow.length > prevUnlockedCount) {
       const newest = unlockedNow[unlockedNow.length - 1];
-      elUnlockSvg.innerHTML = newest.svg;
+      elUnlockSvg.innerHTML = renderCritterSvg(newest, false);
       elUnlockName.textContent = newest.name;
       elUnlockBanner.classList.remove("hidden");
+      elNextCritterBox.classList.add("hidden");
     } else {
       elUnlockBanner.classList.add("hidden");
+      const nextLocked = CRITTERS.find((c) => saveData.completedRounds < c.roundsNeeded);
+      if (nextLocked) {
+        const prevThreshold = unlockedNow[unlockedNow.length - 1].roundsNeeded;
+        const roundsLeft = nextLocked.roundsNeeded - saveData.completedRounds;
+        const span = Math.max(1, nextLocked.roundsNeeded - prevThreshold);
+        const doneInSpan = saveData.completedRounds - prevThreshold;
+        const pct = Math.min(100, Math.round((doneInSpan / span) * 100));
+
+        elNextCritterText.textContent = `🐾 ${roundsLeft} more practice ${roundsLeft === 1 ? "round" : "rounds"} until a new critter friend joins your sticker book!`;
+        elNextCritterFill.style.width = `${Math.max(12, pct)}%`;
+        elNextCritterBox.classList.remove("hidden");
+      } else {
+        elNextCritterBox.classList.add("hidden");
+      }
     }
 
     // Show facts they practiced extra on
@@ -1402,23 +1490,23 @@
   function renderCritterBook() {
     const unlocked = getUnlockedCritters();
     const activeBuddy = getActiveBuddy();
-    elCritterProgressText.textContent = `${unlocked.length} of ${CRITTERS.length} Critters Unlocked`;
+    elCritterProgressText.textContent = `${unlocked.length} of ${CRITTERS.length} Critters • ${saveData.completedRounds} ${saveData.completedRounds === 1 ? "Round" : "Rounds"} Done`;
 
     elCritterGrid.innerHTML = "";
 
     CRITTERS.forEach((critter) => {
-      const isUnlocked = saveData.totalStars >= critter.starsNeeded;
+      const isUnlocked = saveData.completedRounds >= critter.roundsNeeded;
       const isActive = isUnlocked && activeBuddy.id === critter.id;
 
       const tile = document.createElement("div");
       tile.className = "critter-tile " + (isUnlocked ? "unlocked" : "locked") + (isActive ? " active-buddy" : "");
 
-      const starsLeft = Math.max(0, critter.starsNeeded - saveData.totalStars);
+      const roundsLeft = Math.max(0, critter.roundsNeeded - saveData.completedRounds);
       const statusText = isActive
         ? "Your Study Buddy!"
         : isUnlocked
         ? "Tap to choose buddy"
-        : `Unlock at ${critter.starsNeeded} ⭐ (${starsLeft} more)`;
+        : `Unlock after ${critter.roundsNeeded} rounds (${roundsLeft} more)`;
 
       tile.innerHTML = `
         ${isActive ? `<span class="active-tag">Buddy ★</span>` : ""}
@@ -1696,6 +1784,16 @@
   });
 
   elNextBtn.addEventListener("click", advanceQuestion);
+
+  elPauseBtn.addEventListener("click", () => {
+    playTapSound();
+    setSessionPaused(!sessionPaused);
+  });
+
+  elResumeBtn.addEventListener("click", () => {
+    playTapSound();
+    setSessionPaused(false);
+  });
 
   elSubmitType.addEventListener("click", checkTypedAnswer);
 

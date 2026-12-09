@@ -66,7 +66,7 @@
           <div class="hero-buddy" id="home-buddy-svg" aria-hidden="true"></div>
           <div class="hero-text">
             <h1>Let's Practice Multiplication!</h1>
-            <p class="subtitle">Take your time — no timers, no rush. Pick your favorite numbers and collect adorable critter friends!</p>
+            <p class="subtitle">Practice at your own cozy pace — no speed pressure! Finish practice rounds to unlock new critter friends and earn coins for the shop.</p>
           </div>
         </div>
 
@@ -104,8 +104,17 @@
             </button>
           </div>
 
+          <div class="duration-picker">
+            <span class="duration-label">Practice Time:</span>
+            <div class="preset-row" role="group" aria-label="Practice session length">
+              <button class="preset-chip duration-chip" data-minutes="5" type="button">5 min</button>
+              <button class="preset-chip duration-chip active" data-minutes="10" type="button">10 min</button>
+              <button class="preset-chip duration-chip" data-minutes="15" type="button">15 min</button>
+            </div>
+          </div>
+
           <button id="btn-start" class="btn-primary btn-big">
-            <span>Start Adventure!</span>
+            <span>Start 10-Minute Practice!</span>
             <span class="btn-arrow" aria-hidden="true">🚀</span>
           </button>
         </div>
@@ -117,12 +126,28 @@
           <button id="btn-back-home" class="btn-soft">
             ← Change Tables
           </button>
-          <div class="progress-track" aria-label="Round progress">
-            <div id="progress-dots" class="progress-dots">
-              <!-- 10 stepping stone stars -->
+
+          <div class="session-status" aria-label="Practice time progress">
+            <div class="session-bar-wrap">
+              <div class="session-bar-track">
+                <div id="session-bar-fill" class="session-bar-fill" style="width: 0%"></div>
+              </div>
+              <span id="session-time-label" class="progress-label">10 min left</span>
             </div>
-            <span id="progress-label" class="progress-label">Question 1 of 10</span>
+            <span id="session-solved-pill" class="solved-mini-pill">⭐ 0 solved</span>
+            <button id="btn-pause" class="btn-pause" type="button" title="Pause practice">
+              ⏸️ Pause
+            </button>
           </div>
+        </div>
+
+        <div id="pause-banner" class="pause-banner hidden" role="status" aria-live="polite">
+          <span>Practice paused — take a breather whenever you need!</span>
+          <button id="btn-resume" class="btn-primary btn-resume" type="button">Resume ▶️</button>
+        </div>
+
+        <div id="wrap-up-banner" class="wrap-up-banner hidden" role="status" aria-live="polite">
+          🌟 Awesome 10 minutes! Finish this last problem to collect your round rewards!
         </div>
 
         <div class="game-card">
@@ -212,16 +237,24 @@
 
           <div class="celebrate-stats">
             <div class="big-stat">
-              <span class="big-stat-val" id="round-stars-earned">+10 ⭐</span>
-              <span class="big-stat-label">Stars Earned</span>
+              <span class="big-stat-val" id="round-stars-earned">0 ⭐</span>
+              <span class="big-stat-label">Facts Solved</span>
             </div>
             <div class="big-stat">
-              <span class="big-stat-val" id="round-coins-earned">+25 🪙</span>
+              <span class="big-stat-val" id="round-coins-earned">+10 🪙</span>
               <span class="big-stat-label">Shop Coins Earned</span>
             </div>
             <div class="big-stat">
-              <span class="big-stat-val" id="round-first-try">8 / 10</span>
+              <span class="big-stat-val" id="round-first-try">0 / 0</span>
               <span class="big-stat-label">First-Try Wins</span>
+            </div>
+          </div>
+
+          <!-- Next Critter Progress (shown when not unlocking this round) -->
+          <div id="next-critter-progress" class="next-critter-box hidden">
+            <p id="next-critter-text" class="next-critter-text"></p>
+            <div class="next-critter-bar">
+              <div id="next-critter-fill" class="next-critter-fill" style="width: 50%"></div>
             </div>
           </div>
 
@@ -272,7 +305,7 @@
         <div class="card critters-card">
           <div class="critters-intro">
             <h1>Your Critter Sticker Book</h1>
-            <p class="subtitle">Every 5 stars unlocks a new friend! Tap any unlocked critter to make them your study buddy.</p>
+            <p class="subtitle">Finish 2–3 practice rounds to unlock a new friend! Tap any unlocked critter to make them your study buddy.</p>
           </div>
           <div id="critter-grid" class="critter-grid">
             <!-- 12 critters populated by JS -->
