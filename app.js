@@ -1306,13 +1306,7 @@
       btn.dataset.table = String(n);
       btn.setAttribute("aria-pressed", String(selectedTables.has(n)));
 
-      const stars = saveData.tableStars[n] || 0;
-      const starLabel = stars > 0 ? `⭐ ${stars}` : "×" + n;
-
-      btn.innerHTML = `
-        <span class="table-btn-num">×${n}</span>
-        <span class="table-btn-stars">${stars > 0 ? `⭐ ${stars}` : "Ready"}</span>
-      `;
+      btn.innerHTML = `<span class="table-btn-num">×${n}</span>`;
 
       btn.addEventListener("click", () => {
         playTapSound();
