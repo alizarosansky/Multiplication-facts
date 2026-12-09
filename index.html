@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critter Multiply! — Fun 1–12 Multiplication Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Decorative floating background shapes -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <!-- Confetti canvas for celebrations -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button id="btn-home" class="brand-btn" title="Back to Home">
+        <span class="brand-icon" aria-hidden="true">🌟</span>
+        <span class="brand-title">Critter Multiply!</span>
+      </button>
+
+      <div class="top-controls">
+        <div class="stat-pill star-pill" title="Total Stars Earned">
+          <span class="pill-icon" aria-hidden="true">⭐</span>
+          <span id="total-stars">0</span>
+        </div>
+
+        <div class="stat-pill coin-pill" title="Critter Coins to Spend in the Shop">
+          <span class="pill-icon" aria-hidden="true">🪙</span>
+          <span id="total-coins">5</span>
+        </div>
+
+        <button id="btn-shop" class="nav-pill shop-nav-pill" title="Open Critter Shop">
+          <span class="pill-icon" aria-hidden="true">🛍️</span>
+          <span class="pill-label">Shop</span>
+        </button>
+
+        <button id="btn-critters" class="nav-pill" title="Open Critter Sticker Book">
+          <span class="pill-icon" aria-hidden="true">🐾</span>
+          <span class="pill-label">Critters</span>
+          <span id="critter-count-badge" class="mini-badge">1/12</span>
+        </button>
+
+        <button id="btn-sound" class="icon-pill" title="Toggle Sound Effects" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-stage">
+      <!-- SCREEN 1: HOME / SETUP -->
+      <section id="screen-home" class="screen active" aria-label="Choose your practice">
+        <div class="hero-card">
+          <div class="hero-buddy" id="home-buddy-svg" aria-hidden="true"></div>
+          <div class="hero-text">
+            <h1>Let's Practice Multiplication!</h1>
+            <p class="subtitle">Take your time — no timers, no rush. Pick your favorite numbers and collect adorable critter friends!</p>
+          </div>
+        </div>
+
+        <!-- Quick Presets + Number Picker -->
+        <div class="card setup-card">
+          <div class="section-header">
+            <h2>1. Pick Your Times Tables (1–12)</h2>
+            <div class="preset-row">
+              <button class="preset-chip" data-preset="easy">Warm-Up (1–5)</button>
+              <button class="preset-chip" data-preset="mid">Middle (6–9)</button>
+              <button class="preset-chip" data-preset="hard">Challenge (10–12)</button>
+              <button class="preset-chip active" data-preset="all">All (1–12)</button>
+            </div>
+          </div>
+
+          <div id="table-grid" class="table-grid" role="group" aria-label="Times tables 1 to 12">
+            <!-- Populated by JS -->
+          </div>
+          <p class="selection-hint" id="selection-hint">Practicing all tables from 1 to 12!</p>
+        </div>
+
+        <!-- Mode Picker + Start -->
+        <div class="card mode-card">
+          <h2>2. How Do You Want to Play?</h2>
+          <div class="mode-options">
+            <button class="mode-btn active" data-mode="choice">
+              <span class="mode-emoji" aria-hidden="true">🫧</span>
+              <span class="mode-name">Pick a Bubble</span>
+              <span class="mode-desc">Choose from 4 friendly answers</span>
+            </button>
+            <button class="mode-btn" data-mode="type">
+              <span class="mode-emoji" aria-hidden="true">🔢</span>
+              <span class="mode-name">Type It In</span>
+              <span class="mode-desc">Use the number pad or keyboard</span>
+            </button>
+          </div>
+
+          <button id="btn-start" class="btn-primary btn-big">
+            <span>Start Adventure!</span>
+            <span class="btn-arrow" aria-hidden="true">🚀</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: GAMEPLAY -->
+      <section id="screen-play" class="screen" aria-label="Multiplication practice">
+        <div class="play-header">
+          <button id="btn-back-home" class="btn-soft">
+            ← Change Tables
+          </button>
+          <div class="progress-track" aria-label="Round progress">
+            <div id="progress-dots" class="progress-dots">
+              <!-- 10 stepping stone stars -->
+            </div>
+            <span id="progress-label" class="progress-label">Question 1 of 10</span>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <!-- Buddy + Encouraging Speech Bubble -->
+          <div class="buddy-row">
+            <div id="play-buddy-svg" class="play-buddy" aria-hidden="true"></div>
+            <div id="speech-bubble" class="speech-bubble" role="status" aria-live="polite">
+              You've got this! Take all the time you need.
+            </div>
+          </div>
+
+          <!-- The Multiplication Problem -->
+          <div class="equation-box" aria-live="polite">
+            <span id="factor-a" class="eq-num">4</span>
+            <span class="eq-op">×</span>
+            <span id="factor-b" class="eq-num">6</span>
+            <span class="eq-op">=</span>
+            <span id="answer-slot" class="eq-slot">?</span>
+          </div>
+
+          <!-- Visual Array / Skip-Counting Hint Area -->
+          <div class="hint-controls">
+            <button id="btn-hint" class="btn-hint" type="button">
+              <span aria-hidden="true">💡</span> Show Visual Helper
+            </button>
+          </div>
+
+          <div id="hint-panel" class="hint-panel hidden" aria-live="polite">
+            <p id="hint-caption" class="hint-caption"></p>
+            <div id="hint-array" class="hint-array"></div>
+            <p id="hint-skip" class="hint-skip"></p>
+          </div>
+
+          <!-- Multiple Choice Input -->
+          <div id="choice-container" class="choice-grid">
+            <!-- 4 choice buttons populated by JS -->
+          </div>
+
+          <!-- Type-It-In Input -->
+          <div id="type-container" class="type-area hidden">
+            <div class="type-display-row">
+              <input
+                id="type-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="3"
+                autocomplete="off"
+                placeholder="?"
+                aria-label="Type your answer"
+              />
+              <button id="btn-submit-type" class="btn-primary btn-check" type="button">
+                Check! ✓
+              </button>
+            </div>
+            <div class="numpad" role="group" aria-label="Number pad">
+              <button class="num-key" data-key="1">1</button>
+              <button class="num-key" data-key="2">2</button>
+              <button class="num-key" data-key="3">3</button>
+              <button class="num-key" data-key="4">4</button>
+              <button class="num-key" data-key="5">5</button>
+              <button class="num-key" data-key="6">6</button>
+              <button class="num-key" data-key="7">7</button>
+              <button class="num-key" data-key="8">8</button>
+              <button class="num-key" data-key="9">9</button>
+              <button class="num-key num-key-action" data-key="clear">Clear</button>
+              <button class="num-key" data-key="0">0</button>
+              <button class="num-key num-key-action" data-key="back">⌫</button>
+            </div>
+          </div>
+
+          <!-- Next Question Button (shown briefly or if student wants to inspect) -->
+          <div id="next-row" class="next-row hidden">
+            <button id="btn-next" class="btn-primary btn-next" type="button">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: ROUND CELEBRATION -->
+      <section id="screen-celebrate" class="screen" aria-label="Round complete celebration">
+        <div class="card celebrate-card">
+          <div class="celebrate-stars" aria-hidden="true">🌟 🎉 🌟</div>
+          <h1 id="celebrate-title">Superstar Effort!</h1>
+          <p id="celebrate-subtitle" class="subtitle">You finished all 10 multiplication facts!</p>
+
+          <div class="celebrate-stats">
+            <div class="big-stat">
+              <span class="big-stat-val" id="round-stars-earned">+10 ⭐</span>
+              <span class="big-stat-label">Stars Earned</span>
+            </div>
+            <div class="big-stat">
+              <span class="big-stat-val" id="round-coins-earned">+25 🪙</span>
+              <span class="big-stat-label">Shop Coins Earned</span>
+            </div>
+            <div class="big-stat">
+              <span class="big-stat-val" id="round-first-try">8 / 10</span>
+              <span class="big-stat-label">First-Try Wins</span>
+            </div>
+          </div>
+
+          <!-- New Critter Unlock Banner (shown when a new critter is unlocked) -->
+          <div id="unlock-banner" class="unlock-banner hidden">
+            <div id="unlock-critter-svg" class="unlock-critter-svg"></div>
+            <div class="unlock-text">
+              <span class="unlock-tag">NEW CRITTER FRIEND!</span>
+              <h3 id="unlock-critter-name">Pip the Axolotl</h3>
+              <p id="unlock-critter-msg">Joined your sticker book!</p>
+            </div>
+          </div>
+
+          <!-- Review tricky facts if any -->
+          <div id="tricky-review" class="tricky-review hidden">
+            <h3>Facts You Learned Today</h3>
+            <div id="tricky-list" class="tricky-list"></div>
+          </div>
+
+          <div class="celebrate-actions">
+            <button id="btn-play-again" class="btn-primary btn-big">
+              Play Another Round! 🎈
+            </button>
+            <button id="btn-celebrate-shop" class="btn-soft">
+              Visit Critter Shop 🛍️
+            </button>
+            <button id="btn-view-critters" class="btn-soft">
+              Visit Critter Book 🐾
+            </button>
+            <button id="btn-celebrate-home" class="btn-soft">
+              Pick New Tables
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: CRITTER STICKER BOOK -->
+      <section id="screen-critters" class="screen" aria-label="Critter sticker book">
+        <div class="play-header">
+          <button id="btn-critters-back" class="btn-soft">
+            ← Back
+          </button>
+          <div class="critter-progress-text" id="critter-progress-text">
+            1 of 12 Critters Unlocked
+          </div>
+        </div>
+
+        <div class="card critters-card">
+          <div class="critters-intro">
+            <h1>Your Critter Sticker Book</h1>
+            <p class="subtitle">Every 5 stars unlocks a new friend! Tap any unlocked critter to make them your study buddy.</p>
+          </div>
+          <div id="critter-grid" class="critter-grid">
+            <!-- 12 critters populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: CRITTER SHOP -->
+      <section id="screen-shop" class="screen" aria-label="Critter shop">
+        <div class="play-header">
+          <button id="btn-shop-back" class="btn-soft">
+            ← Back
+          </button>
+          <div class="shop-balance-pill">
+            <span aria-hidden="true">🪙</span>
+            <span id="shop-coin-balance">5</span>
+            <span id="shop-coin-label">Coins to Spend</span>
+          </div>
+        </div>
+
+        <!-- Live Buddy Dressing Room -->
+        <div class="card shop-stage-card">
+          <div class="shop-buddy-stage">
+            <div id="shop-buddy-svg" class="shop-buddy-preview"></div>
+            <div id="shop-hearts-layer" class="shop-hearts-layer" aria-hidden="true"></div>
+          </div>
+          <div class="shop-stage-info">
+            <div class="shop-stage-top">
+              <span class="shop-buddy-tag">Dressing Up</span>
+              <h1 id="shop-buddy-name">Pip the Axolotl</h1>
+            </div>
+            <p id="shop-speech" class="shop-speech">
+              Welcome to the Critter Shop! Buy hats, cool glasses, backdrops, or yummy treats with your coins!
+            </p>
+            <div class="shop-stage-actions">
+              <button id="btn-shop-switch-buddy" class="preset-chip" type="button">
+                🐾 Switch Animal
+              </button>
+              <button id="btn-shop-clear-outfit" class="preset-chip" type="button">
+                ✨ Take Off Outfit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shop Categories + Items -->
+        <div class="card shop-catalog-card">
+          <div class="shop-tabs" role="tablist" aria-label="Shop categories">
+            <button class="shop-tab active" data-category="all" role="tab" aria-selected="true">All Items</button>
+            <button class="shop-tab" data-category="hat" role="tab" aria-selected="false">🎩 Hats</button>
+            <button class="shop-tab" data-category="accessory" role="tab" aria-selected="false">🕶️ Style</button>
+            <button class="shop-tab" data-category="backdrop" role="tab" aria-selected="false">🌈 Backdrops</button>
+            <button class="shop-tab" data-category="treat" role="tab" aria-selected="false">🧁 Treats</button>
+          </div>
+          <div id="shop-grid" class="shop-grid">
+            <!-- Shop items populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
