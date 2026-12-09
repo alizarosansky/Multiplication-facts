@@ -1,11 +1,11 @@
 # Critter Multiply! 🌟
 
-A fun, stress-free, untimed 1–12 multiplication fact game for 3rd graders.
+A fun, stress-free 1–12 multiplication fact game for 3rd graders.
 
 ## Features
-- **No timers, zero pressure** — encouraging feedback and gentle retries
+- **Calm 10-minute practice rounds** (or 5 / 15 min) — gentle progress bar, pause button, and no frantic ticking countdowns
 - **Times tables 1–12** — pick individual tables or quick presets
 - **Two play modes** — Pick a Bubble (multiple choice) and Type It In (keypad + keyboard)
 - **Visual Array Helper** — color-coded dot groups and repeated addition hints
-- **12 Unlockable Critter Buddies** — earn stars to grow your Critter Sticker Book
-- **Critter Shop** — earn coins to buy hats, glasses, backdrops, and yummy treats for your animals
+- **12 Adoptable Critter Buddies** — spend stars ⭐ earned from practice to adopt new animal friends
+- **Personal Critter Boutiques** — each animal has its own unique outfits, backdrops, and treats (and outfits stay in that animal's own closet!)

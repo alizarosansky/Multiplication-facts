@@ -6,16 +6,18 @@
   "use strict";
 
   const STORAGE_KEY = "critter_multiply_save_v1";
-  const QUESTIONS_PER_ROUND = 10;
 
   // ---------------------------------------------------------
-  // 12 Adorable Custom SVG Critters
+  // 12 Adorable Custom SVG Critters (Adopt with Stars!)
+  // Each critter has its own unique curated outfit catalog.
   // ---------------------------------------------------------
   const CRITTERS = [
     {
       id: "axolotl",
-      name: "Pip the Axolotl",
-      starsNeeded: 0,
+      shortName: "Alex",
+      name: "Alex the Axolotl",
+      price: 0,
+      shopItemIds: ["hat-bubble", "hat-party", "hat-flower", "acc-starshades", "acc-pearl", "bg-coral", "bg-rainbow", "treat-cookie", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g stroke="#d85a8a" stroke-width="5" stroke-linecap="round">
           <line x1="25" y1="45" x2="10" y2="34"/>
@@ -38,8 +40,10 @@
     },
     {
       id: "bunny",
-      name: "Mochi the Bunny",
-      starsNeeded: 5,
+      shortName: "Bella",
+      name: "Bella the Bunny",
+      price: 40,
+      shopItemIds: ["hat-sunhat", "hat-flower", "hat-party", "acc-hearts", "acc-bowtie", "bg-meadow", "bg-clouds", "treat-cupcake", "treat-cookie"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="42" cy="30" rx="11" ry="25" transform="rotate(-10 42 30)" fill="#fff5e6" stroke="#d9c3a9" stroke-width="3"/>
         <ellipse cx="42" cy="32" rx="5.5" ry="16" transform="rotate(-10 42 32)" fill="#ffc2d1"/>
@@ -57,28 +61,30 @@
       </svg>`
     },
     {
-      id: "fox",
-      name: "Rusty the Fox",
-      starsNeeded: 10,
+      id: "duck",
+      shortName: "Daisy",
+      name: "Daisy the Duckling",
+      price: 80,
+      shopItemIds: ["hat-lily", "hat-cap", "hat-sunhat", "acc-shades", "acc-bowtie", "bg-meadow", "bg-rainbow", "treat-cookie", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="26,52 30,16 54,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="32,46 34,25 48,39" fill="#ffe4cc"/>
-        <polygon points="94,52 90,16 66,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="88,46 86,25 72,39" fill="#ffe4cc"/>
-        <ellipse cx="60" cy="68" rx="37" ry="32" fill="#ff8c42" stroke="#d96722" stroke-width="3"/>
-        <path d="M26 70 Q42 64 60 84 Q78 64 94 70 Q90 98 60 100 Q30 98 26 70 Z" fill="#fff7ee"/>
-        <circle cx="45" cy="62" r="5" fill="#253652"/>
-        <circle cx="75" cy="62" r="5" fill="#253652"/>
-        <circle cx="47" cy="60" r="1.8" fill="#fff"/>
-        <circle cx="77" cy="60" r="1.8" fill="#fff"/>
-        <ellipse cx="60" cy="74" rx="5.5" ry="4" fill="#253652"/>
-        <path d="M53 82 Q60 87 67 82" fill="none" stroke="#253652" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M55 24 Q60 12 66 24 Q72 16 70 28" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="64" r="36" fill="#ffe156" stroke="#ebb200" stroke-width="3"/>
+        <circle cx="45" cy="58" r="5.5" fill="#253652"/>
+        <circle cx="75" cy="58" r="5.5" fill="#253652"/>
+        <circle cx="47" cy="56" r="2" fill="#fff"/>
+        <circle cx="77" cy="56" r="2" fill="#fff"/>
+        <ellipse cx="35" cy="68" rx="6" ry="3.5" fill="#ff9e7d" opacity="0.7"/>
+        <ellipse cx="85" cy="68" rx="6" ry="3.5" fill="#ff9e7d" opacity="0.7"/>
+        <ellipse cx="60" cy="72" rx="14" ry="8" fill="#ff8c42" stroke="#d96722" stroke-width="2.5"/>
+        <path d="M52 72 Q60 77 68 72" fill="none" stroke="#a64308" stroke-width="2" stroke-linecap="round"/>
       </svg>`
     },
     {
       id: "frog",
-      name: "Hopper the Frog",
-      starsNeeded: 15,
+      shortName: "Freddie",
+      name: "Freddie the Frog",
+      price: 130,
+      shopItemIds: ["hat-lily", "hat-crown", "hat-cap", "acc-shades", "acc-bowtie", "bg-bamboo", "bg-rainbow", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="38" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
         <circle cx="82" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
@@ -96,28 +102,50 @@
       </svg>`
     },
     {
-      id: "owl",
-      name: "Hoot the Starry Owl",
-      starsNeeded: 20,
+      id: "fox",
+      shortName: "Felix",
+      name: "Felix the Fox",
+      price: 170,
+      shopItemIds: ["hat-beanie", "hat-pirate", "hat-cap", "acc-scarf", "acc-shades", "bg-forest", "bg-meadow", "treat-cookie", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="30,36 24,18 46,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="90,36 96,18 74,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
-        <ellipse cx="60" cy="66" rx="36" ry="38" fill="#8b7cf6" stroke="#6252cf" stroke-width="3"/>
-        <ellipse cx="60" cy="80" rx="22" ry="20" fill="#ede9fe"/>
-        <circle cx="45" cy="54" r="13" fill="#fff" stroke="#6252cf" stroke-width="2.5"/>
-        <circle cx="75" cy="54" r="13" fill="#fff" stroke="#6252cf" stroke-width="2.5"/>
-        <circle cx="46" cy="54" r="6" fill="#253652"/>
-        <circle cx="74" cy="54" r="6" fill="#253652"/>
-        <circle cx="48" cy="52" r="2.2" fill="#fff"/>
-        <circle cx="76" cy="52" r="2.2" fill="#fff"/>
-        <polygon points="54,62 66,62 60,72" fill="#ffbe0b" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M51 82 Q55 86 59 82 M61 82 Q65 86 69 82" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="26,52 30,16 54,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="32,46 34,25 48,39" fill="#ffe4cc"/>
+        <polygon points="94,52 90,16 66,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="88,46 86,25 72,39" fill="#ffe4cc"/>
+        <ellipse cx="60" cy="68" rx="37" ry="32" fill="#ff8c42" stroke="#d96722" stroke-width="3"/>
+        <path d="M26 70 Q42 64 60 84 Q78 64 94 70 Q90 98 60 100 Q30 98 26 70 Z" fill="#fff7ee"/>
+        <circle cx="45" cy="62" r="5" fill="#253652"/>
+        <circle cx="75" cy="62" r="5" fill="#253652"/>
+        <circle cx="47" cy="60" r="1.8" fill="#fff"/>
+        <circle cx="77" cy="60" r="1.8" fill="#fff"/>
+        <ellipse cx="60" cy="74" rx="5.5" ry="4" fill="#253652"/>
+        <path d="M53 82 Q60 87 67 82" fill="none" stroke="#253652" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: "penguin",
+      shortName: "Penny",
+      name: "Penny the Penguin",
+      price: 220,
+      shopItemIds: ["hat-beanie", "hat-chef", "hat-party", "acc-scarf", "acc-bowtie", "bg-snow", "bg-galaxy", "treat-cookie", "treat-cupcake"],
+      svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="64" rx="36" ry="38" fill="#3a506b" stroke="#253652" stroke-width="3"/>
+        <path d="M32 68 Q34 42 50 48 Q60 54 70 48 Q86 42 88 68 Q88 96 60 98 Q32 96 32 68 Z" fill="#ffffff"/>
+        <circle cx="46" cy="58" r="5" fill="#253652"/>
+        <circle cx="74" cy="58" r="5" fill="#253652"/>
+        <circle cx="48" cy="56" r="1.8" fill="#fff"/>
+        <circle cx="76" cy="56" r="1.8" fill="#fff"/>
+        <ellipse cx="38" cy="67" rx="5.5" ry="3.2" fill="#ffb3c6" opacity="0.75"/>
+        <ellipse cx="82" cy="67" rx="5.5" ry="3.2" fill="#ffb3c6" opacity="0.75"/>
+        <polygon points="52,65 68,65 60,76" fill="#ff9f1c" stroke="#d97b00" stroke-width="2" stroke-linejoin="round"/>
       </svg>`
     },
     {
       id: "panda",
-      name: "Bamboo the Panda",
-      starsNeeded: 25,
+      shortName: "Poppy",
+      name: "Poppy the Panda",
+      price: 260,
+      shopItemIds: ["hat-chef", "hat-sunhat", "hat-cap", "acc-scholar", "acc-scarf", "bg-bamboo", "bg-meadow", "treat-cookie", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="31" cy="34" r="13" fill="#2d3748"/>
         <circle cx="89" cy="34" r="13" fill="#2d3748"/>
@@ -135,26 +163,11 @@
       </svg>`
     },
     {
-      id: "duck",
-      name: "Sunny the Duckling",
-      starsNeeded: 30,
-      svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <path d="M55 24 Q60 12 66 24 Q72 16 70 28" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="60" cy="64" r="36" fill="#ffe156" stroke="#ebb200" stroke-width="3"/>
-        <circle cx="45" cy="58" r="5.5" fill="#253652"/>
-        <circle cx="75" cy="58" r="5.5" fill="#253652"/>
-        <circle cx="47" cy="56" r="2" fill="#fff"/>
-        <circle cx="77" cy="56" r="2" fill="#fff"/>
-        <ellipse cx="35" cy="68" rx="6" ry="3.5" fill="#ff9e7d" opacity="0.7"/>
-        <ellipse cx="85" cy="68" rx="6" ry="3.5" fill="#ff9e7d" opacity="0.7"/>
-        <ellipse cx="60" cy="72" rx="14" ry="8" fill="#ff8c42" stroke="#d96722" stroke-width="2.5"/>
-        <path d="M52 72 Q60 77 68 72" fill="none" stroke="#a64308" stroke-width="2" stroke-linecap="round"/>
-      </svg>`
-    },
-    {
       id: "octopus",
-      name: "Coral the Octopus",
-      starsNeeded: 35,
+      shortName: "Ollie",
+      name: "Ollie the Octopus",
+      price: 310,
+      shopItemIds: ["hat-pirate", "hat-bubble", "hat-crown", "acc-starshades", "acc-pearl", "bg-coral", "bg-galaxy", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g fill="#ff758f" stroke="#d94b68" stroke-width="2.5">
           <ellipse cx="30" cy="92" rx="10" ry="7" transform="rotate(-25 30 92)"/>
@@ -173,9 +186,32 @@
       </svg>`
     },
     {
+      id: "owl",
+      shortName: "Oliver",
+      name: "Oliver the Owl",
+      price: 350,
+      shopItemIds: ["hat-wizard", "hat-astronaut", "hat-crown", "acc-scholar", "acc-scarf", "bg-galaxy", "bg-forest", "treat-starberry", "treat-cookie"],
+      svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,36 24,18 46,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="90,36 96,18 74,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="66" rx="36" ry="38" fill="#8b7cf6" stroke="#6252cf" stroke-width="3"/>
+        <ellipse cx="60" cy="80" rx="22" ry="20" fill="#ede9fe"/>
+        <circle cx="45" cy="54" r="13" fill="#fff" stroke="#6252cf" stroke-width="2.5"/>
+        <circle cx="75" cy="54" r="13" fill="#fff" stroke="#6252cf" stroke-width="2.5"/>
+        <circle cx="46" cy="54" r="6" fill="#253652"/>
+        <circle cx="74" cy="54" r="6" fill="#253652"/>
+        <circle cx="48" cy="52" r="2.2" fill="#fff"/>
+        <circle cx="76" cy="52" r="2.2" fill="#fff"/>
+        <polygon points="54,62 66,62 60,72" fill="#ffbe0b" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M51 82 Q55 86 59 82 M61 82 Q65 86 69 82" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
       id: "dragon",
-      name: "Ember the Baby Dragon",
-      starsNeeded: 40,
+      shortName: "Dexter",
+      name: "Dexter the Dragon",
+      price: 400,
+      shopItemIds: ["hat-crown", "hat-wizard", "hat-pirate", "acc-starshades", "acc-scarf", "bg-galaxy", "bg-rainbow", "treat-starberry", "treat-cookie"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="34,36 26,16 46,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
         <polygon points="86,36 94,16 74,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
@@ -192,8 +228,10 @@
     },
     {
       id: "unicorn",
-      name: "Cloud the Unicorn",
-      starsNeeded: 45,
+      shortName: "Una",
+      name: "Una the Unicorn",
+      price: 450,
+      shopItemIds: ["hat-flower", "hat-bubble", "hat-party", "acc-hearts", "acc-pearl", "bg-clouds", "bg-rainbow", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="60,8 51,38 69,38" fill="#ffd166" stroke="#e0a400" stroke-width="2.5" stroke-linejoin="round"/>
         <ellipse cx="36" cy="40" rx="9" ry="16" transform="rotate(-24 36 40)" fill="#fff" stroke="#d9c9f0" stroke-width="3"/>
@@ -210,25 +248,11 @@
       </svg>`
     },
     {
-      id: "penguin",
-      name: "Pebble the Penguin",
-      starsNeeded: 50,
-      svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="60" cy="64" rx="36" ry="38" fill="#3a506b" stroke="#253652" stroke-width="3"/>
-        <path d="M32 68 Q34 42 50 48 Q60 54 70 48 Q86 42 88 68 Q88 96 60 98 Q32 96 32 68 Z" fill="#ffffff"/>
-        <circle cx="46" cy="58" r="5" fill="#253652"/>
-        <circle cx="74" cy="58" r="5" fill="#253652"/>
-        <circle cx="48" cy="56" r="1.8" fill="#fff"/>
-        <circle cx="76" cy="56" r="1.8" fill="#fff"/>
-        <ellipse cx="38" cy="67" rx="5.5" ry="3.2" fill="#ffb3c6" opacity="0.75"/>
-        <ellipse cx="82" cy="67" rx="5.5" ry="3.2" fill="#ffb3c6" opacity="0.75"/>
-        <polygon points="52,65 68,65 60,76" fill="#ff9f1c" stroke="#d97b00" stroke-width="2" stroke-linejoin="round"/>
-      </svg>`
-    },
-    {
       id: "spacecat",
-      name: "Cosmo the Space Cat",
-      starsNeeded: 55,
+      shortName: "Cleo",
+      name: "Cleo the Cosmic Cat",
+      price: 500,
+      shopItemIds: ["hat-astronaut", "hat-wizard", "hat-crown", "acc-starshades", "acc-bowtie", "bg-galaxy", "bg-clouds", "treat-starberry", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="28,50 32,20 52,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="92,50 88,20 68,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
@@ -404,6 +428,123 @@
         <polygon points="60,8 62,13 67,13.5 63,16.5 64.5,21.5 60,18.5 55.5,21.5 57,16.5 53,13.5 58,13" fill="#ffca3a"/>
       </svg>`
     },
+    {
+      id: "hat-bubble",
+      category: "hat",
+      name: "Bubble Tiara",
+      price: 6,
+      desc: "A shimmering aquatic pearl & bubble crown!",
+      reaction: "Splash-tastic! Look at these shiny bubbles! 🫧",
+      layerSvg: `<g>
+        <path d="M34,34 Q60,22 86,34" fill="none" stroke="#48cae4" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="44" cy="24" r="6" fill="#caf0f8" stroke="#00b4d8" stroke-width="2"/>
+        <circle cx="60" cy="17" r="8.5" fill="#90e0ef" stroke="#0096c7" stroke-width="2.2"/>
+        <circle cx="76" cy="24" r="6" fill="#caf0f8" stroke="#00b4d8" stroke-width="2"/>
+        <circle cx="57" cy="14" r="2.2" fill="#ffffff"/>
+      </g>`,
+      iconSvg: `<svg viewBox="22 2 76 42" xmlns="http://www.w3.org/2000/svg">
+        <path d="M34,34 Q60,22 86,34" fill="none" stroke="#48cae4" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="44" cy="24" r="6" fill="#caf0f8" stroke="#00b4d8" stroke-width="2"/>
+        <circle cx="60" cy="17" r="8.5" fill="#90e0ef" stroke="#0096c7" stroke-width="2.2"/>
+        <circle cx="76" cy="24" r="6" fill="#caf0f8" stroke="#00b4d8" stroke-width="2"/>
+        <circle cx="57" cy="14" r="2.2" fill="#ffffff"/>
+      </svg>`
+    },
+    {
+      id: "hat-lily",
+      category: "hat",
+      name: "Lily Pad Hat",
+      price: 6,
+      desc: "A fresh green lily pad with a pink lotus blossom!",
+      reaction: "Ribbit-worthy style! Ready for pond math! 🪷",
+      layerSvg: `<g>
+        <ellipse cx="60" cy="31" rx="34" ry="10" fill="#52b788" stroke="#2d6a4f" stroke-width="2.5"/>
+        <path d="M60,31 L84,26" stroke="#2d6a4f" stroke-width="2.2"/>
+        <ellipse cx="60" cy="20" rx="10" ry="7" fill="#ff9ebb" stroke="#d94b68" stroke-width="2"/>
+        <circle cx="60" cy="18" r="3.5" fill="#ffca3a"/>
+      </g>`,
+      iconSvg: `<svg viewBox="18 6 84 40" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="31" rx="34" ry="10" fill="#52b788" stroke="#2d6a4f" stroke-width="2.5"/>
+        <ellipse cx="60" cy="20" rx="10" ry="7" fill="#ff9ebb" stroke="#d94b68" stroke-width="2"/>
+        <circle cx="60" cy="18" r="3.5" fill="#ffca3a"/>
+      </svg>`
+    },
+    {
+      id: "hat-pirate",
+      category: "hat",
+      name: "Captain Hat",
+      price: 9,
+      desc: "A bold sea captain hat with a golden star!",
+      reaction: "Ahoy, matey! Let's hunt for math treasure! 🏴‍☠️",
+      layerSvg: `<g>
+        <path d="M26,34 Q42,8 60,12 Q78,8 94,34 Q60,40 26,34 Z" fill="#2b2d42" stroke="#141624" stroke-width="2.5"/>
+        <path d="M28,33 Q60,38 92,33" fill="none" stroke="#ffca3a" stroke-width="3"/>
+        <polygon points="60,17 62,22 67,22.5 63,25.5 64.5,30 60,27.5 55.5,30 57,25.5 53,22.5 58,22" fill="#ffca3a"/>
+      </g>`,
+      iconSvg: `<svg viewBox="18 2 84 46" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26,34 Q42,8 60,12 Q78,8 94,34 Q60,40 26,34 Z" fill="#2b2d42" stroke="#141624" stroke-width="2.5"/>
+        <path d="M28,33 Q60,38 92,33" fill="none" stroke="#ffca3a" stroke-width="3"/>
+        <polygon points="60,17 62,22 67,22.5 63,25.5 64.5,30 60,27.5 55.5,30 57,25.5 53,22.5 58,22" fill="#ffca3a"/>
+      </svg>`
+    },
+    {
+      id: "hat-beanie",
+      category: "hat",
+      name: "Cozy Beanie",
+      price: 5,
+      desc: "A warm striped knit beanie with a fluffy pom!",
+      reaction: "Brrr-illiant! My ears feel super toasty! 🧶",
+      layerSvg: `<g>
+        <path d="M32,35 Q36,8 60,8 Q84,8 88,35 Z" fill="#4ea8de" stroke="#2d82b7" stroke-width="2.5"/>
+        <path d="M35,24 L85,24" stroke="#ffca3a" stroke-width="5"/>
+        <rect x="30" y="30" width="60" height="9" rx="4.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="60" cy="5" r="7" fill="#ff758f" stroke="#d94b68" stroke-width="2"/>
+      </g>`,
+      iconSvg: `<svg viewBox="22 -6 76 54" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32,35 Q36,8 60,8 Q84,8 88,35 Z" fill="#4ea8de" stroke="#2d82b7" stroke-width="2.5"/>
+        <path d="M35,24 L85,24" stroke="#ffca3a" stroke-width="5"/>
+        <rect x="30" y="30" width="60" height="9" rx="4.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="60" cy="5" r="7" fill="#ff758f" stroke="#d94b68" stroke-width="2"/>
+      </svg>`
+    },
+    {
+      id: "hat-astronaut",
+      category: "hat",
+      name: "Space Antenna",
+      price: 8,
+      desc: "Glowing cosmic star antennae for space explorers!",
+      reaction: "Beep boop! Receiving multiplication signals from Mars! 🛸",
+      layerSvg: `<g>
+        <path d="M46,32 Q40,14 34,6" fill="none" stroke="#8a74e8" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M74,32 Q80,14 86,6" fill="none" stroke="#8a74e8" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="34" cy="5" r="6" fill="#ffca3a" stroke="#e0a400" stroke-width="2"/>
+        <circle cx="86" cy="5" r="6" fill="#48cae4" stroke="#0096c7" stroke-width="2"/>
+      </g>`,
+      iconSvg: `<svg viewBox="20 -6 80 46" xmlns="http://www.w3.org/2000/svg">
+        <path d="M46,32 Q40,14 34,6" fill="none" stroke="#8a74e8" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M74,32 Q80,14 86,6" fill="none" stroke="#8a74e8" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="34" cy="5" r="6" fill="#ffca3a" stroke="#e0a400" stroke-width="2"/>
+        <circle cx="86" cy="5" r="6" fill="#48cae4" stroke="#0096c7" stroke-width="2"/>
+      </svg>`
+    },
+    {
+      id: "hat-sunhat",
+      category: "hat",
+      name: "Sunny Straw Hat",
+      price: 6,
+      desc: "A breezy straw hat with a pastel pink ribbon!",
+      reaction: "Ready for a sunny picnic in the meadow! 👒",
+      layerSvg: `<g>
+        <ellipse cx="60" cy="34" rx="38" ry="9" fill="#ffe599" stroke="#d9a638" stroke-width="2.5"/>
+        <path d="M38,32 Q40,12 60,12 Q80,12 82,32 Z" fill="#ffe599" stroke="#d9a638" stroke-width="2.5"/>
+        <path d="M39,28 Q60,32 81,28" fill="none" stroke="#ff758f" stroke-width="5" stroke-linecap="round"/>
+      </g>`,
+      iconSvg: `<svg viewBox="16 4 88 44" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="34" rx="38" ry="9" fill="#ffe599" stroke="#d9a638" stroke-width="2.5"/>
+        <path d="M38,32 Q40,12 60,12 Q80,12 82,32 Z" fill="#ffe599" stroke="#d9a638" stroke-width="2.5"/>
+        <path d="M39,28 Q60,32 81,28" fill="none" stroke="#ff758f" stroke-width="5" stroke-linecap="round"/>
+      </svg>`
+    },
 
     // STYLE / ACCESSORIES
     {
@@ -490,6 +631,68 @@
         <line x1="69" y1="103" x2="80" y2="103" stroke="#ffca3a" stroke-width="4"/>
       </svg>`
     },
+    {
+      id: "acc-pearl",
+      category: "accessory",
+      name: "Pearl Necklace",
+      price: 6,
+      desc: "A shiny string of pastel ocean pearls!",
+      reaction: "Ooh, so sparkly and elegant! ✨",
+      layerSvg: `<g fill="#ffffff" stroke="#b8d8eb" stroke-width="1.8">
+        <circle cx="40" cy="91" r="4.5"/>
+        <circle cx="49" cy="96" r="4.8"/>
+        <circle cx="60" cy="98" r="5.2" fill="#ffe3f1"/>
+        <circle cx="71" cy="96" r="4.8"/>
+        <circle cx="80" cy="91" r="4.5"/>
+      </g>`,
+      iconSvg: `<svg viewBox="28 80 64 30" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#ffffff" stroke="#b8d8eb" stroke-width="1.8">
+          <circle cx="40" cy="91" r="4.5"/>
+          <circle cx="49" cy="96" r="4.8"/>
+          <circle cx="60" cy="98" r="5.2" fill="#ffe3f1"/>
+          <circle cx="71" cy="96" r="4.8"/>
+          <circle cx="80" cy="91" r="4.5"/>
+        </g>
+      </svg>`
+    },
+    {
+      id: "acc-scholar",
+      category: "accessory",
+      name: "Scholar Glasses",
+      price: 5,
+      desc: "Smart golden round glasses for math whizzes!",
+      reaction: "Hmm, yes, quite elementary! Ready to solve! 🤓",
+      layerSvg: `<g fill="none" stroke="#e0a400" stroke-width="3">
+        <circle cx="45" cy="58" r="11" fill="#ffffff" fill-opacity="0.28"/>
+        <circle cx="75" cy="58" r="11" fill="#ffffff" fill-opacity="0.28"/>
+        <line x1="56" y1="58" x2="64" y2="58"/>
+      </g>`,
+      iconSvg: `<svg viewBox="24 40 72 36" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#e0a400" stroke-width="3">
+          <circle cx="45" cy="58" r="11" fill="#ffffff" fill-opacity="0.5"/>
+          <circle cx="75" cy="58" r="11" fill="#ffffff" fill-opacity="0.5"/>
+          <line x1="56" y1="58" x2="64" y2="58"/>
+        </g>
+      </svg>`
+    },
+    {
+      id: "acc-starshades",
+      category: "accessory",
+      name: "Star Shades",
+      price: 7,
+      desc: "Superstar golden star-shaped sunglasses!",
+      reaction: "Feeling like a true multiplication rockstar! 🌟😎",
+      layerSvg: `<g>
+        <polygon points="45,45 48,53 56,54 50,59 52,67 45,62 38,67 40,59 34,54 42,53" fill="#ffca3a" stroke="#d99a00" stroke-width="2"/>
+        <polygon points="75,45 78,53 86,54 80,59 82,67 75,62 68,67 70,59 64,54 72,53" fill="#ffca3a" stroke="#d99a00" stroke-width="2"/>
+        <line x1="55" y1="55" x2="65" y2="55" stroke="#d99a00" stroke-width="3"/>
+      </g>`,
+      iconSvg: `<svg viewBox="26 40 68 34" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="45,45 48,53 56,54 50,59 52,67 45,62 38,67 40,59 34,54 42,53" fill="#ffca3a" stroke="#d99a00" stroke-width="2"/>
+        <polygon points="75,45 78,53 86,54 80,59 82,67 75,62 68,67 70,59 64,54 72,53" fill="#ffca3a" stroke="#d99a00" stroke-width="2"/>
+        <line x1="55" y1="55" x2="65" y2="55" stroke="#d99a00" stroke-width="3"/>
+      </svg>`
+    },
 
     // BACKDROPS
     {
@@ -557,6 +760,110 @@
         <polygon points="60,42 63,51 72,52 65,58 67,67 60,62 53,67 55,58 48,52 57,51" fill="#ffca3a"/>
       </svg>`
     },
+    {
+      id: "bg-coral",
+      category: "backdrop",
+      name: "Coral Reef",
+      price: 7,
+      desc: "A bubbly turquoise ocean reef!",
+      reaction: "Just keep swimming — and multiplying! 🪸",
+      layerSvg: `<g>
+        <circle cx="60" cy="60" r="56" fill="#90e0ef"/>
+        <circle cx="24" cy="34" r="5" fill="#ffffff" opacity="0.7"/>
+        <circle cx="96" cy="40" r="6" fill="#ffffff" opacity="0.7"/>
+        <circle cx="88" cy="24" r="3.5" fill="#ffffff" opacity="0.7"/>
+        <path d="M12,86 Q60,72 108,86 A56,56 0 0,1 12,86 Z" fill="#ffd166"/>
+      </g>`,
+      iconSvg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="54" fill="#90e0ef" stroke="#48cae4" stroke-width="3"/>
+        <circle cx="34" cy="36" r="6" fill="#ffffff" opacity="0.8"/>
+        <circle cx="84" cy="42" r="7" fill="#ffffff" opacity="0.8"/>
+        <path d="M14,86 Q60,72 106,86 A54,54 0 0,1 14,86 Z" fill="#ffd166"/>
+      </svg>`
+    },
+    {
+      id: "bg-snow",
+      category: "backdrop",
+      name: "Snowy Wonderland",
+      price: 7,
+      desc: "Sparkling snowflakes and cozy winter hills!",
+      reaction: "Snow much fun! Ready for frosty facts! ❄️",
+      layerSvg: `<g>
+        <circle cx="60" cy="60" r="56" fill="#cfe8ff"/>
+        <circle cx="26" cy="28" r="3.5" fill="#fff"/>
+        <circle cx="94" cy="32" r="4" fill="#fff"/>
+        <circle cx="42" cy="18" r="2.5" fill="#fff"/>
+        <circle cx="78" cy="20" r="3" fill="#fff"/>
+        <path d="M10,84 Q60,68 110,84 A56,56 0 0,1 10,84 Z" fill="#ffffff"/>
+      </g>`,
+      iconSvg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="54" fill="#cfe8ff" stroke="#9ecbf8" stroke-width="3"/>
+        <circle cx="34" cy="34" r="4.5" fill="#fff"/>
+        <circle cx="84" cy="38" r="5" fill="#fff"/>
+        <path d="M14,86 Q60,68 106,86 A54,54 0 0,1 14,86 Z" fill="#ffffff"/>
+      </svg>`
+    },
+    {
+      id: "bg-forest",
+      category: "backdrop",
+      name: "Autumn Forest",
+      price: 7,
+      desc: "Warm golden leaves and cozy woodland trees!",
+      reaction: "Crunch, crunch! Autumn leaves are the best! 🍂",
+      layerSvg: `<g>
+        <circle cx="60" cy="60" r="56" fill="#ffedd8"/>
+        <polygon points="24,86 36,42 48,86" fill="#e76f51" opacity="0.8"/>
+        <polygon points="76,86 88,38 100,86" fill="#f4a261" opacity="0.85"/>
+        <path d="M10,86 Q60,74 110,86 A56,56 0 0,1 10,86 Z" fill="#e9c46a"/>
+      </g>`,
+      iconSvg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="54" fill="#ffedd8" stroke="#f4c095" stroke-width="3"/>
+        <polygon points="26,86 38,42 50,86" fill="#e76f51"/>
+        <polygon points="72,86 84,38 96,86" fill="#f4a261"/>
+        <path d="M14,86 Q60,74 106,86 A54,54 0 0,1 14,86 Z" fill="#e9c46a"/>
+      </svg>`
+    },
+    {
+      id: "bg-clouds",
+      category: "backdrop",
+      name: "Pastel Clouds",
+      price: 8,
+      desc: "Dreamy cotton-candy skies and fluffy clouds!",
+      reaction: "Floating on cloud nine! ☁️💖",
+      layerSvg: `<g>
+        <circle cx="60" cy="60" r="56" fill="#ffe5f1"/>
+        <circle cx="28" cy="80" r="16" fill="#ffffff" opacity="0.9"/>
+        <circle cx="48" cy="86" r="18" fill="#ffffff" opacity="0.9"/>
+        <circle cx="76" cy="86" r="18" fill="#ffffff" opacity="0.9"/>
+        <circle cx="96" cy="80" r="15" fill="#ffffff" opacity="0.9"/>
+      </g>`,
+      iconSvg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="54" fill="#ffe5f1" stroke="#f9b4d0" stroke-width="3"/>
+        <circle cx="34" cy="76" r="15" fill="#ffffff"/>
+        <circle cx="56" cy="80" r="18" fill="#ffffff"/>
+        <circle cx="82" cy="76" r="15" fill="#ffffff"/>
+      </svg>`
+    },
+    {
+      id: "bg-bamboo",
+      category: "backdrop",
+      name: "Bamboo Grove",
+      price: 7,
+      desc: "Peaceful green bamboo stalks swaying gently!",
+      reaction: "So zen and peaceful! Time to focus! 🎋",
+      layerSvg: `<g>
+        <circle cx="60" cy="60" r="56" fill="#e8f8e8"/>
+        <rect x="22" y="14" width="8" height="90" rx="4" fill="#74c69d"/>
+        <rect x="90" y="14" width="8" height="90" rx="4" fill="#52b788"/>
+        <ellipse cx="34" cy="34" rx="10" ry="4" transform="rotate(-20 34 34)" fill="#52b788"/>
+        <ellipse cx="86" cy="40" rx="10" ry="4" transform="rotate(20 86 40)" fill="#74c69d"/>
+      </g>`,
+      iconSvg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="54" fill="#e8f8e8" stroke="#95d5b2" stroke-width="3"/>
+        <rect x="30" y="18" width="10" height="84" rx="5" fill="#74c69d"/>
+        <rect x="80" y="18" width="10" height="84" rx="5" fill="#52b788"/>
+      </svg>`
+    },
 
     // YUMMY TREATS (Consumable joy!)
     {
@@ -616,27 +923,36 @@
 
   let selectedTables = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   let playMode = "choice"; // "choice" | "type"
+  let sessionMinutes = 10; // Default 10-minute practice round
   let previousScreen = "home";
 
-  // Active Round State
-  let roundQuestions = [];
-  let currentIndex = 0;
+  // Active Timed Practice Session State
+  let questionQueue = [];
+  let currentQuestion = null;
+  let lastQuestionKey = "";
+  let questionsSolvedInRound = 0;
   let currentSolved = false;
   let currentMissed = false;
   let roundFirstTryWins = 0;
   let roundStarsEarned = 0;
-  let roundCoinsEarned = 0;
   let roundTrickyFacts = [];
-  let prevUnlockedCount = 1;
   let shopCategory = "all";
+
+  let sessionTotalSec = 600;
+  let sessionElapsedSec = 0;
+  let sessionTimerId = null;
+  let sessionPaused = false;
+  let sessionTimeUp = false;
 
   function loadSave() {
     const fallback = {
-      totalStars: 0,
-      coins: 5, // Welcome gift so students can try the shop right away!
+      stars: 10, // Welcome gift so students can try an outfit or save for a new critter!
+      completedRounds: 0,
+      totalPracticeSeconds: 0,
       tableStars: {},
       activeBuddyId: "axolotl",
-      ownedItems: [],
+      ownedCritters: ["axolotl"],
+      ownedByCritter: { axolotl: [] },
       outfits: {},
       soundOn: true
     };
@@ -644,17 +960,41 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
-      const totalStars = Number(parsed.totalStars) || 0;
-      const coins =
-        typeof parsed.coins === "number" && !Number.isNaN(parsed.coins)
-          ? parsed.coins
-          : totalStars * 2 + 5;
+
+      // Migrate seamlessly from older saves if needed
+      let stars = 10;
+      if (typeof parsed.stars === "number" && !Number.isNaN(parsed.stars)) {
+        stars = parsed.stars;
+      } else {
+        const legacyStars = Number(parsed.totalStars) || 0;
+        const legacyCoins = Number(parsed.coins) || 0;
+        stars = Math.max(10, legacyStars + legacyCoins);
+      }
+
+      const ownedCritters =
+        Array.isArray(parsed.ownedCritters) && parsed.ownedCritters.length > 0
+          ? Array.from(new Set(["axolotl", ...parsed.ownedCritters]))
+          : ["axolotl"];
+
+      let ownedByCritter =
+        parsed.ownedByCritter && typeof parsed.ownedByCritter === "object"
+          ? parsed.ownedByCritter
+          : {};
+
+      // If migrating from legacy global ownedItems, assign them only to the active buddy
+      if (!parsed.ownedByCritter && Array.isArray(parsed.ownedItems) && parsed.ownedItems.length > 0) {
+        const buddyKey = parsed.activeBuddyId || "axolotl";
+        ownedByCritter[buddyKey] = [...parsed.ownedItems];
+      }
+
       return {
-        totalStars,
-        coins,
+        stars,
+        completedRounds: Number(parsed.completedRounds) || 0,
+        totalPracticeSeconds: Number(parsed.totalPracticeSeconds) || 0,
         tableStars: parsed.tableStars && typeof parsed.tableStars === "object" ? parsed.tableStars : {},
         activeBuddyId: parsed.activeBuddyId || "axolotl",
-        ownedItems: Array.isArray(parsed.ownedItems) ? parsed.ownedItems : [],
+        ownedCritters,
+        ownedByCritter,
         outfits: parsed.outfits && typeof parsed.outfits === "object" ? parsed.outfits : {},
         soundOn: parsed.soundOn !== false
       };
@@ -671,14 +1011,21 @@
     }
   }
 
-  function getUnlockedCritters() {
-    return CRITTERS.filter((c) => saveData.totalStars >= c.starsNeeded);
+  function getOwnedCritters() {
+    return CRITTERS.filter((c) => saveData.ownedCritters.includes(c.id));
   }
 
   function getActiveBuddy() {
-    const unlocked = getUnlockedCritters();
-    const found = unlocked.find((c) => c.id === saveData.activeBuddyId);
-    return found || unlocked[0];
+    const owned = getOwnedCritters();
+    const found = owned.find((c) => c.id === saveData.activeBuddyId);
+    return found || owned[0];
+  }
+
+  function getCritterOwnedItems(critterId) {
+    if (!Array.isArray(saveData.ownedByCritter[critterId])) {
+      saveData.ownedByCritter[critterId] = [];
+    }
+    return saveData.ownedByCritter[critterId];
   }
 
   function getBuddyOutfit(critterId) {
@@ -843,15 +1190,15 @@
   };
 
   const elTotalStars = document.getElementById("total-stars");
-  const elTotalCoins = document.getElementById("total-coins");
   const elCritterBadge = document.getElementById("critter-count-badge");
   const elSoundBtn = document.getElementById("btn-sound");
   const elSoundIcon = document.getElementById("sound-icon");
   const elHomeBuddy = document.getElementById("home-buddy-svg");
   const elPlayBuddy = document.getElementById("play-buddy-svg");
 
-  const elShopCoinBalance = document.getElementById("shop-coin-balance");
-  const elShopCoinLabel = document.getElementById("shop-coin-label");
+  const elShopStarBalance = document.getElementById("shop-star-balance");
+  const elShopStarLabel = document.getElementById("shop-star-label");
+  const elShopClosetTag = document.getElementById("shop-closet-tag");
   const elShopBuddySvg = document.getElementById("shop-buddy-svg");
   const elShopBuddyName = document.getElementById("shop-buddy-name");
   const elShopSpeech = document.getElementById("shop-speech");
@@ -861,11 +1208,19 @@
 
   const elTableGrid = document.getElementById("table-grid");
   const elSelectionHint = document.getElementById("selection-hint");
-  const presetChips = document.querySelectorAll(".preset-chip");
+  const presetChips = document.querySelectorAll(".preset-chip:not(.duration-chip)");
+  const durationChips = document.querySelectorAll(".duration-chip");
   const modeBtns = document.querySelectorAll(".mode-btn");
+  const elStartBtn = document.getElementById("btn-start");
 
-  const elProgressDots = document.getElementById("progress-dots");
-  const elProgressLabel = document.getElementById("progress-label");
+  const elSessionBarFill = document.getElementById("session-bar-fill");
+  const elSessionTimeLabel = document.getElementById("session-time-label");
+  const elSessionSolvedPill = document.getElementById("session-solved-pill");
+  const elPauseBtn = document.getElementById("btn-pause");
+  const elResumeBtn = document.getElementById("btn-resume");
+  const elPauseBanner = document.getElementById("pause-banner");
+  const elWrapUpBanner = document.getElementById("wrap-up-banner");
+  const elGameCard = document.querySelector(".game-card");
   const elSpeechBubble = document.getElementById("speech-bubble");
   const elFactorA = document.getElementById("factor-a");
   const elFactorB = document.getElementById("factor-b");
@@ -886,12 +1241,12 @@
 
   const elCelebrateTitle = document.getElementById("celebrate-title");
   const elCelebrateSubtitle = document.getElementById("celebrate-subtitle");
+  const elRoundSolvedCount = document.getElementById("round-solved-count");
   const elRoundStarsEarned = document.getElementById("round-stars-earned");
-  const elRoundCoinsEarned = document.getElementById("round-coins-earned");
   const elRoundFirstTry = document.getElementById("round-first-try");
   const elUnlockBanner = document.getElementById("unlock-banner");
-  const elUnlockSvg = document.getElementById("unlock-critter-svg");
-  const elUnlockName = document.getElementById("unlock-critter-name");
+  const elNextCritterBox = document.getElementById("next-critter-progress");
+  const elNextCritterText = document.getElementById("next-critter-text");
   const elTrickyReview = document.getElementById("tricky-review");
   const elTrickyList = document.getElementById("tricky-list");
 
@@ -902,6 +1257,9 @@
   // Screen Navigation & Header Updates
   // ---------------------------------------------------------
   function showScreen(name) {
+    if (name !== "play") {
+      stopSessionTimer();
+    }
     Object.entries(screens).forEach(([key, sec]) => {
       sec.classList.toggle("active", key === name);
     });
@@ -912,16 +1270,15 @@
   }
 
   function refreshHeaderAndBuddies() {
-    elTotalStars.textContent = String(saveData.totalStars);
-    elTotalCoins.textContent = String(saveData.coins);
-    if (elShopCoinBalance) {
-      elShopCoinBalance.textContent = String(saveData.coins);
+    elTotalStars.textContent = String(saveData.stars);
+    if (elShopStarBalance) {
+      elShopStarBalance.textContent = String(saveData.stars);
     }
-    if (elShopCoinLabel) {
-      elShopCoinLabel.textContent = saveData.coins === 1 ? "Coin to Spend" : "Coins to Spend";
+    if (elShopStarLabel) {
+      elShopStarLabel.textContent = saveData.stars === 1 ? "Star to Spend" : "Stars to Spend";
     }
-    const unlockedCount = getUnlockedCritters().length;
-    elCritterBadge.textContent = `${unlockedCount}/${CRITTERS.length}`;
+    const ownedCount = getOwnedCritters().length;
+    elCritterBadge.textContent = `${ownedCount}/${CRITTERS.length}`;
 
     elSoundIcon.textContent = saveData.soundOn ? "🔊" : "🔇";
     elSoundBtn.setAttribute("aria-pressed", String(saveData.soundOn));
@@ -933,6 +1290,7 @@
     if (elShopBuddySvg) {
       elShopBuddySvg.innerHTML = buddyMarkup;
       elShopBuddyName.textContent = buddy.name;
+      elShopClosetTag.textContent = `${buddy.shortName}'s Personal Boutique`;
     }
   }
 
@@ -1014,6 +1372,18 @@
     });
   });
 
+  durationChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      playTapSound();
+      sessionMinutes = Number(chip.dataset.minutes) || 10;
+      durationChips.forEach((c) => c.classList.toggle("active", c === chip));
+      const labelSpan = elStartBtn.querySelector("span");
+      if (labelSpan) {
+        labelSpan.textContent = `Start ${sessionMinutes}-Minute Practice!`;
+      }
+    });
+  });
+
   modeBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       playTapSound();
@@ -1023,15 +1393,14 @@
   });
 
   // ---------------------------------------------------------
-  // Question Generator (1–12 Facts)
+  // Continuous Question Queue (1–12 Facts)
   // ---------------------------------------------------------
-  function generateRoundQuestions() {
+  function refillQuestionQueue() {
     const tables = Array.from(selectedTables);
     const pool = [];
 
     for (const t of tables) {
       for (let other = 1; other <= 12; other++) {
-        // Randomly display t × other or other × t so students practice both orders
         const flip = Math.random() < 0.5;
         const a = flip ? other : t;
         const b = flip ? t : other;
@@ -1039,31 +1408,30 @@
       }
     }
 
-    // Shuffle pool (Fisher-Yates)
+    // Fisher-Yates shuffle
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
 
-    const picked = [];
-    const seenKeys = new Set();
+    questionQueue.push(...pool);
+  }
 
-    for (const q of pool) {
-      const key = `${Math.min(q.a, q.b)}x${Math.max(q.a, q.b)}`;
-      if (!seenKeys.has(key) || tables.length === 1) {
-        seenKeys.add(key);
-        picked.push(q);
-      }
-      if (picked.length === QUESTIONS_PER_ROUND) break;
+  function pullNextQuestion() {
+    if (questionQueue.length < 3) {
+      refillQuestionQueue();
     }
+    let next = questionQueue.shift();
+    let key = `${Math.min(next.a, next.b)}x${Math.max(next.a, next.b)}`;
 
-    // Fallback if somehow fewer than 10
-    while (picked.length < QUESTIONS_PER_ROUND) {
-      const q = pool[Math.floor(Math.random() * pool.length)];
-      picked.push({ ...q });
+    // Avoid repeating the exact same fact back-to-back
+    if (key === lastQuestionKey && questionQueue.length > 0) {
+      questionQueue.push(next);
+      next = questionQueue.shift();
+      key = `${Math.min(next.a, next.b)}x${Math.max(next.a, next.b)}`;
     }
-
-    return picked;
+    lastQuestionKey = key;
+    return next;
   }
 
   function generateChoices(a, b, correct) {
@@ -1111,38 +1479,87 @@
   }
 
   // ---------------------------------------------------------
-  // Start & Render Gameplay
+  // Calm Practice Timer & Gameplay
   // ---------------------------------------------------------
+  function stopSessionTimer() {
+    if (sessionTimerId) {
+      clearInterval(sessionTimerId);
+      sessionTimerId = null;
+      persistSave();
+    }
+  }
+
+  function updateSessionUI() {
+    const pct = Math.min(100, Math.round((sessionElapsedSec / sessionTotalSec) * 100));
+    elSessionBarFill.style.width = `${pct}%`;
+
+    const remainingSec = Math.max(0, sessionTotalSec - sessionElapsedSec);
+    if (sessionTimeUp || remainingSec === 0) {
+      elSessionTimeLabel.textContent = "Final problem!";
+    } else if (remainingSec < 60) {
+      elSessionTimeLabel.textContent = "Almost done!";
+    } else {
+      const minsLeft = Math.ceil(remainingSec / 60);
+      elSessionTimeLabel.textContent = `${minsLeft} min left`;
+    }
+
+    elSessionSolvedPill.textContent = `⭐ ${questionsSolvedInRound} solved`;
+  }
+
+  function setSessionPaused(paused) {
+    sessionPaused = paused;
+    elPauseBanner.classList.toggle("hidden", !paused);
+    elGameCard.classList.toggle("is-paused", paused);
+    elPauseBtn.textContent = paused ? "▶️ Resume" : "⏸️ Pause";
+    if (paused) persistSave();
+  }
+
+  function startSessionTimer() {
+    stopSessionTimer();
+    sessionTimerId = setInterval(() => {
+      if (sessionPaused || sessionTimeUp) return;
+      sessionElapsedSec += 1;
+      saveData.totalPracticeSeconds += 1;
+
+      if (sessionElapsedSec % 5 === 0) {
+        persistSave();
+        refreshHeaderAndBuddies();
+      }
+
+      if (sessionElapsedSec >= sessionTotalSec) {
+        sessionTimeUp = true;
+        stopSessionTimer();
+        elWrapUpBanner.textContent = `🌟 Awesome ${sessionMinutes} minutes! Finish this last problem to collect your round rewards!`;
+        if (currentSolved) {
+          elNextBtn.textContent = "See My Rewards! 🎉";
+        } else {
+          elWrapUpBanner.classList.remove("hidden");
+        }
+      }
+      updateSessionUI();
+    }, 1000);
+  }
+
   function startRound() {
     playTapSound();
-    roundQuestions = generateRoundQuestions();
-    currentIndex = 0;
+    questionQueue = [];
+    lastQuestionKey = "";
+    questionsSolvedInRound = 0;
     roundFirstTryWins = 0;
     roundStarsEarned = 0;
-    roundCoinsEarned = 0;
     roundTrickyFacts = [];
-    prevUnlockedCount = getUnlockedCritters().length;
+
+    sessionTotalSec = sessionMinutes * 60;
+    sessionElapsedSec = 0;
+    sessionTimeUp = false;
+    setSessionPaused(false);
+    elWrapUpBanner.classList.add("hidden");
 
     refreshHeaderAndBuddies();
     showScreen("play");
+    updateSessionUI();
+    startSessionTimer();
     renderCurrentQuestion();
-  }
-
-  function renderProgressDots() {
-    elProgressDots.innerHTML = "";
-    for (let i = 0; i < QUESTIONS_PER_ROUND; i++) {
-      const dot = document.createElement("span");
-      dot.className = "prog-dot";
-      if (i < currentIndex) {
-        dot.classList.add("done");
-        dot.textContent = "★";
-      } else if (i === currentIndex) {
-        dot.classList.add("current");
-        dot.textContent = "•";
-      }
-      elProgressDots.appendChild(dot);
-    }
-    elProgressLabel.textContent = `Question ${currentIndex + 1} of ${QUESTIONS_PER_ROUND}`;
   }
 
   function setSpeech(text, tone = "neutral") {
@@ -1153,11 +1570,12 @@
   }
 
   function renderCurrentQuestion() {
-    const q = roundQuestions[currentIndex];
+    const q = pullNextQuestion();
+    currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
 
-    renderProgressDots();
+    updateSessionUI();
 
     elFactorA.textContent = String(q.a);
     elFactorB.textContent = String(q.b);
@@ -1172,7 +1590,7 @@
     // Reset Next Button
     elNextRow.classList.add("hidden");
 
-    const introMsg = INTRO_MESSAGES[currentIndex % INTRO_MESSAGES.length];
+    const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
     setSpeech(introMsg, "neutral");
 
     if (playMode === "choice") {
@@ -1265,13 +1683,12 @@
     void elPlayBuddy.offsetWidth;
     elPlayBuddy.classList.add("happy-jump");
 
-    // Award star + shop coins (every solved problem earns rewards!)
-    const coinsWon = currentMissed ? 2 : 3;
-    saveData.totalStars += 1;
-    saveData.coins += coinsWon;
+    // Award spendable stars (2 stars on first try, 1 star on retry!)
+    const starsWon = currentMissed ? 1 : 2;
+    saveData.stars += starsWon;
     saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
-    roundStarsEarned += 1;
-    roundCoinsEarned += coinsWon;
+    questionsSolvedInRound += 1;
+    roundStarsEarned += starsWon;
 
     if (!currentMissed) {
       roundFirstTryWins += 1;
@@ -1279,22 +1696,14 @@
 
     persistSave();
     refreshHeaderAndBuddies();
+    updateSessionUI();
 
     const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
-    setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer}) +${coinsWon} 🪙`, "success");
+    setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer}) +${starsWon} ⭐`, "success");
 
     // Update next button text
-    elNextBtn.textContent =
-      currentIndex + 1 >= QUESTIONS_PER_ROUND ? "See My Rewards! 🎉" : "Next Question →";
+    elNextBtn.textContent = sessionTimeUp ? "See My Rewards! 🎉" : "Next Question →";
     elNextRow.classList.remove("hidden");
-
-    // Mark current dot done
-    const dots = elProgressDots.querySelectorAll(".prog-dot");
-    if (dots[currentIndex]) {
-      dots[currentIndex].classList.remove("current");
-      dots[currentIndex].classList.add("done");
-      dots[currentIndex].textContent = "★";
-    }
   }
 
   function handleWrongAttempt(q) {
@@ -1308,12 +1717,12 @@
   }
 
   function checkTypedAnswer() {
-    if (currentSolved) return;
+    if (currentSolved || sessionPaused) return;
     const raw = elTypeInput.value.trim();
     if (!raw) return;
 
     const val = parseInt(raw, 10);
-    const q = roundQuestions[currentIndex];
+    const q = currentQuestion;
 
     if (val === q.answer) {
       elTypeInput.disabled = true;
@@ -1331,8 +1740,7 @@
 
   function advanceQuestion() {
     playTapSound();
-    if (currentIndex + 1 < QUESTIONS_PER_ROUND) {
-      currentIndex += 1;
+    if (!sessionTimeUp) {
       renderCurrentQuestion();
     } else {
       showCelebrationScreen();
@@ -1343,40 +1751,44 @@
   // Celebration Screen
   // ---------------------------------------------------------
   function showCelebrationScreen() {
+    stopSessionTimer();
     playCelebrateSound();
     launchConfetti(90);
 
-    // Bonus 5 coins for finishing the round!
-    saveData.coins += 5;
-    roundCoinsEarned += 5;
+    // Record completed practice round + bonus 10 stars!
+    saveData.completedRounds += 1;
+    saveData.stars += 10;
+    roundStarsEarned += 10;
     persistSave();
     refreshHeaderAndBuddies();
 
+    elRoundSolvedCount.textContent = String(questionsSolvedInRound);
     elRoundStarsEarned.textContent = `+${roundStarsEarned} ⭐`;
-    elRoundCoinsEarned.textContent = `+${roundCoinsEarned} 🪙`;
-    elRoundFirstTry.textContent = `${roundFirstTryWins} / ${QUESTIONS_PER_ROUND}`;
+    elRoundFirstTry.textContent = `${roundFirstTryWins} / ${questionsSolvedInRound}`;
 
-    if (roundFirstTryWins === QUESTIONS_PER_ROUND) {
-      elCelebrateTitle.textContent = "Perfect Round! Math Champion!";
-      elCelebrateSubtitle.textContent = "You got every single fact on your very first try!";
-    } else if (roundFirstTryWins >= 7) {
+    const ratio = questionsSolvedInRound > 0 ? roundFirstTryWins / questionsSolvedInRound : 1;
+    if (ratio >= 0.9 && questionsSolvedInRound > 0) {
+      elCelebrateTitle.textContent = `Awesome ${sessionMinutes}-Minute Practice!`;
+      elCelebrateSubtitle.textContent = `You practiced for ${sessionMinutes} minutes and solved ${questionsSolvedInRound} multiplication facts!`;
+    } else if (ratio >= 0.65) {
       elCelebrateTitle.textContent = "Superstar Effort!";
-      elCelebrateSubtitle.textContent = "You worked carefully and solved all 10 multiplication facts!";
+      elCelebrateSubtitle.textContent = `You stayed focused for ${sessionMinutes} minutes and earned +10 bonus stars!`;
     } else {
       elCelebrateTitle.textContent = "Awesome Stick-With-It Power!";
-      elCelebrateSubtitle.textContent = "You kept trying and finished all 10 facts — that's how math muscles grow!";
+      elCelebrateSubtitle.textContent = `You kept trying all ${sessionMinutes} minutes — that's how math muscles grow!`;
     }
 
-    // Check if a new critter was unlocked during this round
-    const unlockedNow = getUnlockedCritters();
-    if (unlockedNow.length > prevUnlockedCount) {
-      const newest = unlockedNow[unlockedNow.length - 1];
-      elUnlockSvg.innerHTML = newest.svg;
-      elUnlockName.textContent = newest.name;
-      elUnlockBanner.classList.remove("hidden");
+    elUnlockBanner.classList.add("hidden");
+
+    const affordableCritter = CRITTERS.find(
+      (c) => !saveData.ownedCritters.includes(c.id) && saveData.stars >= c.price
+    );
+    if (affordableCritter) {
+      elNextCritterText.textContent = `🎉 You have ${saveData.stars} ⭐ — enough to adopt ${affordableCritter.name} or buy new outfits!`;
     } else {
-      elUnlockBanner.classList.add("hidden");
+      elNextCritterText.textContent = `⭐ You now have ${saveData.stars} stars in your bank! Spend them on outfits or save up to adopt a new critter friend!`;
     }
+    elNextCritterBox.classList.remove("hidden");
 
     // Show facts they practiced extra on
     if (roundTrickyFacts.length > 0) {
@@ -1397,61 +1809,101 @@
   }
 
   // ---------------------------------------------------------
-  // Critter Sticker Book Screen
+  // Critter Adoption & Book Screen
   // ---------------------------------------------------------
   function renderCritterBook() {
-    const unlocked = getUnlockedCritters();
+    const owned = getOwnedCritters();
     const activeBuddy = getActiveBuddy();
-    elCritterProgressText.textContent = `${unlocked.length} of ${CRITTERS.length} Critters Unlocked`;
 
+    elCritterProgressText.textContent = `${owned.length} of ${CRITTERS.length} Critters • ⭐ ${saveData.stars} ${saveData.stars === 1 ? "Star" : "Stars"}`;
     elCritterGrid.innerHTML = "";
 
     CRITTERS.forEach((critter) => {
-      const isUnlocked = saveData.totalStars >= critter.starsNeeded;
-      const isActive = isUnlocked && activeBuddy.id === critter.id;
+      const isOwned = saveData.ownedCritters.includes(critter.id);
+      const isActive = isOwned && activeBuddy.id === critter.id;
+      const closetCount = getCritterOwnedItems(critter.id).length;
 
       const tile = document.createElement("div");
-      tile.className = "critter-tile " + (isUnlocked ? "unlocked" : "locked") + (isActive ? " active-buddy" : "");
+      tile.className = "critter-tile " + (isOwned ? "unlocked" : "locked") + (isActive ? " active-buddy" : "");
 
-      const starsLeft = Math.max(0, critter.starsNeeded - saveData.totalStars);
       const statusText = isActive
-        ? "Your Study Buddy!"
-        : isUnlocked
-        ? "Tap to choose buddy"
-        : `Unlock at ${critter.starsNeeded} ⭐ (${starsLeft} more)`;
+        ? `Your Study Buddy! (${closetCount} ${closetCount === 1 ? "item" : "items"})`
+        : isOwned
+        ? `Adopted! (${closetCount} ${closetCount === 1 ? "item" : "items"})`
+        : `Has ${critter.shopItemIds.length} unique shop items`;
 
       tile.innerHTML = `
         ${isActive ? `<span class="active-tag">Buddy ★</span>` : ""}
-        <div class="critter-tile-svg">${renderCritterSvg(critter, isUnlocked)}</div>
-        <div class="critter-tile-name">${isUnlocked ? critter.name : "Mystery Critter"}</div>
+        <div class="critter-tile-svg">${renderCritterSvg(critter, isOwned)}</div>
+        <div class="critter-tile-name">${critter.name}</div>
         <div class="critter-tile-status">${statusText}</div>
       `;
 
-      if (isUnlocked) {
-        tile.setAttribute("role", "button");
-        tile.tabIndex = 0;
-        const choose = () => {
-          playCorrectSound();
+      const actions = document.createElement("div");
+      actions.className = "critter-tile-actions";
+
+      if (isOwned) {
+        if (!isActive) {
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.className = "critter-adopt-btn";
+          selectBtn.textContent = "Choose Buddy 🐾";
+          selectBtn.addEventListener("click", () => {
+            playCorrectSound();
+            saveData.activeBuddyId = critter.id;
+            persistSave();
+            refreshHeaderAndBuddies();
+            renderCritterBook();
+          });
+          actions.appendChild(selectBtn);
+        }
+
+        const shopBtn = document.createElement("button");
+        shopBtn.type = "button";
+        shopBtn.className = "critter-outfit-btn";
+        shopBtn.textContent = `🛍️ ${critter.shortName}'s Outfits`;
+        shopBtn.addEventListener("click", () => {
+          playTapSound();
           saveData.activeBuddyId = critter.id;
           persistSave();
           refreshHeaderAndBuddies();
-          renderCritterBook();
-        };
-        tile.addEventListener("click", choose);
-        tile.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            choose();
-          }
+          elShopSpeech.textContent = `Welcome to ${critter.shortName}'s boutique! Items bought here stay in ${critter.shortName}'s own closet.`;
+          renderShop();
+          showScreen("shop");
         });
+        actions.appendChild(shopBtn);
+      } else {
+        const adoptBtn = document.createElement("button");
+        adoptBtn.type = "button";
+        adoptBtn.className = "critter-adopt-btn";
+        const canAfford = saveData.stars >= critter.price;
+
+        if (canAfford) {
+          adoptBtn.textContent = `Adopt for ${critter.price} ⭐`;
+          adoptBtn.addEventListener("click", () => {
+            saveData.stars -= critter.price;
+            saveData.ownedCritters.push(critter.id);
+            saveData.activeBuddyId = critter.id;
+            persistSave();
+            playCelebrateSound();
+            launchConfetti(60);
+            refreshHeaderAndBuddies();
+            renderCritterBook();
+          });
+        } else {
+          adoptBtn.disabled = true;
+          adoptBtn.textContent = `${critter.price} ⭐ (Need ${critter.price - saveData.stars} more)`;
+        }
+        actions.appendChild(adoptBtn);
       }
 
+      tile.appendChild(actions);
       elCritterGrid.appendChild(tile);
     });
   }
 
   // ---------------------------------------------------------
-  // Critter Shop Screen
+  // Critter Outfit Shop Screen (Per-Critter Catalog & Closet!)
   // ---------------------------------------------------------
   function bounceShopBuddy() {
     elShopBuddySvg.classList.remove("happy-jump");
@@ -1476,9 +1928,12 @@
   function renderShop() {
     const buddy = getActiveBuddy();
     const outfit = getBuddyOutfit(buddy.id);
+    const buddyOwnedItems = getCritterOwnedItems(buddy.id);
 
-    elShopCoinBalance.textContent = String(saveData.coins);
+    elShopStarBalance.textContent = String(saveData.stars);
+    elShopStarLabel.textContent = saveData.stars === 1 ? "Star to Spend" : "Stars to Spend";
     elShopBuddyName.textContent = buddy.name;
+    elShopClosetTag.textContent = `${buddy.shortName}'s Personal Boutique`;
     elShopBuddySvg.innerHTML = renderCritterSvg(buddy, true);
 
     shopTabs.forEach((tab) => {
@@ -1487,18 +1942,23 @@
       tab.setAttribute("aria-selected", String(active));
     });
 
+    // Only show this critter's curated outfits & treats!
+    const buddyCatalog = buddy.shopItemIds
+      .map((id) => SHOP_ITEMS.find((item) => item.id === id))
+      .filter(Boolean);
+
     const filtered =
       shopCategory === "all"
-        ? SHOP_ITEMS
-        : SHOP_ITEMS.filter((item) => item.category === shopCategory);
+        ? buddyCatalog
+        : buddyCatalog.filter((item) => item.category === shopCategory);
 
     elShopGrid.innerHTML = "";
 
     filtered.forEach((item) => {
       const isTreat = item.category === "treat";
-      const isOwned = !isTreat && saveData.ownedItems.includes(item.id);
+      const isOwned = !isTreat && buddyOwnedItems.includes(item.id);
       const isWearing = !isTreat && outfit[item.category] === item.id;
-      const canAfford = saveData.coins >= item.price;
+      const canAfford = saveData.stars >= item.price;
 
       const card = document.createElement("div");
       card.className =
@@ -1510,7 +1970,7 @@
       if (isWearing) {
         badgeHtml = `<span class="shop-item-badge wearing-badge">Wearing ★</span>`;
       } else if (isOwned) {
-        badgeHtml = `<span class="shop-item-badge">Owned ✓</span>`;
+        badgeHtml = `<span class="shop-item-badge">In ${buddy.shortName}'s Closet ✓</span>`;
       }
 
       card.innerHTML = `
@@ -1527,9 +1987,9 @@
       if (isTreat) {
         btn.classList.add("treat-btn");
         if (canAfford) {
-          btn.textContent = `Feed Buddy! (${item.price} 🪙)`;
+          btn.textContent = `Feed ${buddy.shortName}! (${item.price} ⭐)`;
           btn.addEventListener("click", () => {
-            saveData.coins -= item.price;
+            saveData.stars -= item.price;
             persistSave();
             playCelebrateSound();
             launchConfetti(28);
@@ -1541,7 +2001,7 @@
           });
         } else {
           btn.disabled = true;
-          btn.textContent = `Need ${item.price - saveData.coins} more 🪙`;
+          btn.textContent = `Need ${item.price - saveData.stars} more ⭐`;
         }
       } else if (isOwned) {
         if (isWearing) {
@@ -1570,10 +2030,10 @@
         }
       } else {
         if (canAfford) {
-          btn.textContent = `Buy for ${item.price} 🪙`;
+          btn.textContent = `Buy for ${item.price} ⭐`;
           btn.addEventListener("click", () => {
-            saveData.coins -= item.price;
-            saveData.ownedItems.push(item.id);
+            saveData.stars -= item.price;
+            buddyOwnedItems.push(item.id);
             outfit[item.category] = item.id;
             persistSave();
             playCelebrateSound();
@@ -1586,7 +2046,7 @@
           });
         } else {
           btn.disabled = true;
-          btn.textContent = `Need ${item.price - saveData.coins} more 🪙`;
+          btn.textContent = `Need ${item.price - saveData.stars} more ⭐`;
         }
       }
 
@@ -1638,15 +2098,16 @@
 
   document.getElementById("btn-shop").addEventListener("click", () => {
     playTapSound();
-    elShopSpeech.textContent =
-      "Welcome to the Critter Shop! Buy hats, cool glasses, backdrops, or yummy treats with your coins!";
+    const buddy = getActiveBuddy();
+    elShopSpeech.textContent = `Welcome to ${buddy.shortName}'s boutique! Items bought here stay in ${buddy.shortName}'s own closet.`;
     renderShop();
     showScreen("shop");
   });
 
   document.getElementById("btn-celebrate-shop").addEventListener("click", () => {
     playTapSound();
-    elShopSpeech.textContent = "Yay! You earned coins! Pick something fun for your critter!";
+    const buddy = getActiveBuddy();
+    elShopSpeech.textContent = `Yay! You earned stars ⭐! Pick something fun just for ${buddy.shortName}!`;
     renderShop();
     showScreen("shop");
   });
@@ -1696,6 +2157,16 @@
   });
 
   elNextBtn.addEventListener("click", advanceQuestion);
+
+  elPauseBtn.addEventListener("click", () => {
+    playTapSound();
+    setSessionPaused(!sessionPaused);
+  });
+
+  elResumeBtn.addEventListener("click", () => {
+    playTapSound();
+    setSessionPaused(false);
+  });
 
   elSubmitType.addEventListener("click", checkTypedAnswer);
 

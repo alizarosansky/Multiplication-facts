@@ -31,22 +31,17 @@
       </button>
 
       <div class="top-controls">
-        <div class="stat-pill star-pill" title="Total Stars Earned">
+        <div class="stat-pill star-pill" title="Stars to Spend on Critters & Outfits">
           <span class="pill-icon" aria-hidden="true">⭐</span>
-          <span id="total-stars">0</span>
-        </div>
-
-        <div class="stat-pill coin-pill" title="Critter Coins to Spend in the Shop">
-          <span class="pill-icon" aria-hidden="true">🪙</span>
-          <span id="total-coins">5</span>
+          <span id="total-stars">10</span>
         </div>
 
         <button id="btn-shop" class="nav-pill shop-nav-pill" title="Open Critter Shop">
           <span class="pill-icon" aria-hidden="true">🛍️</span>
-          <span class="pill-label">Shop</span>
+          <span class="pill-label">Outfits</span>
         </button>
 
-        <button id="btn-critters" class="nav-pill" title="Open Critter Sticker Book">
+        <button id="btn-critters" class="nav-pill" title="Adopt & Choose Critters">
           <span class="pill-icon" aria-hidden="true">🐾</span>
           <span class="pill-label">Critters</span>
           <span id="critter-count-badge" class="mini-badge">1/12</span>
@@ -66,7 +61,7 @@
           <div class="hero-buddy" id="home-buddy-svg" aria-hidden="true"></div>
           <div class="hero-text">
             <h1>Let's Practice Multiplication!</h1>
-            <p class="subtitle">Take your time — no timers, no rush. Pick your favorite numbers and collect adorable critter friends!</p>
+            <p class="subtitle">Practice at your own cozy pace — earn stars ⭐ to adopt new critter friends and buy unique outfits just for each animal!</p>
           </div>
         </div>
 
@@ -104,8 +99,17 @@
             </button>
           </div>
 
+          <div class="duration-picker">
+            <span class="duration-label">Practice Time:</span>
+            <div class="preset-row" role="group" aria-label="Practice session length">
+              <button class="preset-chip duration-chip" data-minutes="5" type="button">5 min</button>
+              <button class="preset-chip duration-chip active" data-minutes="10" type="button">10 min</button>
+              <button class="preset-chip duration-chip" data-minutes="15" type="button">15 min</button>
+            </div>
+          </div>
+
           <button id="btn-start" class="btn-primary btn-big">
-            <span>Start Adventure!</span>
+            <span>Start 10-Minute Practice!</span>
             <span class="btn-arrow" aria-hidden="true">🚀</span>
           </button>
         </div>
@@ -117,12 +121,28 @@
           <button id="btn-back-home" class="btn-soft">
             ← Change Tables
           </button>
-          <div class="progress-track" aria-label="Round progress">
-            <div id="progress-dots" class="progress-dots">
-              <!-- 10 stepping stone stars -->
+
+          <div class="session-status" aria-label="Practice time progress">
+            <div class="session-bar-wrap">
+              <div class="session-bar-track">
+                <div id="session-bar-fill" class="session-bar-fill" style="width: 0%"></div>
+              </div>
+              <span id="session-time-label" class="progress-label">10 min left</span>
             </div>
-            <span id="progress-label" class="progress-label">Question 1 of 10</span>
+            <span id="session-solved-pill" class="solved-mini-pill">⭐ 0 solved</span>
+            <button id="btn-pause" class="btn-pause" type="button" title="Pause practice">
+              ⏸️ Pause
+            </button>
           </div>
+        </div>
+
+        <div id="pause-banner" class="pause-banner hidden" role="status" aria-live="polite">
+          <span>Practice paused — take a breather whenever you need!</span>
+          <button id="btn-resume" class="btn-primary btn-resume" type="button">Resume ▶️</button>
+        </div>
+
+        <div id="wrap-up-banner" class="wrap-up-banner hidden" role="status" aria-live="polite">
+          🌟 Awesome 10 minutes! Finish this last problem to collect your round rewards!
         </div>
 
         <div class="game-card">
@@ -212,17 +232,22 @@
 
           <div class="celebrate-stats">
             <div class="big-stat">
+              <span class="big-stat-val" id="round-solved-count">0</span>
+              <span class="big-stat-label">Facts Solved</span>
+            </div>
+            <div class="big-stat">
               <span class="big-stat-val" id="round-stars-earned">+10 ⭐</span>
               <span class="big-stat-label">Stars Earned</span>
             </div>
             <div class="big-stat">
-              <span class="big-stat-val" id="round-coins-earned">+25 🪙</span>
-              <span class="big-stat-label">Shop Coins Earned</span>
-            </div>
-            <div class="big-stat">
-              <span class="big-stat-val" id="round-first-try">8 / 10</span>
+              <span class="big-stat-val" id="round-first-try">0 / 0</span>
               <span class="big-stat-label">First-Try Wins</span>
             </div>
+          </div>
+
+          <!-- Star Bank Tip -->
+          <div id="next-critter-progress" class="next-critter-box">
+            <p id="next-critter-text" class="next-critter-text"></p>
           </div>
 
           <!-- New Critter Unlock Banner (shown when a new critter is unlocked) -->
@@ -230,7 +255,7 @@
             <div id="unlock-critter-svg" class="unlock-critter-svg"></div>
             <div class="unlock-text">
               <span class="unlock-tag">NEW CRITTER FRIEND!</span>
-              <h3 id="unlock-critter-name">Pip the Axolotl</h3>
+              <h3 id="unlock-critter-name">Alex the Axolotl</h3>
               <p id="unlock-critter-msg">Joined your sticker book!</p>
             </div>
           </div>
@@ -246,10 +271,10 @@
               Play Another Round! 🎈
             </button>
             <button id="btn-celebrate-shop" class="btn-soft">
-              Visit Critter Shop 🛍️
+              Shop Outfits for Buddy 🛍️
             </button>
             <button id="btn-view-critters" class="btn-soft">
-              Visit Critter Book 🐾
+              Adopt & Switch Critters 🐾
             </button>
             <button id="btn-celebrate-home" class="btn-soft">
               Pick New Tables
@@ -258,21 +283,21 @@
         </div>
       </section>
 
-      <!-- SCREEN 4: CRITTER STICKER BOOK -->
-      <section id="screen-critters" class="screen" aria-label="Critter sticker book">
+      <!-- SCREEN 4: CRITTER ADOPTION & BOOK -->
+      <section id="screen-critters" class="screen" aria-label="Adopt and choose critters">
         <div class="play-header">
           <button id="btn-critters-back" class="btn-soft">
             ← Back
           </button>
           <div class="critter-progress-text" id="critter-progress-text">
-            1 of 12 Critters Unlocked
+            1 of 12 Critters Adopted • ⭐ 10 Stars
           </div>
         </div>
 
         <div class="card critters-card">
           <div class="critters-intro">
-            <h1>Your Critter Sticker Book</h1>
-            <p class="subtitle">Every 5 stars unlocks a new friend! Tap any unlocked critter to make them your study buddy.</p>
+            <h1>Critter Friends & Adoption</h1>
+            <p class="subtitle">Spend your stars ⭐ to adopt new animal friends! Each critter has their own unique outfits to collect.</p>
           </div>
           <div id="critter-grid" class="critter-grid">
             <!-- 12 critters populated by JS -->
@@ -280,16 +305,16 @@
         </div>
       </section>
 
-      <!-- SCREEN 5: CRITTER SHOP -->
-      <section id="screen-shop" class="screen" aria-label="Critter shop">
+      <!-- SCREEN 5: CRITTER OUTFIT SHOP -->
+      <section id="screen-shop" class="screen" aria-label="Critter outfit shop">
         <div class="play-header">
           <button id="btn-shop-back" class="btn-soft">
             ← Back
           </button>
           <div class="shop-balance-pill">
-            <span aria-hidden="true">🪙</span>
-            <span id="shop-coin-balance">5</span>
-            <span id="shop-coin-label">Coins to Spend</span>
+            <span aria-hidden="true">⭐</span>
+            <span id="shop-star-balance">10</span>
+            <span id="shop-star-label">Stars to Spend</span>
           </div>
         </div>
 
@@ -301,15 +326,15 @@
           </div>
           <div class="shop-stage-info">
             <div class="shop-stage-top">
-              <span class="shop-buddy-tag">Dressing Up</span>
-              <h1 id="shop-buddy-name">Pip the Axolotl</h1>
+              <span class="shop-buddy-tag" id="shop-closet-tag">Alex's Personal Boutique</span>
+              <h1 id="shop-buddy-name">Alex the Axolotl</h1>
             </div>
             <p id="shop-speech" class="shop-speech">
-              Welcome to the Critter Shop! Buy hats, cool glasses, backdrops, or yummy treats with your coins!
+              These outfits are made just for me! Items you buy here stay in my own closet.
             </p>
             <div class="shop-stage-actions">
               <button id="btn-shop-switch-buddy" class="preset-chip" type="button">
-                🐾 Switch Animal
+                🐾 Switch / Adopt Critter
               </button>
               <button id="btn-shop-clear-outfit" class="preset-chip" type="button">
                 ✨ Take Off Outfit
