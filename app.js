@@ -14,8 +14,8 @@
   const CRITTERS = [
     {
       id: "axolotl",
-      shortName: "Pip",
-      name: "Pip the Axolotl",
+      shortName: "Alex",
+      name: "Alex the Axolotl",
       price: 0,
       shopItemIds: ["hat-bubble", "hat-party", "hat-flower", "acc-starshades", "acc-pearl", "bg-coral", "bg-rainbow", "treat-cookie", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
@@ -40,9 +40,9 @@
     },
     {
       id: "bunny",
-      shortName: "Mochi",
-      name: "Mochi the Bunny",
-      price: 20,
+      shortName: "Bella",
+      name: "Bella the Bunny",
+      price: 40,
       shopItemIds: ["hat-sunhat", "hat-flower", "hat-party", "acc-hearts", "acc-bowtie", "bg-meadow", "bg-clouds", "treat-cupcake", "treat-cookie"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="42" cy="30" rx="11" ry="25" transform="rotate(-10 42 30)" fill="#fff5e6" stroke="#d9c3a9" stroke-width="3"/>
@@ -62,9 +62,9 @@
     },
     {
       id: "duck",
-      shortName: "Sunny",
-      name: "Sunny the Duckling",
-      price: 25,
+      shortName: "Daisy",
+      name: "Daisy the Duckling",
+      price: 80,
       shopItemIds: ["hat-lily", "hat-cap", "hat-sunhat", "acc-shades", "acc-bowtie", "bg-meadow", "bg-rainbow", "treat-cookie", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <path d="M55 24 Q60 12 66 24 Q72 16 70 28" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/>
@@ -81,9 +81,9 @@
     },
     {
       id: "frog",
-      shortName: "Hopper",
-      name: "Hopper the Frog",
-      price: 30,
+      shortName: "Freddie",
+      name: "Freddie the Frog",
+      price: 130,
       shopItemIds: ["hat-lily", "hat-crown", "hat-cap", "acc-shades", "acc-bowtie", "bg-bamboo", "bg-rainbow", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="38" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
@@ -103,9 +103,9 @@
     },
     {
       id: "fox",
-      shortName: "Rusty",
-      name: "Rusty the Fox",
-      price: 35,
+      shortName: "Felix",
+      name: "Felix the Fox",
+      price: 170,
       shopItemIds: ["hat-beanie", "hat-pirate", "hat-cap", "acc-scarf", "acc-shades", "bg-forest", "bg-meadow", "treat-cookie", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="26,52 30,16 54,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
@@ -124,9 +124,9 @@
     },
     {
       id: "penguin",
-      shortName: "Pebble",
-      name: "Pebble the Penguin",
-      price: 40,
+      shortName: "Penny",
+      name: "Penny the Penguin",
+      price: 220,
       shopItemIds: ["hat-beanie", "hat-chef", "hat-party", "acc-scarf", "acc-bowtie", "bg-snow", "bg-galaxy", "treat-cookie", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="60" cy="64" rx="36" ry="38" fill="#3a506b" stroke="#253652" stroke-width="3"/>
@@ -142,9 +142,9 @@
     },
     {
       id: "panda",
-      shortName: "Bamboo",
-      name: "Bamboo the Panda",
-      price: 45,
+      shortName: "Poppy",
+      name: "Poppy the Panda",
+      price: 260,
       shopItemIds: ["hat-chef", "hat-sunhat", "hat-cap", "acc-scholar", "acc-scarf", "bg-bamboo", "bg-meadow", "treat-cookie", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="31" cy="34" r="13" fill="#2d3748"/>
@@ -164,9 +164,9 @@
     },
     {
       id: "octopus",
-      shortName: "Coral",
-      name: "Coral the Octopus",
-      price: 50,
+      shortName: "Ollie",
+      name: "Ollie the Octopus",
+      price: 310,
       shopItemIds: ["hat-pirate", "hat-bubble", "hat-crown", "acc-starshades", "acc-pearl", "bg-coral", "bg-galaxy", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g fill="#ff758f" stroke="#d94b68" stroke-width="2.5">
@@ -187,9 +187,9 @@
     },
     {
       id: "owl",
-      shortName: "Hoot",
-      name: "Hoot the Starry Owl",
-      price: 60,
+      shortName: "Oliver",
+      name: "Oliver the Owl",
+      price: 350,
       shopItemIds: ["hat-wizard", "hat-astronaut", "hat-crown", "acc-scholar", "acc-scarf", "bg-galaxy", "bg-forest", "treat-starberry", "treat-cookie"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="30,36 24,18 46,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
@@ -208,9 +208,9 @@
     },
     {
       id: "dragon",
-      shortName: "Ember",
-      name: "Ember the Baby Dragon",
-      price: 75,
+      shortName: "Dexter",
+      name: "Dexter the Dragon",
+      price: 400,
       shopItemIds: ["hat-crown", "hat-wizard", "hat-pirate", "acc-starshades", "acc-scarf", "bg-galaxy", "bg-rainbow", "treat-starberry", "treat-cookie"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="34,36 26,16 46,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
@@ -228,9 +228,9 @@
     },
     {
       id: "unicorn",
-      shortName: "Cloud",
-      name: "Cloud the Unicorn",
-      price: 85,
+      shortName: "Una",
+      name: "Una the Unicorn",
+      price: 450,
       shopItemIds: ["hat-flower", "hat-bubble", "hat-party", "acc-hearts", "acc-pearl", "bg-clouds", "bg-rainbow", "treat-cupcake", "treat-starberry"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="60,8 51,38 69,38" fill="#ffd166" stroke="#e0a400" stroke-width="2.5" stroke-linejoin="round"/>
@@ -249,9 +249,9 @@
     },
     {
       id: "spacecat",
-      shortName: "Cosmo",
-      name: "Cosmo the Space Cat",
-      price: 100,
+      shortName: "Cleo",
+      name: "Cleo the Cosmic Cat",
+      price: 500,
       shopItemIds: ["hat-astronaut", "hat-wizard", "hat-crown", "acc-starshades", "acc-bowtie", "bg-galaxy", "bg-clouds", "treat-starberry", "treat-cupcake"],
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="28,50 32,20 52,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
