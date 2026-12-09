@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "critter_multiply_save_v1";
+  const STORAGE_KEY = "critter_multiply_save_v2";
 
   // ---------------------------------------------------------
   // 12 Adorable Custom SVG Critters (Adopt with Stars!)
@@ -1520,8 +1520,8 @@
       sessionElapsedSec += 1;
       saveData.totalPracticeSeconds += 1;
 
-      // Award 1 star for every 30 seconds of active practice time (2 stars/min)
-      if (saveData.totalPracticeSeconds % 30 === 0) {
+      // Award 1 star for every 1 minute (60 seconds) of active practice time
+      if (saveData.totalPracticeSeconds % 60 === 0) {
         saveData.stars += 1;
         roundStarsEarned += 1;
         persistSave();
