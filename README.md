@@ -7,5 +7,5 @@ A fun, stress-free 1–12 multiplication fact game for 3rd graders.
 - **Times tables 1–12** — pick individual tables or quick presets
 - **Two play modes** — Pick a Bubble (multiple choice) and Type It In (keypad + keyboard)
 - **Visual Array Helper** — color-coded dot groups and repeated addition hints
-- **12 Unlockable Critter Buddies** — unlock a new critter friend for every 1 hour of total practice time
-- **Critter Shop** — earn coins to buy hats, glasses, backdrops, and yummy treats for your animals
+- **12 Adoptable Critter Buddies** — spend stars ⭐ earned from practice to adopt new animal friends
+- **Personal Critter Boutiques** — each animal has its own unique outfits, backdrops, and treats (and outfits stay in that animal's own closet!)

@@ -1340,7 +1340,8 @@ body {
 }
 
 .critter-tile.locked {
-  opacity: 0.72;
+  background: #f9fbff;
+  border-color: var(--border-soft);
 }
 
 .critter-tile-svg {
@@ -1350,13 +1351,13 @@ body {
 }
 
 .critter-tile.locked .critter-tile-svg {
-  filter: grayscale(1) brightness(0.85) opacity(0.5);
+  opacity: 0.85;
 }
 
 .critter-tile-name {
   font-size: 1.05rem;
   font-weight: 700;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .critter-tile-status {
@@ -1364,6 +1365,66 @@ body {
   font-size: 0.84rem;
   font-weight: 800;
   color: var(--ink-mid);
+  margin-bottom: 10px;
+}
+
+.critter-tile-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.critter-adopt-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--berry-dark);
+  border-bottom-width: 5px;
+  background: linear-gradient(180deg, #b87dff 0%, var(--berry) 100%);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.critter-adopt-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.critter-adopt-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2.5px;
+}
+
+.critter-adopt-btn:disabled {
+  background: #e2eaf2;
+  border-color: #c5d4e2;
+  color: #7b8fae;
+  cursor: not-allowed;
+}
+
+.critter-outfit-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2px solid #f5b4d0;
+  background: #fff3f8;
+  color: #8e2455;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.critter-outfit-btn:hover {
+  background: #ffe3ef;
+  border-color: #e86ca0;
 }
 
 .active-tag {
@@ -1385,13 +1446,13 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fff2e2;
-  border: 3px solid #ffbe76;
+  background: var(--sunny-soft);
+  border: 3px solid #f7d674;
   border-radius: 999px;
   padding: 8px 18px;
   font-weight: 700;
   font-size: 1.05rem;
-  color: #9e4b00;
+  color: #8c5c00;
   box-shadow: var(--shadow-soft);
 }
 
