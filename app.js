@@ -946,7 +946,7 @@
 
   function loadSave() {
     const fallback = {
-      stars: 10, // Welcome gift so students can try an outfit or save for a new critter!
+      stars: 0,
       completedRounds: 0,
       totalPracticeSeconds: 0,
       tableStars: {},
@@ -962,13 +962,13 @@
       const parsed = JSON.parse(raw);
 
       // Migrate seamlessly from older saves if needed
-      let stars = 10;
+      let stars = 0;
       if (typeof parsed.stars === "number" && !Number.isNaN(parsed.stars)) {
         stars = parsed.stars;
       } else {
         const legacyStars = Number(parsed.totalStars) || 0;
         const legacyCoins = Number(parsed.coins) || 0;
-        stars = Math.max(10, legacyStars + legacyCoins);
+        stars = legacyStars + legacyCoins;
       }
 
       const ownedCritters =
@@ -1306,13 +1306,7 @@
       btn.dataset.table = String(n);
       btn.setAttribute("aria-pressed", String(selectedTables.has(n)));
 
-      const stars = saveData.tableStars[n] || 0;
-      const starLabel = stars > 0 ? `⭐ ${stars}` : "×" + n;
-
-      btn.innerHTML = `
-        <span class="table-btn-num">×${n}</span>
-        <span class="table-btn-stars">${stars > 0 ? `⭐ ${stars}` : "Ready"}</span>
-      `;
+      btn.innerHTML = `<span class="table-btn-num">×${n}</span>`;
 
       btn.addEventListener("click", () => {
         playTapSound();
