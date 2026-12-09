@@ -8,13 +8,13 @@
   const STORAGE_KEY = "critter_multiply_save_v1";
 
   // ---------------------------------------------------------
-  // 12 Adorable Custom SVG Critters (Unlock every 2–3 rounds!)
+  // 12 Adorable Custom SVG Critters (Unlock every 1 hour!)
   // ---------------------------------------------------------
   const CRITTERS = [
     {
       id: "axolotl",
       name: "Pip the Axolotl",
-      roundsNeeded: 0,
+      minutesNeeded: 0,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g stroke="#d85a8a" stroke-width="5" stroke-linecap="round">
           <line x1="25" y1="45" x2="10" y2="34"/>
@@ -38,7 +38,7 @@
     {
       id: "bunny",
       name: "Mochi the Bunny",
-      roundsNeeded: 2,
+      minutesNeeded: 60,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="42" cy="30" rx="11" ry="25" transform="rotate(-10 42 30)" fill="#fff5e6" stroke="#d9c3a9" stroke-width="3"/>
         <ellipse cx="42" cy="32" rx="5.5" ry="16" transform="rotate(-10 42 32)" fill="#ffc2d1"/>
@@ -58,7 +58,7 @@
     {
       id: "fox",
       name: "Rusty the Fox",
-      roundsNeeded: 5,
+      minutesNeeded: 120,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="26,52 30,16 54,38" fill="#ff8c42" stroke="#d96722" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="32,46 34,25 48,39" fill="#ffe4cc"/>
@@ -77,7 +77,7 @@
     {
       id: "frog",
       name: "Hopper the Frog",
-      roundsNeeded: 7,
+      minutesNeeded: 180,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="38" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
         <circle cx="82" cy="40" r="15" fill="#7ae582" stroke="#3eb559" stroke-width="3"/>
@@ -97,7 +97,7 @@
     {
       id: "owl",
       name: "Hoot the Starry Owl",
-      roundsNeeded: 10,
+      minutesNeeded: 240,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="30,36 24,18 46,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="90,36 96,18 74,28" fill="#8b7cf6" stroke="#6252cf" stroke-width="3" stroke-linejoin="round"/>
@@ -116,7 +116,7 @@
     {
       id: "panda",
       name: "Bamboo the Panda",
-      roundsNeeded: 12,
+      minutesNeeded: 300,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <circle cx="31" cy="34" r="13" fill="#2d3748"/>
         <circle cx="89" cy="34" r="13" fill="#2d3748"/>
@@ -136,7 +136,7 @@
     {
       id: "duck",
       name: "Sunny the Duckling",
-      roundsNeeded: 15,
+      minutesNeeded: 360,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <path d="M55 24 Q60 12 66 24 Q72 16 70 28" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/>
         <circle cx="60" cy="64" r="36" fill="#ffe156" stroke="#ebb200" stroke-width="3"/>
@@ -153,7 +153,7 @@
     {
       id: "octopus",
       name: "Coral the Octopus",
-      roundsNeeded: 17,
+      minutesNeeded: 420,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <g fill="#ff758f" stroke="#d94b68" stroke-width="2.5">
           <ellipse cx="30" cy="92" rx="10" ry="7" transform="rotate(-25 30 92)"/>
@@ -174,7 +174,7 @@
     {
       id: "dragon",
       name: "Ember the Baby Dragon",
-      roundsNeeded: 20,
+      minutesNeeded: 480,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="34,36 26,16 46,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
         <polygon points="86,36 94,16 74,28" fill="#ffd166" stroke="#d9a026" stroke-width="2.5" stroke-linejoin="round"/>
@@ -192,7 +192,7 @@
     {
       id: "unicorn",
       name: "Cloud the Unicorn",
-      roundsNeeded: 22,
+      minutesNeeded: 540,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="60,8 51,38 69,38" fill="#ffd166" stroke="#e0a400" stroke-width="2.5" stroke-linejoin="round"/>
         <ellipse cx="36" cy="40" rx="9" ry="16" transform="rotate(-24 36 40)" fill="#fff" stroke="#d9c9f0" stroke-width="3"/>
@@ -211,7 +211,7 @@
     {
       id: "penguin",
       name: "Pebble the Penguin",
-      roundsNeeded: 25,
+      minutesNeeded: 600,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="60" cy="64" rx="36" ry="38" fill="#3a506b" stroke="#253652" stroke-width="3"/>
         <path d="M32 68 Q34 42 50 48 Q60 54 70 48 Q86 42 88 68 Q88 96 60 98 Q32 96 32 68 Z" fill="#ffffff"/>
@@ -227,7 +227,7 @@
     {
       id: "spacecat",
       name: "Cosmo the Space Cat",
-      roundsNeeded: 27,
+      minutesNeeded: 660,
       svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <polygon points="28,50 32,20 52,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="92,50 88,20 68,38" fill="#c7b8ff" stroke="#8a74e8" stroke-width="3" stroke-linejoin="round"/>
@@ -642,6 +642,7 @@
     const fallback = {
       totalStars: 0,
       completedRounds: 0,
+      totalPracticeSeconds: 0,
       coins: 5, // Welcome gift so students can try the shop right away!
       tableStars: {},
       activeBuddyId: "axolotl",
@@ -655,6 +656,7 @@
       const parsed = JSON.parse(raw);
       const totalStars = Number(parsed.totalStars) || 0;
       const completedRounds = Number(parsed.completedRounds) || 0;
+      const totalPracticeSeconds = Number(parsed.totalPracticeSeconds) || 0;
       const coins =
         typeof parsed.coins === "number" && !Number.isNaN(parsed.coins)
           ? parsed.coins
@@ -662,6 +664,7 @@
       return {
         totalStars,
         completedRounds,
+        totalPracticeSeconds,
         coins,
         tableStars: parsed.tableStars && typeof parsed.tableStars === "object" ? parsed.tableStars : {},
         activeBuddyId: parsed.activeBuddyId || "axolotl",
@@ -682,8 +685,22 @@
     }
   }
 
+  function formatMinutes(totalMinutes) {
+    const mins = Math.max(0, Math.round(totalMinutes));
+    const hrs = Math.floor(mins / 60);
+    const rem = mins % 60;
+    if (hrs === 0) return `${rem} min`;
+    if (rem === 0) return `${hrs} ${hrs === 1 ? "hr" : "hrs"}`;
+    return `${hrs} ${hrs === 1 ? "hr" : "hrs"} ${rem} min`;
+  }
+
+  function getTotalPracticeMinutes() {
+    return saveData.totalPracticeSeconds / 60;
+  }
+
   function getUnlockedCritters() {
-    return CRITTERS.filter((c) => saveData.completedRounds >= c.roundsNeeded);
+    const practicedMins = getTotalPracticeMinutes();
+    return CRITTERS.filter((c) => practicedMins >= c.minutesNeeded);
   }
 
   function getActiveBuddy() {
@@ -1152,6 +1169,7 @@
     if (sessionTimerId) {
       clearInterval(sessionTimerId);
       sessionTimerId = null;
+      persistSave();
     }
   }
 
@@ -1177,6 +1195,7 @@
     elPauseBanner.classList.toggle("hidden", !paused);
     elGameCard.classList.toggle("is-paused", paused);
     elPauseBtn.textContent = paused ? "▶️ Resume" : "⏸️ Pause";
+    if (paused) persistSave();
   }
 
   function startSessionTimer() {
@@ -1184,6 +1203,13 @@
     sessionTimerId = setInterval(() => {
       if (sessionPaused || sessionTimeUp) return;
       sessionElapsedSec += 1;
+      saveData.totalPracticeSeconds += 1;
+
+      if (sessionElapsedSec % 5 === 0) {
+        persistSave();
+        refreshHeaderAndBuddies();
+      }
+
       if (sessionElapsedSec >= sessionTotalSec) {
         sessionTimeUp = true;
         stopSessionTimer();
@@ -1440,7 +1466,7 @@
       elCelebrateSubtitle.textContent = `You kept trying all ${sessionMinutes} minutes — that's how math muscles grow!`;
     }
 
-    // Check if a new critter was unlocked on this round (every 2-3 rounds!)
+    // Check if a new critter was unlocked during this practice time (every 1 hour!)
     const unlockedNow = getUnlockedCritters();
     if (unlockedNow.length > prevUnlockedCount) {
       const newest = unlockedNow[unlockedNow.length - 1];
@@ -1450,16 +1476,17 @@
       elNextCritterBox.classList.add("hidden");
     } else {
       elUnlockBanner.classList.add("hidden");
-      const nextLocked = CRITTERS.find((c) => saveData.completedRounds < c.roundsNeeded);
+      const practicedMins = getTotalPracticeMinutes();
+      const nextLocked = CRITTERS.find((c) => practicedMins < c.minutesNeeded);
       if (nextLocked) {
-        const prevThreshold = unlockedNow[unlockedNow.length - 1].roundsNeeded;
-        const roundsLeft = nextLocked.roundsNeeded - saveData.completedRounds;
-        const span = Math.max(1, nextLocked.roundsNeeded - prevThreshold);
-        const doneInSpan = saveData.completedRounds - prevThreshold;
+        const prevThreshold = unlockedNow[unlockedNow.length - 1].minutesNeeded;
+        const minsLeft = Math.max(1, Math.ceil(nextLocked.minutesNeeded - practicedMins));
+        const span = Math.max(1, nextLocked.minutesNeeded - prevThreshold);
+        const doneInSpan = Math.max(0, practicedMins - prevThreshold);
         const pct = Math.min(100, Math.round((doneInSpan / span) * 100));
 
-        elNextCritterText.textContent = `🐾 ${roundsLeft} more practice ${roundsLeft === 1 ? "round" : "rounds"} until a new critter friend joins your sticker book!`;
-        elNextCritterFill.style.width = `${Math.max(12, pct)}%`;
+        elNextCritterText.textContent = `🐾 ${formatMinutes(minsLeft)} of practice left until a new critter friend joins your sticker book!`;
+        elNextCritterFill.style.width = `${Math.max(8, pct)}%`;
         elNextCritterBox.classList.remove("hidden");
       } else {
         elNextCritterBox.classList.add("hidden");
@@ -1490,23 +1517,29 @@
   function renderCritterBook() {
     const unlocked = getUnlockedCritters();
     const activeBuddy = getActiveBuddy();
-    elCritterProgressText.textContent = `${unlocked.length} of ${CRITTERS.length} Critters • ${saveData.completedRounds} ${saveData.completedRounds === 1 ? "Round" : "Rounds"} Done`;
+    const practicedMins = getTotalPracticeMinutes();
+    const practicedLabel =
+      saveData.totalPracticeSeconds > 0 && practicedMins < 1
+        ? "< 1 min practiced"
+        : `${formatMinutes(Math.floor(practicedMins))} practiced`;
+
+    elCritterProgressText.textContent = `${unlocked.length} of ${CRITTERS.length} Critters • ${practicedLabel}`;
 
     elCritterGrid.innerHTML = "";
 
     CRITTERS.forEach((critter) => {
-      const isUnlocked = saveData.completedRounds >= critter.roundsNeeded;
+      const isUnlocked = practicedMins >= critter.minutesNeeded;
       const isActive = isUnlocked && activeBuddy.id === critter.id;
 
       const tile = document.createElement("div");
       tile.className = "critter-tile " + (isUnlocked ? "unlocked" : "locked") + (isActive ? " active-buddy" : "");
 
-      const roundsLeft = Math.max(0, critter.roundsNeeded - saveData.completedRounds);
+      const minsLeft = Math.max(1, Math.ceil(critter.minutesNeeded - practicedMins));
       const statusText = isActive
         ? "Your Study Buddy!"
         : isUnlocked
         ? "Tap to choose buddy"
-        : `Unlock after ${critter.roundsNeeded} rounds (${roundsLeft} more)`;
+        : `Unlock at ${formatMinutes(critter.minutesNeeded)} (${formatMinutes(minsLeft)} left)`;
 
       tile.innerHTML = `
         ${isActive ? `<span class="active-tag">Buddy ★</span>` : ""}
