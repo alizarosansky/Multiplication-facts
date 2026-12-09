@@ -941,6 +941,7 @@
   let sessionTotalSec = 600;
   let sessionElapsedSec = 0;
   let sessionTimerId = null;
+  let autoAdvanceTimerId = null;
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1481,6 +1482,10 @@
       sessionTimerId = null;
       persistSave();
     }
+    if (autoAdvanceTimerId) {
+      clearTimeout(autoAdvanceTimerId);
+      autoAdvanceTimerId = null;
+    }
   }
 
   function updateSessionUI() {
@@ -1563,7 +1568,7 @@
     if (tone === "encourage") elSpeechBubble.classList.add("encourage");
   }
 
-  function renderCurrentQuestion() {
+  function renderCurrentQuestion(keepSpeech = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
     currentSolved = false;
@@ -1584,8 +1589,10 @@
     // Reset Next Button
     elNextRow.classList.add("hidden");
 
-    const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
-    setSpeech(introMsg, "neutral");
+    if (!keepSpeech) {
+      const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
+      setSpeech(introMsg, "neutral");
+    }
 
     if (playMode === "choice") {
       elChoiceContainer.classList.remove("hidden");
@@ -1695,9 +1702,17 @@
     const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
     setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer}) +${starsWon} ⭐`, "success");
 
-    // Update next button text
-    elNextBtn.textContent = sessionTimeUp ? "See My Rewards! 🎉" : "Next Question →";
-    elNextRow.classList.remove("hidden");
+    // Auto-advance immediately after a brief celebratory beat
+    if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+    autoAdvanceTimerId = setTimeout(() => {
+      autoAdvanceTimerId = null;
+      if (!screens.play.classList.contains("active")) return;
+      if (!sessionTimeUp) {
+        renderCurrentQuestion(true);
+      } else {
+        showCelebrationScreen();
+      }
+    }, 450);
   }
 
   function handleWrongAttempt(q) {
