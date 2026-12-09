@@ -941,6 +941,7 @@
   let sessionTotalSec = 600;
   let sessionElapsedSec = 0;
   let sessionTimerId = null;
+  let autoAdvanceTimerId = null;
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1481,6 +1482,10 @@
       sessionTimerId = null;
       persistSave();
     }
+    if (autoAdvanceTimerId) {
+      clearTimeout(autoAdvanceTimerId);
+      autoAdvanceTimerId = null;
+    }
   }
 
   function updateSessionUI() {
@@ -1515,17 +1520,22 @@
       sessionElapsedSec += 1;
       saveData.totalPracticeSeconds += 1;
 
-      if (sessionElapsedSec % 5 === 0) {
+      // Award 1 star for every 30 seconds of active practice time (2 stars/min)
+      if (saveData.totalPracticeSeconds % 30 === 0) {
+        saveData.stars += 1;
+        roundStarsEarned += 1;
         persistSave();
         refreshHeaderAndBuddies();
+      } else if (sessionElapsedSec % 5 === 0) {
+        persistSave();
       }
 
       if (sessionElapsedSec >= sessionTotalSec) {
         sessionTimeUp = true;
         stopSessionTimer();
-        elWrapUpBanner.textContent = `🌟 Awesome ${sessionMinutes} minutes! Finish this last problem to collect your round rewards!`;
+        elWrapUpBanner.textContent = `🌟 Awesome ${sessionMinutes} minutes! Finish this last problem to see your practice summary!`;
         if (currentSolved) {
-          elNextBtn.textContent = "See My Rewards! 🎉";
+          showCelebrationScreen();
         } else {
           elWrapUpBanner.classList.remove("hidden");
         }
@@ -1563,7 +1573,7 @@
     if (tone === "encourage") elSpeechBubble.classList.add("encourage");
   }
 
-  function renderCurrentQuestion() {
+  function renderCurrentQuestion(keepSpeech = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
     currentSolved = false;
@@ -1584,8 +1594,10 @@
     // Reset Next Button
     elNextRow.classList.add("hidden");
 
-    const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
-    setSpeech(introMsg, "neutral");
+    if (!keepSpeech) {
+      const introMsg = INTRO_MESSAGES[questionsSolvedInRound % INTRO_MESSAGES.length];
+      setSpeech(introMsg, "neutral");
+    }
 
     if (playMode === "choice") {
       elChoiceContainer.classList.remove("hidden");
@@ -1677,27 +1689,31 @@
     void elPlayBuddy.offsetWidth;
     elPlayBuddy.classList.add("happy-jump");
 
-    // Award spendable stars (2 stars on first try, 1 star on retry!)
-    const starsWon = currentMissed ? 1 : 2;
-    saveData.stars += starsWon;
+    // Track facts solved (stars are earned from practice time!)
     saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
     questionsSolvedInRound += 1;
-    roundStarsEarned += starsWon;
 
     if (!currentMissed) {
       roundFirstTryWins += 1;
     }
 
     persistSave();
-    refreshHeaderAndBuddies();
     updateSessionUI();
 
     const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
-    setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer}) +${starsWon} ⭐`, "success");
+    setSpeech(`${praise} (${q.a} × ${q.b} = ${q.answer})`, "success");
 
-    // Update next button text
-    elNextBtn.textContent = sessionTimeUp ? "See My Rewards! 🎉" : "Next Question →";
-    elNextRow.classList.remove("hidden");
+    // Auto-advance immediately after a brief celebratory beat
+    if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+    autoAdvanceTimerId = setTimeout(() => {
+      autoAdvanceTimerId = null;
+      if (!screens.play.classList.contains("active")) return;
+      if (!sessionTimeUp) {
+        renderCurrentQuestion(true);
+      } else {
+        showCelebrationScreen();
+      }
+    }, 450);
   }
 
   function handleWrongAttempt(q) {
@@ -1749,10 +1765,8 @@
     playCelebrateSound();
     launchConfetti(90);
 
-    // Record completed practice round + bonus 10 stars!
+    // Record completed practice round
     saveData.completedRounds += 1;
-    saveData.stars += 10;
-    roundStarsEarned += 10;
     persistSave();
     refreshHeaderAndBuddies();
 
@@ -1763,10 +1777,10 @@
     const ratio = questionsSolvedInRound > 0 ? roundFirstTryWins / questionsSolvedInRound : 1;
     if (ratio >= 0.9 && questionsSolvedInRound > 0) {
       elCelebrateTitle.textContent = `Awesome ${sessionMinutes}-Minute Practice!`;
-      elCelebrateSubtitle.textContent = `You practiced for ${sessionMinutes} minutes and solved ${questionsSolvedInRound} multiplication facts!`;
+      elCelebrateSubtitle.textContent = `You practiced for ${sessionMinutes} minutes and earned ${roundStarsEarned} stars!`;
     } else if (ratio >= 0.65) {
       elCelebrateTitle.textContent = "Superstar Effort!";
-      elCelebrateSubtitle.textContent = `You stayed focused for ${sessionMinutes} minutes and earned +10 bonus stars!`;
+      elCelebrateSubtitle.textContent = `You stayed focused for ${sessionMinutes} minutes and earned ${roundStarsEarned} stars!`;
     } else {
       elCelebrateTitle.textContent = "Awesome Stick-With-It Power!";
       elCelebrateSubtitle.textContent = `You kept trying all ${sessionMinutes} minutes — that's how math muscles grow!`;
