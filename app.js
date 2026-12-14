@@ -1027,23 +1027,19 @@
     const num = String(Math.floor(10 + Math.random() * 90));
     const classCode = `${word}${num}`;
 
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let secret = "";
-    for (let i = 0; i < 4; i++) {
-      secret += chars[Math.floor(Math.random() * chars.length)];
-    }
-    const teacherCode = `T-${classCode}-${secret}`;
+    // Simple 4-digit Teacher PIN (2000–9999 so it never overlaps 1001–1060 student PINs)
+    const teacherPin = String(Math.floor(2000 + Math.random() * 8000));
 
     const count = Math.max(1, Math.min(60, Number(studentCount) || 25));
     const record = {
-      teacherCode,
+      teacherCode: teacherPin,
       classCode,
       studentCount: count,
       createdAt: new Date().toISOString()
     };
 
     const store = loadClassesStore();
-    store[teacherCode] = record;
+    store[classCode] = record;
     saveClassesStore(store);
     return record;
   }
@@ -1422,6 +1418,7 @@
   const elPortalTabCreate = document.getElementById("portal-tab-create");
   const elPortalTabOpen = document.getElementById("portal-tab-open");
   const elCreateClassSize = document.getElementById("create-class-size");
+  const elTeacherClassCodeInput = document.getElementById("teacher-class-code-input");
   const elTeacherCodeInput = document.getElementById("teacher-code-input");
   const elPortalOpenError = document.getElementById("portal-open-error");
 
@@ -3170,7 +3167,7 @@
     elPrintSheet.innerHTML = `
       <div class="print-sheet-header">
         <h2>Critter Multiply! — Anonymous Student PIN Cards (Class ${classCode})</h2>
-        <p><strong>Secret Teacher Code (keep private!):</strong> ${teacherCode}</p>
+        <p><strong>4-Digit Teacher PIN (keep private!):</strong> ${teacherCode}</p>
         <p><strong>Student Link:</strong> ${studentUrl}</p>
       </div>
       <div class="print-cards-grid">${cardsHtml}</div>
@@ -3261,30 +3258,49 @@
     openTeacherDashboard(rec);
   });
 
+  elTeacherCodeInput.addEventListener("input", () => {
+    elTeacherCodeInput.value = elTeacherCodeInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+  });
+
   document.getElementById("btn-open-class-submit").addEventListener("click", () => {
-    const raw = elTeacherCodeInput.value.trim().toUpperCase();
-    const match = /^T-([A-Z0-9]{3,10})-([A-Z0-9]{4})$/.exec(raw);
-    if (!match) {
-      elPortalOpenError.textContent = "Please enter a valid Secret Teacher Code (like T-FROG42-K7P2).";
+    const classCode = sanitizeClassCode(elTeacherClassCodeInput.value);
+    const pin = elTeacherCodeInput.value.trim();
+
+    if (classCode.length < 3) {
+      elPortalOpenError.textContent = "Please enter your Class Code (e.g., FROG42).";
+      elPortalOpenError.classList.remove("hidden");
+      return;
+    }
+
+    if (!/^\d{4}$/.test(pin)) {
+      elPortalOpenError.textContent = "Please enter your 4-digit Teacher PIN (numbers 0–9).";
       elPortalOpenError.classList.remove("hidden");
       return;
     }
 
     const store = loadClassesStore();
-    let rec = store[raw];
+    let rec = store[classCode];
+
+    if (rec && rec.teacherCode !== pin) {
+      elPortalOpenError.textContent = "That 4-digit Teacher PIN doesn't match this Class Code. Please try again!";
+      elPortalOpenError.classList.remove("hidden");
+      return;
+    }
+
     if (!rec) {
-      // Allow opening on a fresh device (great when Cloud Sync is connected!)
+      // Allow opening on a fresh device (for Cloud Sync across devices)
       rec = {
-        teacherCode: raw,
-        classCode: match[1],
+        teacherCode: pin,
+        classCode,
         studentCount: 25,
         createdAt: new Date().toISOString()
       };
-      store[raw] = rec;
+      store[classCode] = rec;
       saveClassesStore(store);
     }
 
     playCorrectSound();
+    elTeacherClassCodeInput.value = "";
     elTeacherCodeInput.value = "";
     elPortalOpenError.classList.add("hidden");
     openTeacherDashboard(rec);
@@ -3294,7 +3310,7 @@
   document.getElementById("btn-copy-teacher-code").addEventListener("click", () => {
     if (!activeTeacherClass) return;
     playTapSound();
-    copyToClipboard(activeTeacherClass.teacherCode, "Secret Teacher Code copied! ✓");
+    copyToClipboard(activeTeacherClass.teacherCode, "4-Digit Teacher PIN copied! ✓");
   });
 
   document.getElementById("btn-copy-student-link").addEventListener("click", () => {

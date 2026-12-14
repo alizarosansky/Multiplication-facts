@@ -154,20 +154,34 @@
             </div>
 
             <button id="btn-generate-class" class="btn-primary btn-big" type="button">
-              Generate My Class &amp; Secret Teacher Code ✨
+              Generate My Class &amp; 4-Digit Teacher PIN ✨
             </button>
           </div>
 
           <!-- TAB 2: OPEN EXISTING CLASS -->
           <div id="portal-tab-open" class="portal-panel hidden">
             <div class="portal-field">
-              <label for="teacher-code-input"><strong>Enter Your Secret Teacher Code</strong></label>
-              <p class="setting-desc">Paste the code you received when you created your class (e.g., <code>T-4821-K9</code>).</p>
+              <label for="teacher-class-code-input"><strong>Class Code</strong></label>
+              <p class="setting-desc">Enter your Class Code (e.g., <code>FROG42</code>).</p>
+              <input
+                id="teacher-class-code-input"
+                type="text"
+                maxlength="10"
+                autocomplete="off"
+                placeholder="FROG42"
+              />
+            </div>
+
+            <div class="portal-field">
+              <label for="teacher-code-input"><strong>4-Digit Teacher PIN</strong></label>
+              <p class="setting-desc">Enter the 4-digit Teacher PIN you received when you created your class.</p>
               <input
                 id="teacher-code-input"
                 type="text"
+                inputmode="numeric"
+                maxlength="4"
                 autocomplete="off"
-                placeholder="T-XXXX-XX"
+                placeholder="4-digit PIN (e.g. 4829)"
               />
             </div>
             <p id="portal-open-error" class="login-error hidden" role="alert"></p>
@@ -568,12 +582,12 @@
         <div class="card class-keys-card">
           <div class="keys-grid">
             <div class="key-box key-box-secret">
-              <span class="key-label">🔑 Your Secret Teacher Code (Save This!)</span>
+              <span class="key-label">🔑 Your 4-Digit Teacher PIN (Save This!)</span>
               <div class="key-val-row">
-                <code id="dash-teacher-code" class="key-code">T-0000-AA</code>
+                <code id="dash-teacher-code" class="key-code">4829</code>
                 <button id="btn-copy-teacher-code" class="preset-chip" type="button">📋 Copy</button>
               </div>
-              <span class="key-hint">Keep this private — use it anytime to reopen this class.</span>
+              <span class="key-hint">Keep this private — use it with your Class Code to reopen this dashboard.</span>
             </div>
 
             <div class="key-box key-box-student">
