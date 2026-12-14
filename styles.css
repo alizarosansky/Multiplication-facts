@@ -2272,72 +2272,119 @@ body {
   border-radius: 999px;
 }
 
+.pond-treasure-badge {
+  background: var(--sunny-soft);
+  border: 2px solid #f5d26b;
+  color: #7c5200;
+  font-size: 0.84rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
 .pond-scene {
   background: linear-gradient(180deg, #99e9f2 0%, #66d9e8 55%, #3bc9db 100%);
   border: 3px solid #22b8cf;
   border-radius: 26px;
-  padding: 24px 20px 24px;
+  padding: 18px 20px 24px;
   box-shadow: inset 0 8px 22px rgba(12, 133, 153, 0.18);
 }
 
-.pond-path-track {
+.pond-zigzag-map {
   position: relative;
-  max-width: 580px;
-  margin: 0 auto 24px;
-  padding-top: 56px;
+  width: 100%;
+  max-width: 620px;
+  height: 196px;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
+              radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.18) 0%, transparent 40%);
+  overflow: visible;
+}
+
+.pond-path-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pond-zz-pad,
+.pond-zz-island {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 2.15rem;
+  transition: transform 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+  user-select: none;
+}
+
+.pond-zz-pad {
+  opacity: 0.65;
+  animation: padFloat 3.4s ease-in-out infinite alternate;
+}
+
+.pond-zz-pad:nth-child(even) {
+  animation-delay: 0.8s;
+}
+
+@keyframes padFloat {
+  0% { transform: translate(-50%, -50%) translateY(0); }
+  100% { transform: translate(-50%, -50%) translateY(-4px); }
+}
+
+.pond-zz-pad.passed {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+}
+
+.pond-zz-pad.current {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.24);
+  filter: drop-shadow(0 0 10px rgba(255, 202, 58, 0.85));
+}
+
+.pond-zz-island {
+  font-size: 2.8rem;
+  filter: drop-shadow(0 6px 8px rgba(11, 114, 133, 0.28));
+}
+
+.pond-splash {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  animation: rippleOut 0.55s ease-out forwards;
+}
+
+@keyframes rippleOut {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
 }
 
 .pond-critter-hopper {
   position: absolute;
-  top: 0;
-  left: 6%;
-  width: 64px;
-  height: 64px;
-  transform: translateX(-50%);
-  transition: left 0.42s cubic-bezier(0.25, 1.35, 0.45, 1);
-  z-index: 3;
+  left: 9%;
+  top: 74%;
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%, -72%);
+  transition: left 0.44s cubic-bezier(0.25, 1.35, 0.45, 1), top 0.44s cubic-bezier(0.25, 1.35, 0.45, 1);
+  z-index: 4;
+  filter: drop-shadow(0 6px 8px rgba(11, 114, 133, 0.28));
 }
 
 .pond-critter-hopper.hopping {
-  animation: pondArcHop 0.45s ease;
+  animation: pondArcHop 0.46s ease;
 }
 
 @keyframes pondArcHop {
-  0% { transform: translateX(-50%) translateY(0) scale(1); }
-  45% { transform: translateX(-50%) translateY(-28px) scale(1.12); }
-  100% { transform: translateX(-50%) translateY(0) scale(1); }
-}
-
-.pond-stones {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.26);
-  border-radius: 999px;
-  padding: 10px 16px;
-}
-
-.pond-stone,
-.pond-treasure {
-  font-size: 1.85rem;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  opacity: 0.55;
-}
-
-.pond-stone.passed {
-  opacity: 1;
-  transform: scale(1.05);
-}
-
-.pond-stone.current {
-  opacity: 1;
-  transform: scale(1.22);
-}
-
-.pond-treasure {
-  opacity: 1;
-  font-size: 2.1rem;
+  0% { transform: translate(-50%, -72%) scale(1); }
+  45% { transform: translate(-50%, -115%) scale(1.16) rotate(-6deg); }
+  100% { transform: translate(-50%, -72%) scale(1); }
 }
 
 .pond-choices {
@@ -2363,12 +2410,29 @@ body {
   paint-order: stroke fill;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(11, 114, 133, 0.26);
-  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease;
+  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease, box-shadow 0.14s ease;
 }
 
-.lilypad-btn:hover:not(:disabled) {
-  transform: translateY(-4px) scale(1.05);
+.lilypad-btn:hover:not(:disabled),
+.lilypad-btn.targeted:not(:disabled) {
+  transform: translateY(-5px) scale(1.07);
   filter: brightness(1.06);
+}
+
+.lilypad-btn.targeted:not(:disabled) {
+  border-color: #ffca3a;
+  box-shadow: 0 0 0 4px rgba(255, 202, 58, 0.55), 0 10px 20px rgba(11, 114, 133, 0.28);
+}
+
+.lilypad-btn.targeted:not(:disabled)::after {
+  content: "👇";
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.25rem;
+  -webkit-text-stroke: 0;
+  pointer-events: none;
 }
 
 .lilypad-btn:active:not(:disabled) {

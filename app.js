@@ -969,7 +969,11 @@
   let spaceSelectedIndex = 0;
   let lastSpaceAnswerSlot = -1;
   let spaceAlienButtons = [];
-  let pondStep = 0; // 0..4 (5 hops to Treasure Island!)
+  let pondStep = 0; // 0..4 (5 zig-zag hops to Treasure Island!)
+  let pondTreasures = 0;
+  let pondSelectedIndex = 0;
+  let lastPondAnswerSlot = -1;
+  let pondChoiceButtons = [];
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1521,8 +1525,10 @@
 
   const elPondEquation = document.getElementById("pond-equation");
   const elPondStepBadge = document.getElementById("pond-step-badge");
+  const elPondTreasureBadge = document.getElementById("pond-treasure-badge");
+  const elPondMap = document.getElementById("pond-zigzag-map");
+  const elPondSplash = document.getElementById("pond-splash");
   const elPondHopper = document.getElementById("pond-critter-hopper");
-  const elPondStones = document.getElementById("pond-stones");
   const elPondChoices = document.getElementById("pond-choices");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
@@ -1936,6 +1942,7 @@
       startSpaceWave(false);
     } else if (selectedGame === "pond") {
       pondStep = 0;
+      pondTreasures = 0;
       startPondHop(false);
     } else {
       renderCurrentQuestion(false);
@@ -2732,23 +2739,86 @@
   }
 
   // ---------------------------------------------------------
-  // MINI-GAME 6: LILY PAD HOP (POND CROSSING ADVENTURE)
+  // MINI-GAME 6: LILY PAD HOP (ZIG-ZAG POND ADVENTURE)
   // ---------------------------------------------------------
+  const POND_ZIGZAG_COORDS = [
+    { left: "9%", top: "74%" },
+    { left: "26%", top: "29%" },
+    { left: "43%", top: "74%" },
+    { left: "60%", top: "29%" },
+    { left: "77%", top: "74%" },
+    { left: "91%", top: "38%" } // Treasure Island!
+  ];
+
+  function playBoingSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }
+
+  function highlightPondPad(index) {
+    if (!pondChoiceButtons.length) return;
+    pondSelectedIndex = Math.max(0, Math.min(pondChoiceButtons.length - 1, index));
+    pondChoiceButtons.forEach((b, i) => {
+      b.classList.toggle("targeted", i === pondSelectedIndex && !b.disabled);
+    });
+  }
+
+  function movePondAim(delta) {
+    if (!pondChoiceButtons.length || currentSolved || sessionPaused) return;
+    const n = pondChoiceButtons.length;
+    for (let step = 1; step <= n; step++) {
+      const next = (pondSelectedIndex + delta * step + n * 4) % n;
+      if (!pondChoiceButtons[next].disabled) {
+        playTapSound();
+        highlightPondPad(next);
+        return;
+      }
+    }
+  }
+
+  function hopPondAtSelected() {
+    const btn = pondChoiceButtons[pondSelectedIndex];
+    if (btn && !btn.disabled && !currentSolved && !sessionPaused) {
+      btn.click();
+    }
+  }
+
+  function triggerPondSplash(coord) {
+    elPondSplash.style.left = coord.left;
+    elPondSplash.style.top = coord.top;
+    elPondSplash.classList.remove("hidden");
+    void elPondSplash.offsetWidth;
+    setTimeout(() => elPondSplash.classList.add("hidden"), 560);
+  }
+
   function updatePondTrack() {
     const buddy = getActiveBuddy();
     elPondHopper.innerHTML = renderCritterSvg(buddy, true);
 
-    // Positions across 6 track markers (5 lily pads + treasure island)
-    const pctStops = [6, 23, 41, 59, 77, 94];
-    elPondHopper.style.left = `${pctStops[Math.min(5, pondStep)]}%`;
+    const pos = POND_ZIGZAG_COORDS[Math.min(5, pondStep)];
+    elPondHopper.style.left = pos.left;
+    elPondHopper.style.top = pos.top;
 
-    const stones = elPondStones.querySelectorAll(".pond-stone");
-    stones.forEach((st, i) => {
-      st.classList.toggle("passed", i < pondStep);
-      st.classList.toggle("current", i === pondStep);
+    const pads = elPondMap.querySelectorAll(".pond-zz-pad");
+    pads.forEach((pad, i) => {
+      pad.classList.toggle("passed", i < pondStep);
+      pad.classList.toggle("current", i === pondStep);
     });
 
     elPondStepBadge.textContent = `Hop ${Math.min(5, pondStep + 1)} / 5`;
+    elPondTreasureBadge.textContent = `💎 ${pondTreasures}`;
   }
 
   function startPondHop(keepSpeech = false) {
@@ -2756,15 +2826,17 @@
     currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
+    pondChoiceButtons = [];
+    pondSelectedIndex = 0;
 
     elPondEquation.textContent = `${q.a} × ${q.b} = ?`;
     updatePondTrack();
 
     if (!keepSpeech) {
-      setSpeech("Tap the lily pad with the right answer to hop toward Treasure Island! 🪷", "neutral");
+      setSpeech("Use ← → arrows to aim & Spacebar to hop zig-zag across the pond! 🪷", "neutral");
     }
 
-    // Build 3 clean choices (1 right + 2 smart distractors)
+    // Build 3 clean choices and guarantee the answer moves to a new lily pad
     const all4 = generateChoices(q.a, q.b, q.answer);
     const distractors = all4.filter((v) => v !== q.answer).slice(0, 2);
     const choices = [q.answer, ...distractors];
@@ -2772,25 +2844,47 @@
       const j = Math.floor(Math.random() * (i + 1));
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
+    const ansIdx = choices.indexOf(q.answer);
+    if (ansIdx === lastPondAnswerSlot) {
+      const others = [0, 1, 2].filter((i) => i !== lastPondAnswerSlot);
+      const swapWith = others[Math.floor(Math.random() * others.length)];
+      [choices[ansIdx], choices[swapWith]] = [choices[swapWith], choices[ansIdx]];
+    }
+    lastPondAnswerSlot = choices.indexOf(q.answer);
 
     elPondChoices.innerHTML = "";
-    choices.forEach((val) => {
+    choices.forEach((val, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "lilypad-btn";
       btn.textContent = String(val);
 
+      btn.addEventListener("mouseenter", () => {
+        if (!currentSolved && !sessionPaused && !btn.disabled) {
+          highlightPondPad(idx);
+        }
+      });
+
       btn.addEventListener("click", () => {
         if (currentSolved || sessionPaused) return;
+        highlightPondPad(idx);
+
         if (val === q.answer) {
           currentSolved = true;
           btn.classList.add("pad-win");
-          playCorrectSound();
+          playBoingSound();
 
           pondStep += 1;
+          const destCoord = POND_ZIGZAG_COORDS[Math.min(5, pondStep)];
           elPondHopper.classList.remove("hopping");
           void elPondHopper.offsetWidth;
           elPondHopper.classList.add("hopping");
+          setTimeout(() => triggerPondSplash(destCoord), 260);
+
+          const reachedIsland = pondStep >= 5;
+          if (reachedIsland) {
+            pondTreasures += 1;
+          }
           updatePondTrack();
 
           saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
@@ -2801,11 +2895,10 @@
           recordStudentActivity();
           updateSessionUI();
 
-          const reachedIsland = pondStep >= 5;
-          launchConfetti(reachedIsland ? 70 : 28);
+          launchConfetti(reachedIsland ? 75 : 28);
           if (reachedIsland) {
             playCelebrateSound();
-            setSpeech(`🏝️ TREASURE ISLAND! You made it across the pond! (${q.a} × ${q.b} = ${q.answer}) 🎉`, "success");
+            setSpeech(`🏝️ TREASURE ISLAND! You found Treasure #${pondTreasures}! (${q.a} × ${q.b} = ${q.answer}) 💎`, "success");
           } else {
             const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
             setSpeech(`Boing! ${praise} (${q.a} × ${q.b} = ${q.answer}) 🪷`, "success");
@@ -2821,16 +2914,21 @@
             } else {
               showCelebrationScreen();
             }
-          }, reachedIsland ? 950 : 520);
+          }, reachedIsland ? 980 : 540);
         } else {
           btn.classList.add("pad-wrong");
+          btn.classList.remove("targeted");
           btn.disabled = true;
           handleWrongAttempt(q);
+          movePondAim(1);
         }
       });
 
       elPondChoices.appendChild(btn);
+      pondChoiceButtons.push(btn);
     });
+
+    highlightPondPad(0);
   }
 
   // ---------------------------------------------------------
@@ -3809,6 +3907,25 @@
       if (e.key === " " || e.code === "Space" || e.key === "ArrowUp") {
         e.preventDefault();
         fireSpaceAtSelected();
+        return;
+      }
+    }
+
+    // Lily Pad Hop keyboard controls (Left/Right arrows + Spacebar)
+    if (selectedGame === "pond" && !sessionPaused) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        movePondAim(-1);
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        movePondAim(1);
+        return;
+      }
+      if (e.key === " " || e.code === "Space" || e.key === "ArrowUp") {
+        e.preventDefault();
+        hopPondAtSelected();
         return;
       }
     }

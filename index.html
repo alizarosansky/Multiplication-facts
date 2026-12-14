@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -494,29 +494,41 @@
             <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to aim &amp; <strong>Spacebar</strong> to blast — or tap any alien!</p>
           </div>
 
-          <!-- MINI-GAME 6: LILY PAD HOP (POND CROSSING ADVENTURE) -->
+          <!-- MINI-GAME 6: LILY PAD HOP (ZIG-ZAG POND ADVENTURE) -->
           <div id="stage-pond" class="game-stage hidden">
             <div class="pond-hud-pill" aria-live="polite">
               <span>🪷 Hop to:</span>
               <strong id="pond-equation">4 × 8 = ?</strong>
               <span id="pond-step-badge" class="pond-step-badge">Hop 1 / 5</span>
+              <span id="pond-treasure-badge" class="pond-treasure-badge">💎 0</span>
             </div>
             <div class="pond-scene">
-              <div class="pond-path-track" aria-hidden="true">
+              <div id="pond-zigzag-map" class="pond-zigzag-map" aria-hidden="true">
+                <!-- Decorative water ripples & dotted hop path -->
+                <svg class="pond-path-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+                  <path
+                    d="M 54 148 Q 105 40 156 58 Q 207 175 258 148 Q 309 40 360 58 Q 411 175 462 148 Q 505 80 546 72"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.55)"
+                    stroke-width="4"
+                    stroke-dasharray="8 8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span class="pond-zz-pad" data-pad="0" style="left: 9%; top: 74%;">🪷</span>
+                <span class="pond-zz-pad" data-pad="1" style="left: 26%; top: 29%;">🪷</span>
+                <span class="pond-zz-pad" data-pad="2" style="left: 43%; top: 74%;">🪷</span>
+                <span class="pond-zz-pad" data-pad="3" style="left: 60%; top: 29%;">🪷</span>
+                <span class="pond-zz-pad" data-pad="4" style="left: 77%; top: 74%;">🪷</span>
+                <span class="pond-zz-island" style="left: 91%; top: 38%;">🏝️</span>
+                <div id="pond-splash" class="pond-splash hidden"></div>
                 <div id="pond-critter-hopper" class="pond-critter-hopper"></div>
-                <div id="pond-stones" class="pond-stones">
-                  <span class="pond-stone current">🪷</span>
-                  <span class="pond-stone">🪷</span>
-                  <span class="pond-stone">🪷</span>
-                  <span class="pond-stone">🪷</span>
-                  <span class="pond-stone">🪷</span>
-                  <span class="pond-treasure">🏝️</span>
-                </div>
               </div>
               <div id="pond-choices" class="pond-choices" role="group" aria-label="Choose a lily pad">
                 <!-- 3 big lily pad answer buttons populated by JS -->
               </div>
             </div>
+            <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to aim &amp; <strong>Spacebar</strong> to hop — or tap any lily pad!</p>
           </div>
         </div>
       </section>
@@ -777,7 +789,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
