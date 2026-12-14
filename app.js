@@ -9,6 +9,8 @@
   const TEACHER_CONFIG_KEY = "critter_multiply_teacher_cfg_v1";
   const CLASSES_STORE_KEY = "critter_multiply_classes_v1";
   const ACTIVITY_LOG_KEY = "critter_multiply_activity_log_v2";
+  const DEFAULT_CLOUD_URL = "https://einzcxrdhfaohmcajjgl.supabase.co";
+  const DEFAULT_CLOUD_KEY = "sb_publishable_G_GbTh56QPhs41e65JFc9g_foH_uTsY";
   const CLASS_WORDS = ["FROG", "OWL", "FOX", "STAR", "DUCK", "BEAR", "SUN", "LILY", "MOON", "BEE", "POND", "LEAF"];
 
   // ---------------------------------------------------------
@@ -968,16 +970,18 @@
 
   function loadTeacherConfig() {
     const fallback = {
-      cloudUrl: "",
-      cloudKey: ""
+      cloudUrl: DEFAULT_CLOUD_URL,
+      cloudKey: DEFAULT_CLOUD_KEY
     };
     try {
       const raw = localStorage.getItem(TEACHER_CONFIG_KEY);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
+      const savedUrl = typeof parsed.cloudUrl === "string" ? parsed.cloudUrl.trim().replace(/\/+$/, "") : "";
+      const savedKey = typeof parsed.cloudKey === "string" ? parsed.cloudKey.trim() : "";
       return {
-        cloudUrl: typeof parsed.cloudUrl === "string" ? parsed.cloudUrl.trim().replace(/\/+$/, "") : "",
-        cloudKey: typeof parsed.cloudKey === "string" ? parsed.cloudKey.trim() : ""
+        cloudUrl: savedUrl || DEFAULT_CLOUD_URL,
+        cloudKey: savedKey || DEFAULT_CLOUD_KEY
       };
     } catch {
       return fallback;
@@ -1157,17 +1161,27 @@
     }
   }
 
+  function buildSupabaseHeaders(key, extra = {}) {
+    const headers = {
+      apikey: key,
+      ...extra
+    };
+    // Only attach Authorization Bearer for legacy JWT anon keys; publishable keys use apikey alone
+    if (key && key.startsWith("eyJ")) {
+      headers.Authorization = `Bearer ${key}`;
+    }
+    return headers;
+  }
+
   async function syncPinActivityToCloud(record) {
     if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey) return;
     try {
       await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?on_conflict=class_code,pin`, {
         method: "POST",
-        headers: {
+        headers: buildSupabaseHeaders(teacherConfig.cloudKey, {
           "Content-Type": "application/json",
-          apikey: teacherConfig.cloudKey,
-          Authorization: `Bearer ${teacherConfig.cloudKey}`,
           Prefer: "resolution=merge-duplicates"
-        },
+        }),
         body: JSON.stringify({
           class_code: record.classCode,
           pin: record.pin,
@@ -1187,10 +1201,7 @@
     try {
       const url = `${teacherConfig.cloudUrl}/rest/v1/student_activity?class_code=eq.${encodeURIComponent(classCode)}&select=*`;
       const res = await fetch(url, {
-        headers: {
-          apikey: teacherConfig.cloudKey,
-          Authorization: `Bearer ${teacherConfig.cloudKey}`
-        }
+        headers: buildSupabaseHeaders(teacherConfig.cloudKey)
       });
       if (!res.ok) return null;
       const rows = await res.json();
