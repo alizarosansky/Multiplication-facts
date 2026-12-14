@@ -967,6 +967,7 @@
   let bakeryLock = false;
   let spaceWave = 1;
   let spaceSelectedIndex = 0;
+  let lastSpaceAnswerSlot = -1;
   let spaceAlienButtons = [];
   let pondStep = 0; // 0..4 (5 hops to Treasure Island!)
   let sessionPaused = false;
@@ -1770,12 +1771,20 @@
       a * Math.max(1, b - 1),
       (a + 1) * b,
       Math.max(1, a - 1) * b,
+      a * (b + 2),
+      a * Math.max(1, b - 2),
       correct + a,
       correct - a,
       correct + b,
       correct - b,
       correct + 2,
       correct - 2,
+      correct + 3,
+      correct - 3,
+      correct + 4,
+      correct - 4,
+      correct + 6,
+      correct - 6,
       correct + 10,
       correct - 10,
       a + b
@@ -2632,6 +2641,16 @@
     }
 
     const choices = generateChoices(q.a, q.b, q.answer);
+
+    // Guarantee the right alien never spawns in the exact same column twice in a row
+    const answerIdx = choices.indexOf(q.answer);
+    if (answerIdx === lastSpaceAnswerSlot && choices.length > 1) {
+      const otherSlots = [0, 1, 2, 3].filter((i) => i !== lastSpaceAnswerSlot);
+      const swapWith = otherSlots[Math.floor(Math.random() * otherSlots.length)];
+      [choices[answerIdx], choices[swapWith]] = [choices[swapWith], choices[answerIdx]];
+    }
+    lastSpaceAnswerSlot = choices.indexOf(q.answer);
+
     elAlienFormation.innerHTML = "";
 
     choices.forEach((val, idx) => {
