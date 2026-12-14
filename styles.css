@@ -477,10 +477,10 @@ body {
   margin-bottom: 14px;
 }
 
-/* Game Picker Grid */
+/* Game Picker Grid (6-Game Arcade) */
 .game-picker-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -2063,6 +2063,309 @@ body {
   animation: gentleWiggle 0.36s ease;
 }
 
+/* --- MINI-GAME 5: SPACE BLASTERS (GALAGA-STYLE) --- */
+.space-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #1b1740;
+  border: 3px solid #7f6bff;
+  border-radius: 999px;
+  padding: 10px 22px;
+  margin-bottom: 14px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #dbeafe;
+  box-shadow: 0 6px 18px rgba(27, 23, 64, 0.25);
+}
+
+.space-hud-pill strong {
+  font-size: 1.75rem;
+  color: #ffca3a;
+}
+
+.space-wave-badge {
+  background: #7f6bff;
+  color: #ffffff;
+  font-size: 0.82rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.space-arena {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 15%, #2b2166 0%, #141033 60%, #09071a 100%);
+  border: 3px solid #6a56e8;
+  overflow: hidden;
+  box-shadow: inset 0 0 36px rgba(127, 107, 255, 0.25), 0 12px 26px rgba(20, 16, 51, 0.24);
+}
+
+.space-stars-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 14% 22%, #ffffff 80%, transparent),
+    radial-gradient(2.5px 2.5px at 34% 64%, #ffca3a 80%, transparent),
+    radial-gradient(2px 2px at 56% 18%, #a5f3fc 80%, transparent),
+    radial-gradient(2.5px 2.5px at 78% 48%, #ffffff 80%, transparent),
+    radial-gradient(2px 2px at 88% 76%, #f9a8d4 80%, transparent),
+    radial-gradient(2px 2px at 22% 82%, #a5f3fc 80%, transparent),
+    radial-gradient(2px 2px at 66% 74%, #ffca3a 80%, transparent),
+    radial-gradient(2px 2px at 46% 40%, #ffffff 80%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.alien-formation {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 28px 22px 0;
+  animation: galagaSway 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes galagaSway {
+  0% { transform: translateX(-12px) translateY(0); }
+  50% { transform: translateX(0px) translateY(10px); }
+  100% { transform: translateX(12px) translateY(0); }
+}
+
+.alien-ship {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.alien-ship:hover:not(:disabled) {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.alien-ship-svg {
+  width: 96px;
+  height: 86px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.alien-num {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #ffffff;
+  -webkit-text-stroke: 3px #141033;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+.alien-ship.blasted {
+  transform: scale(1.45) rotate(12deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.alien-ship.shielded {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  pointer-events: none;
+}
+
+.space-laser {
+  position: absolute;
+  bottom: 72px;
+  width: 10px;
+  height: 220px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #38f9d7 35%, #ffca3a 100%);
+  box-shadow: 0 0 18px #38f9d7, 0 0 32px #ffca3a;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  animation: laserZap 0.32s ease-out forwards;
+}
+
+@keyframes laserZap {
+  0% { height: 24px; opacity: 1; }
+  60% { height: 230px; opacity: 1; }
+  100% { height: 230px; opacity: 0; }
+}
+
+.space-ship {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  width: 74px;
+  height: 60px;
+  transform: translateX(-50%);
+  z-index: 4;
+  transition: left 0.22s cubic-bezier(0.2, 1.2, 0.4, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 12px rgba(78, 168, 222, 0.6));
+}
+
+/* --- MINI-GAME 6: LILY PAD HOP --- */
+.pond-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #e6fcf5;
+  border: 3px solid #63e6be;
+  border-radius: 999px;
+  padding: 10px 22px;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0b5d42;
+}
+
+.pond-hud-pill strong {
+  font-size: 1.75rem;
+  color: var(--ink-dark);
+}
+
+.pond-step-badge {
+  background: #20c997;
+  color: #fff;
+  font-size: 0.84rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pond-scene {
+  background: linear-gradient(180deg, #99e9f2 0%, #66d9e8 55%, #3bc9db 100%);
+  border: 3px solid #22b8cf;
+  border-radius: 26px;
+  padding: 24px 20px 24px;
+  box-shadow: inset 0 8px 22px rgba(12, 133, 153, 0.18);
+}
+
+.pond-path-track {
+  position: relative;
+  max-width: 580px;
+  margin: 0 auto 24px;
+  padding-top: 56px;
+}
+
+.pond-critter-hopper {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  width: 64px;
+  height: 64px;
+  transform: translateX(-50%);
+  transition: left 0.42s cubic-bezier(0.25, 1.35, 0.45, 1);
+  z-index: 3;
+}
+
+.pond-critter-hopper.hopping {
+  animation: pondArcHop 0.45s ease;
+}
+
+@keyframes pondArcHop {
+  0% { transform: translateX(-50%) translateY(0) scale(1); }
+  45% { transform: translateX(-50%) translateY(-28px) scale(1.12); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.pond-stones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+
+.pond-stone,
+.pond-treasure {
+  font-size: 1.85rem;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  opacity: 0.55;
+}
+
+.pond-stone.passed {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.pond-stone.current {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.pond-treasure {
+  opacity: 1;
+  font-size: 2.1rem;
+}
+
+.pond-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.lilypad-btn {
+  position: relative;
+  font-family: "Fredoka", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  height: 92px;
+  border-radius: 50% 50% 46% 54% / 56% 52% 48% 44%;
+  background: radial-gradient(circle at 35% 32%, #8ce99a 0%, #40c057 72%, #2f9e44 100%);
+  border: 3.5px solid #2b8a3e;
+  border-bottom-width: 7px;
+  color: #ffffff;
+  -webkit-text-stroke: 3px #164e24;
+  paint-order: stroke fill;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(11, 114, 133, 0.26);
+  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease;
+}
+
+.lilypad-btn:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.05);
+  filter: brightness(1.06);
+}
+
+.lilypad-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 3.5px;
+}
+
+.lilypad-btn.pad-win {
+  background: radial-gradient(circle at 35% 32%, #ffe066 0%, #fab005 85%);
+  border-color: #d97706;
+  transform: scale(1.09);
+}
+
+.lilypad-btn.pad-wrong {
+  opacity: 0.4;
+  pointer-events: none;
+  animation: gentleWiggle 0.36s ease;
+}
+
 /* =========================================================
    PIN LOGIN & TEACHER DASHBOARD
    ========================================================= */
@@ -2904,6 +3207,26 @@ body {
 
   .cupcake-tile-num {
     font-size: 1.45rem;
+  }
+
+  .alien-formation {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 16px 14px 0;
+  }
+
+  .alien-ship-svg {
+    width: 78px;
+    height: 70px;
+  }
+
+  .pond-choices {
+    gap: 10px;
+  }
+
+  .lilypad-btn {
+    height: 76px;
+    font-size: 1.65rem;
   }
 
   .shop-stage-card {

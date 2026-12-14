@@ -965,6 +965,8 @@
   let bakeryFactors = [4, 6];
   let bakerySelected = [];
   let bakeryLock = false;
+  let spaceWave = 1;
+  let pondStep = 0; // 0..4 (5 hops to Treasure Island!)
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1327,6 +1329,23 @@
     playTone(440, 0, 0.06, "sine", 0.06);
   }
 
+  function playLaserSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
   // ---------------------------------------------------------
   // Confetti Celebration Canvas
   // ---------------------------------------------------------
@@ -1473,6 +1492,8 @@
   const stageBalloons = document.getElementById("stage-balloons");
   const stageMatch = document.getElementById("stage-match");
   const stageBakery = document.getElementById("stage-bakery");
+  const stageSpace = document.getElementById("stage-space");
+  const stagePond = document.getElementById("stage-pond");
 
   const elBalloonEquation = document.getElementById("balloon-equation");
   const elBalloonSky = document.getElementById("balloon-sky");
@@ -1487,6 +1508,19 @@
   const elBakerySlot2 = document.getElementById("bakery-slot-2");
   const elBakeryTray = document.getElementById("bakery-tray");
   const elBakeryHintBtn = document.getElementById("btn-bakery-hint");
+
+  const elSpaceEquation = document.getElementById("space-equation");
+  const elSpaceWaveBadge = document.getElementById("space-wave-badge");
+  const elSpaceArena = document.getElementById("space-arena");
+  const elAlienFormation = document.getElementById("alien-formation");
+  const elSpaceLaser = document.getElementById("space-laser");
+  const elSpaceShip = document.getElementById("space-ship");
+
+  const elPondEquation = document.getElementById("pond-equation");
+  const elPondStepBadge = document.getElementById("pond-step-badge");
+  const elPondHopper = document.getElementById("pond-critter-hopper");
+  const elPondStones = document.getElementById("pond-stones");
+  const elPondChoices = document.getElementById("pond-choices");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
   const elSessionTimeLabel = document.getElementById("session-time-label");
@@ -1872,6 +1906,8 @@
     stageBalloons.classList.toggle("hidden", selectedGame !== "balloons");
     stageMatch.classList.toggle("hidden", selectedGame !== "match");
     stageBakery.classList.toggle("hidden", selectedGame !== "bakery");
+    stageSpace.classList.toggle("hidden", selectedGame !== "space");
+    stagePond.classList.toggle("hidden", selectedGame !== "pond");
 
     refreshHeaderAndBuddies();
     showScreen("play");
@@ -1884,6 +1920,12 @@
       startMatchBoard(false);
     } else if (selectedGame === "bakery") {
       startBakeryOrder(false);
+    } else if (selectedGame === "space") {
+      spaceWave = 1;
+      startSpaceWave(false);
+    } else if (selectedGame === "pond") {
+      pondStep = 0;
+      startPondHop(false);
     } else {
       renderCurrentQuestion(false);
     }
@@ -2508,6 +2550,213 @@
         }, 620);
       }
     }
+  }
+
+  // ---------------------------------------------------------
+  // MINI-GAME 5: SPACE BLASTERS (GALAGA-STYLE ALIEN ATTACK)
+  // ---------------------------------------------------------
+  const ALIEN_PALETTES = [
+    { body: "#ff5c8a", wing: "#ff9ebb", eye: "#ffca3a" },
+    { body: "#38f9d7", wing: "#4ea8de", eye: "#ffffff" },
+    { body: "#a864fd", wing: "#d4b8fc", eye: "#ffca3a" },
+    { body: "#ff9f1c", wing: "#ffd166", eye: "#ffffff" }
+  ];
+
+  function buildAlienSvg(palette) {
+    return `<svg class="alien-ship-svg" viewBox="0 0 110 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12,48 Q8,26 28,28 L34,14 L44,24 L66,24 L76,14 L82,28 Q102,26 98,48 Q94,68 78,70 L70,84 L58,72 L52,72 L40,84 L32,70 Q16,68 12,48 Z" fill="${palette.body}" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="22" cy="48" rx="9" ry="14" fill="${palette.wing}" opacity="0.85"/>
+      <ellipse cx="88" cy="48" rx="9" ry="14" fill="${palette.wing}" opacity="0.85"/>
+      <circle cx="40" cy="36" r="5" fill="${palette.eye}"/>
+      <circle cx="70" cy="36" r="5" fill="${palette.eye}"/>
+    </svg>`;
+  }
+
+  function startSpaceWave(keepSpeech = false) {
+    const q = pullNextQuestion();
+    currentQuestion = q;
+    currentSolved = false;
+    currentMissed = false;
+
+    elSpaceEquation.textContent = `${q.a} × ${q.b} = ?`;
+    elSpaceWaveBadge.textContent = `Wave ${spaceWave}`;
+    elSpaceShip.style.left = "50%";
+    elSpaceLaser.classList.add("hidden");
+
+    if (!keepSpeech) {
+      setSpeech("Tap the alien ship carrying the right answer to fire your laser! 🚀", "neutral");
+    }
+
+    const choices = generateChoices(q.a, q.b, q.answer);
+    elAlienFormation.innerHTML = "";
+
+    choices.forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "alien-ship";
+      const palette = ALIEN_PALETTES[idx % ALIEN_PALETTES.length];
+      btn.innerHTML = `${buildAlienSvg(palette)}<span class="alien-num">${val}</span>`;
+      btn.setAttribute("aria-label", `Alien ${val}`);
+
+      btn.addEventListener("click", () => {
+        if (currentSolved || sessionPaused) return;
+
+        // Slide critter ship right beneath the tapped alien and fire laser!
+        const arenaRect = elSpaceArena.getBoundingClientRect();
+        const alienRect = btn.getBoundingClientRect();
+        const centerX = alienRect.left - arenaRect.left + alienRect.width / 2;
+        elSpaceShip.style.left = `${centerX}px`;
+
+        elSpaceLaser.style.left = `${centerX}px`;
+        elSpaceLaser.classList.remove("hidden");
+        void elSpaceLaser.offsetWidth;
+
+        playLaserSound();
+
+        if (val === q.answer) {
+          currentSolved = true;
+          btn.classList.add("blasted");
+          setTimeout(() => playCorrectSound(), 110);
+          launchConfetti(42);
+
+          elPlayBuddy.classList.remove("happy-jump");
+          void elPlayBuddy.offsetWidth;
+          elPlayBuddy.classList.add("happy-jump");
+
+          saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+          saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+          questionsSolvedInRound += 1;
+          spaceWave += 1;
+          if (!currentMissed) roundFirstTryWins += 1;
+          persistSave();
+          recordStudentActivity();
+          updateSessionUI();
+
+          const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+          setSpeech(`ZAP! ${praise} (${q.a} × ${q.b} = ${q.answer}) 👾✨`, "success");
+
+          if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+          autoAdvanceTimerId = setTimeout(() => {
+            autoAdvanceTimerId = null;
+            if (!screens.play.classList.contains("active")) return;
+            if (!sessionTimeUp) {
+              startSpaceWave(true);
+            } else {
+              showCelebrationScreen();
+            }
+          }, 520);
+        } else {
+          btn.classList.add("shielded");
+          btn.disabled = true;
+          setTimeout(() => elSpaceLaser.classList.add("hidden"), 260);
+          handleWrongAttempt(q);
+        }
+      });
+
+      elAlienFormation.appendChild(btn);
+    });
+  }
+
+  // ---------------------------------------------------------
+  // MINI-GAME 6: LILY PAD HOP (POND CROSSING ADVENTURE)
+  // ---------------------------------------------------------
+  function updatePondTrack() {
+    const buddy = getActiveBuddy();
+    elPondHopper.innerHTML = renderCritterSvg(buddy, true);
+
+    // Positions across 6 track markers (5 lily pads + treasure island)
+    const pctStops = [6, 23, 41, 59, 77, 94];
+    elPondHopper.style.left = `${pctStops[Math.min(5, pondStep)]}%`;
+
+    const stones = elPondStones.querySelectorAll(".pond-stone");
+    stones.forEach((st, i) => {
+      st.classList.toggle("passed", i < pondStep);
+      st.classList.toggle("current", i === pondStep);
+    });
+
+    elPondStepBadge.textContent = `Hop ${Math.min(5, pondStep + 1)} / 5`;
+  }
+
+  function startPondHop(keepSpeech = false) {
+    const q = pullNextQuestion();
+    currentQuestion = q;
+    currentSolved = false;
+    currentMissed = false;
+
+    elPondEquation.textContent = `${q.a} × ${q.b} = ?`;
+    updatePondTrack();
+
+    if (!keepSpeech) {
+      setSpeech("Tap the lily pad with the right answer to hop toward Treasure Island! 🪷", "neutral");
+    }
+
+    // Build 3 clean choices (1 right + 2 smart distractors)
+    const all4 = generateChoices(q.a, q.b, q.answer);
+    const distractors = all4.filter((v) => v !== q.answer).slice(0, 2);
+    const choices = [q.answer, ...distractors];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+
+    elPondChoices.innerHTML = "";
+    choices.forEach((val) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lilypad-btn";
+      btn.textContent = String(val);
+
+      btn.addEventListener("click", () => {
+        if (currentSolved || sessionPaused) return;
+        if (val === q.answer) {
+          currentSolved = true;
+          btn.classList.add("pad-win");
+          playCorrectSound();
+
+          pondStep += 1;
+          elPondHopper.classList.remove("hopping");
+          void elPondHopper.offsetWidth;
+          elPondHopper.classList.add("hopping");
+          updatePondTrack();
+
+          saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+          saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+          questionsSolvedInRound += 1;
+          if (!currentMissed) roundFirstTryWins += 1;
+          persistSave();
+          recordStudentActivity();
+          updateSessionUI();
+
+          const reachedIsland = pondStep >= 5;
+          launchConfetti(reachedIsland ? 70 : 28);
+          if (reachedIsland) {
+            playCelebrateSound();
+            setSpeech(`🏝️ TREASURE ISLAND! You made it across the pond! (${q.a} × ${q.b} = ${q.answer}) 🎉`, "success");
+          } else {
+            const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+            setSpeech(`Boing! ${praise} (${q.a} × ${q.b} = ${q.answer}) 🪷`, "success");
+          }
+
+          if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+          autoAdvanceTimerId = setTimeout(() => {
+            autoAdvanceTimerId = null;
+            if (!screens.play.classList.contains("active")) return;
+            if (!sessionTimeUp) {
+              if (reachedIsland) pondStep = 0;
+              startPondHop(true);
+            } else {
+              showCelebrationScreen();
+            }
+          }, reachedIsland ? 950 : 520);
+        } else {
+          btn.classList.add("pad-wrong");
+          btn.disabled = true;
+          handleWrongAttempt(q);
+        }
+      });
+
+      elPondChoices.appendChild(btn);
+    });
   }
 
   // ---------------------------------------------------------

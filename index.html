@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -276,7 +276,17 @@
             <button class="game-pick-btn" data-game="bakery" type="button">
               <span class="mode-emoji" aria-hidden="true">🧁</span>
               <span class="mode-name">Critter Bakery</span>
-              <span class="mode-desc">Pick 2 numbers that multiply to bake the order!</span>
+              <span class="mode-desc">Pick 2 cupcakes that multiply to bake the order!</span>
+            </button>
+            <button class="game-pick-btn" data-game="space" type="button">
+              <span class="mode-emoji" aria-hidden="true">👾</span>
+              <span class="mode-name">Space Blasters</span>
+              <span class="mode-desc">Galaga-style! Blast the alien with the right answer!</span>
+            </button>
+            <button class="game-pick-btn" data-game="pond" type="button">
+              <span class="mode-emoji" aria-hidden="true">🪷</span>
+              <span class="mode-name">Lily Pad Hop</span>
+              <span class="mode-desc">Hop your critter across the pond to Treasure Island!</span>
             </button>
           </div>
 
@@ -458,6 +468,54 @@
             <button id="btn-bakery-hint" class="btn-hint" type="button">
               <span aria-hidden="true">💡</span> Give Me a Bakery Hint
             </button>
+          </div>
+
+          <!-- MINI-GAME 5: SPACE BLASTERS (GALAGA-STYLE ALIEN ATTACK) -->
+          <div id="stage-space" class="game-stage hidden">
+            <div class="space-hud-pill" aria-live="polite">
+              <span>🚀 Blast the alien for:</span>
+              <strong id="space-equation">6 × 7 = ?</strong>
+              <span id="space-wave-badge" class="space-wave-badge">Wave 1</span>
+            </div>
+            <div id="space-arena" class="space-arena" aria-label="Space Blasters alien formation">
+              <div class="space-stars-bg" aria-hidden="true"></div>
+              <div id="alien-formation" class="alien-formation">
+                <!-- 4 arcade aliens populated by JS -->
+              </div>
+              <div id="space-laser" class="space-laser hidden" aria-hidden="true"></div>
+              <div id="space-ship" class="space-ship" aria-hidden="true">
+                <svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="40,4 54,36 74,48 56,52 40,44 24,52 6,48 26,36" fill="#4ea8de" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                  <ellipse cx="40" cy="29" rx="9" ry="12" fill="#ffca3a" stroke="#fff" stroke-width="2"/>
+                  <polygon points="33,48 47,48 40,62" fill="#ff7b54"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- MINI-GAME 6: LILY PAD HOP (POND CROSSING ADVENTURE) -->
+          <div id="stage-pond" class="game-stage hidden">
+            <div class="pond-hud-pill" aria-live="polite">
+              <span>🪷 Hop to:</span>
+              <strong id="pond-equation">4 × 8 = ?</strong>
+              <span id="pond-step-badge" class="pond-step-badge">Hop 1 / 5</span>
+            </div>
+            <div class="pond-scene">
+              <div class="pond-path-track" aria-hidden="true">
+                <div id="pond-critter-hopper" class="pond-critter-hopper"></div>
+                <div id="pond-stones" class="pond-stones">
+                  <span class="pond-stone current">🪷</span>
+                  <span class="pond-stone">🪷</span>
+                  <span class="pond-stone">🪷</span>
+                  <span class="pond-stone">🪷</span>
+                  <span class="pond-stone">🪷</span>
+                  <span class="pond-treasure">🏝️</span>
+                </div>
+              </div>
+              <div id="pond-choices" class="pond-choices" role="group" aria-label="Choose a lily pad">
+                <!-- 3 big lily pad answer buttons populated by JS -->
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -718,7 +776,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=7"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
