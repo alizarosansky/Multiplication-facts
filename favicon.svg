@@ -1,0 +1,20 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="58" fill="#dff4ff" stroke="#79c2ef" stroke-width="4"/>
+  <g stroke="#d85a8a" stroke-width="6" stroke-linecap="round">
+    <line x1="25" y1="45" x2="10" y2="34"/>
+    <line x1="22" y1="58" x2="6" y2="58"/>
+    <line x1="25" y1="71" x2="11" y2="80"/>
+    <line x1="95" y1="45" x2="110" y2="34"/>
+    <line x1="98" y1="58" x2="114" y2="58"/>
+    <line x1="95" y1="71" x2="109" y2="80"/>
+  </g>
+  <ellipse cx="60" cy="64" rx="38" ry="34" fill="#ffb3cf" stroke="#e478a2" stroke-width="3.5"/>
+  <ellipse cx="60" cy="74" rx="22" ry="15" fill="#ffd9e8"/>
+  <circle cx="44" cy="57" r="6" fill="#253652"/>
+  <circle cx="76" cy="57" r="6" fill="#253652"/>
+  <circle cx="46" cy="55" r="2.2" fill="#fff"/>
+  <circle cx="78" cy="55" r="2.2" fill="#fff"/>
+  <ellipse cx="36" cy="66" rx="5.5" ry="3.5" fill="#ff7aa8" opacity="0.7"/>
+  <ellipse cx="84" cy="66" rx="5.5" ry="3.5" fill="#ff7aa8" opacity="0.7"/>
+  <path d="M51 67 Q60 76 69 67" fill="none" stroke="#253652" stroke-width="3.8" stroke-linecap="round"/>
+</svg>
