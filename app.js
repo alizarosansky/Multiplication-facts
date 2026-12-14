@@ -966,6 +966,8 @@
   let bakerySelected = [];
   let bakeryLock = false;
   let spaceWave = 1;
+  let spaceSelectedIndex = 0;
+  let spaceAlienButtons = [];
   let pondStep = 0; // 0..4 (5 hops to Treasure Island!)
   let sessionPaused = false;
   let sessionTimeUp = false;
@@ -2572,19 +2574,61 @@
     </svg>`;
   }
 
+  function positionShipUnderAlien(index) {
+    if (!spaceAlienButtons.length) return;
+    spaceSelectedIndex = Math.max(0, Math.min(spaceAlienButtons.length - 1, index));
+
+    spaceAlienButtons.forEach((b, i) => {
+      b.classList.toggle("targeted", i === spaceSelectedIndex && !b.disabled);
+    });
+
+    const targetBtn = spaceAlienButtons[spaceSelectedIndex];
+    if (!targetBtn) return;
+    const arenaRect = elSpaceArena.getBoundingClientRect();
+    const alienRect = targetBtn.getBoundingClientRect();
+    if (arenaRect.width > 0 && alienRect.width > 0) {
+      const centerX = alienRect.left - arenaRect.left + alienRect.width / 2;
+      elSpaceShip.style.left = `${centerX}px`;
+    } else {
+      const pct = ((spaceSelectedIndex + 0.5) / spaceAlienButtons.length) * 100;
+      elSpaceShip.style.left = `${pct}%`;
+    }
+  }
+
+  function moveSpaceAim(delta) {
+    if (!spaceAlienButtons.length || currentSolved || sessionPaused) return;
+    const n = spaceAlienButtons.length;
+    for (let step = 1; step <= n; step++) {
+      const next = (spaceSelectedIndex + delta * step + n * 4) % n;
+      if (!spaceAlienButtons[next].disabled) {
+        playTapSound();
+        positionShipUnderAlien(next);
+        return;
+      }
+    }
+  }
+
+  function fireSpaceAtSelected() {
+    const targetBtn = spaceAlienButtons[spaceSelectedIndex];
+    if (targetBtn && !targetBtn.disabled && !currentSolved && !sessionPaused) {
+      targetBtn.click();
+    }
+  }
+
   function startSpaceWave(keepSpeech = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
+    spaceAlienButtons = [];
+    spaceSelectedIndex = 0;
 
     elSpaceEquation.textContent = `${q.a} × ${q.b} = ?`;
     elSpaceWaveBadge.textContent = `Wave ${spaceWave}`;
-    elSpaceShip.style.left = "50%";
     elSpaceLaser.classList.add("hidden");
 
     if (!keepSpeech) {
-      setSpeech("Tap the alien ship carrying the right answer to fire your laser! 🚀", "neutral");
+      setSpeech("Use ← → arrows to aim & Spacebar to blast — or tap the right alien! 🚀", "neutral");
     }
 
     const choices = generateChoices(q.a, q.b, q.answer);
@@ -2598,10 +2642,16 @@
       btn.innerHTML = `${buildAlienSvg(palette)}<span class="alien-num">${val}</span>`;
       btn.setAttribute("aria-label", `Alien ${val}`);
 
+      btn.addEventListener("mouseenter", () => {
+        if (!currentSolved && !sessionPaused && !btn.disabled) {
+          positionShipUnderAlien(idx);
+        }
+      });
+
       btn.addEventListener("click", () => {
         if (currentSolved || sessionPaused) return;
 
-        // Slide critter ship right beneath the tapped alien and fire laser!
+        positionShipUnderAlien(idx);
         const arenaRect = elSpaceArena.getBoundingClientRect();
         const alienRect = btn.getBoundingClientRect();
         const centerX = alienRect.left - arenaRect.left + alienRect.width / 2;
@@ -2647,14 +2697,19 @@
           }, 520);
         } else {
           btn.classList.add("shielded");
+          btn.classList.remove("targeted");
           btn.disabled = true;
           setTimeout(() => elSpaceLaser.classList.add("hidden"), 260);
           handleWrongAttempt(q);
+          moveSpaceAim(1);
         }
       });
 
       elAlienFormation.appendChild(btn);
+      spaceAlienButtons.push(btn);
     });
+
+    requestAnimationFrame(() => positionShipUnderAlien(0));
   }
 
   // ---------------------------------------------------------
@@ -3719,6 +3774,26 @@
     }
 
     if (!screens.play.classList.contains("active")) return;
+
+    // Space Blasters arcade keyboard controls (Left/Right arrows + Spacebar)
+    if (selectedGame === "space" && !sessionPaused) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        moveSpaceAim(-1);
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        moveSpaceAim(1);
+        return;
+      }
+      if (e.key === " " || e.code === "Space" || e.key === "ArrowUp") {
+        e.preventDefault();
+        fireSpaceAtSelected();
+        return;
+      }
+    }
+
     if (e.key === "Enter") {
       if (currentSolved) {
         e.preventDefault();

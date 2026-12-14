@@ -2154,6 +2154,28 @@ body {
   transform: translateY(-6px) scale(1.08);
 }
 
+.alien-ship.targeted:not(:disabled) {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.alien-ship.targeted:not(:disabled)::before {
+  content: "";
+  position: absolute;
+  inset: 2px 8px;
+  border-radius: 18px;
+  border: 3px dashed #ffca3a;
+  box-shadow: 0 0 16px rgba(255, 202, 58, 0.55);
+  pointer-events: none;
+}
+
+.space-controls-hint {
+  margin: 10px 0 0;
+  font-family: "Nunito", "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink-mid);
+}
+
 .alien-ship-svg {
   width: 96px;
   height: 86px;
