@@ -2350,6 +2350,29 @@
   // ---------------------------------------------------------
   // MINI-GAME 4: CRITTER BAKERY (FACTOR BUILDER)
   // ---------------------------------------------------------
+  const CUPCAKE_PALETTES = [
+    { frosting: "#ff9ebb", stroke: "#d94b68", liner: "#4ea8de", linerStroke: "#2d82b7" },
+    { frosting: "#c7b8ff", stroke: "#8a74e8", liner: "#ff7b54", linerStroke: "#df5832" },
+    { frosting: "#ffe599", stroke: "#d9a638", liner: "#ff758f", linerStroke: "#d94b68" },
+    { frosting: "#9be7b5", stroke: "#2f9e5b", liner: "#a864fd", linerStroke: "#7e3fd6" }
+  ];
+
+  function buildCupcakeTileSvg(palette) {
+    return `<svg class="cupcake-tile-svg" viewBox="0 0 100 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="50" cy="14" r="7.5" fill="#ff4d6d" stroke="#c9184a" stroke-width="2.2"/>
+      <path d="M50,7 Q56,1 60,4" fill="none" stroke="#2f9e5b" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M16,52 Q16,30 34,30 Q38,17 50,19 Q62,17 66,30 Q84,30 84,52 Q84,60 76,60 L24,60 Q16,60 16,52 Z" fill="${palette.frosting}" stroke="${palette.stroke}" stroke-width="3"/>
+      <circle cx="32" cy="40" r="2.6" fill="#ffca3a"/>
+      <circle cx="46" cy="32" r="2.6" fill="#ffffff"/>
+      <circle cx="66" cy="39" r="2.6" fill="#38c172"/>
+      <circle cx="57" cy="46" r="2.4" fill="#4ea8de"/>
+      <polygon points="22,56 78,56 70,96 30,96" fill="${palette.liner}" stroke="${palette.linerStroke}" stroke-width="3" stroke-linejoin="round"/>
+      <line x1="36" y1="58" x2="40" y2="94" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5"/>
+      <line x1="50" y1="58" x2="50" y2="94" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5"/>
+      <line x1="64" y1="58" x2="60" y2="94" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5"/>
+    </svg>`;
+  }
+
   function startBakeryOrder(keepSpeech = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
@@ -2365,32 +2388,34 @@
     updateBakerySlots();
 
     if (!keepSpeech) {
-      setSpeech(`Tap 2 number cookies that multiply to make ${bakeryTarget}! 🧁`, "neutral");
+      setSpeech(`Tap 2 number cupcakes that multiply to make ${bakeryTarget}! 🧁`, "neutral");
     }
 
-    // Build 8 cookie tiles: guaranteed to contain q.a and q.b + 6 other numbers 1..12
-    const cookies = [q.a, q.b];
+    // Build 8 cupcake tiles: guaranteed to contain q.a and q.b + 6 other numbers 1..12
+    const cupcakes = [q.a, q.b];
     const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => n !== q.a && n !== q.b);
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    while (cookies.length < 8 && pool.length > 0) {
-      cookies.push(pool.shift());
+    while (cupcakes.length < 8 && pool.length > 0) {
+      cupcakes.push(pool.shift());
     }
 
-    // Shuffle cookies
-    for (let i = cookies.length - 1; i > 0; i--) {
+    // Shuffle cupcakes
+    for (let i = cupcakes.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [cookies[i], cookies[j]] = [cookies[j], cookies[i]];
+      [cupcakes[i], cupcakes[j]] = [cupcakes[j], cupcakes[i]];
     }
 
     elBakeryTray.innerHTML = "";
-    cookies.forEach((num, idx) => {
+    cupcakes.forEach((num, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "cookie-tile";
-      btn.textContent = String(num);
+      btn.className = "cupcake-tile";
+      const palette = CUPCAKE_PALETTES[idx % CUPCAKE_PALETTES.length];
+      btn.innerHTML = `${buildCupcakeTileSvg(palette)}<span class="cupcake-tile-num">${num}</span>`;
+      btn.setAttribute("aria-label", `Cupcake ${num}`);
       btn.addEventListener("click", () => handleCookieClick(idx, num, btn));
       elBakeryTray.appendChild(btn);
     });
@@ -2472,7 +2497,7 @@
         playGentleRetrySound();
         c1.btn.classList.add("wiggle");
         c2.btn.classList.add("wiggle");
-        setSpeech(`${c1.num} × ${c2.num} = ${prod} — close! Try 2 different cookies to make ${bakeryTarget}!`, "encourage");
+        setSpeech(`${c1.num} × ${c2.num} = ${prod} — close! Try 2 different cupcakes to make ${bakeryTarget}!`, "encourage");
 
         setTimeout(() => {
           c1.btn.classList.remove("selected", "wiggle");
@@ -2911,7 +2936,7 @@
 
   elBakeryHintBtn.addEventListener("click", () => {
     playTapSound();
-    setSpeech(`Psst! Try picking the cookie with ${bakeryFactors[0]} — what times ${bakeryFactors[0]} equals ${bakeryTarget}? 💡`, "encourage");
+    setSpeech(`Psst! Try picking the cupcake with ${bakeryFactors[0]} — what times ${bakeryFactors[0]} equals ${bakeryTarget}? 💡`, "encourage");
   });
 
   elSubmitType.addEventListener("click", checkTypedAnswer);
