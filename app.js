@@ -7,8 +7,9 @@
 
   const STUDENT_KEY_PREFIX = "critter_multiply_student_v2_";
   const TEACHER_CONFIG_KEY = "critter_multiply_teacher_cfg_v1";
-  const ACTIVITY_LOG_KEY = "critter_multiply_activity_log_v1";
-  const DEFAULT_TEACHER_PIN = "9999";
+  const CLASSES_STORE_KEY = "critter_multiply_classes_v1";
+  const ACTIVITY_LOG_KEY = "critter_multiply_activity_log_v2";
+  const CLASS_WORDS = ["FROG", "OWL", "FOX", "STAR", "DUCK", "BEAR", "SUN", "LILY", "MOON", "BEE", "POND", "LEAF"];
 
   // ---------------------------------------------------------
   // 12 Adorable Custom SVG Critters (Adopt with Stars!)
@@ -920,11 +921,13 @@
   ];
 
   // ---------------------------------------------------------
-  // State, PIN Auth & Persistence
+  // State, Zero-Email Class Auth & Persistence
   // ---------------------------------------------------------
   let teacherConfig = loadTeacherConfig();
   let currentRole = null; // null | "student" | "teacher"
   let currentPin = null;
+  let currentClassCode = ""; // "" (SOLO) or e.g. "FROG42"
+  let activeTeacherClass = null; // { teacherCode, classCode, studentCount, createdAt }
   let pinInputBuffer = "";
   let saveData = createDefaultSave();
 
@@ -965,7 +968,6 @@
 
   function loadTeacherConfig() {
     const fallback = {
-      teacherPin: DEFAULT_TEACHER_PIN,
       cloudUrl: "",
       cloudKey: ""
     };
@@ -974,7 +976,6 @@
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       return {
-        teacherPin: /^\d{4}$/.test(parsed.teacherPin) ? parsed.teacherPin : DEFAULT_TEACHER_PIN,
         cloudUrl: typeof parsed.cloudUrl === "string" ? parsed.cloudUrl.trim().replace(/\/+$/, "") : "",
         cloudKey: typeof parsed.cloudKey === "string" ? parsed.cloudKey.trim() : ""
       };
@@ -989,6 +990,63 @@
     } catch {
       // Ignore storage errors
     }
+  }
+
+  function loadClassesStore() {
+    try {
+      const raw = localStorage.getItem(CLASSES_STORE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveClassesStore(store) {
+    try {
+      localStorage.setItem(CLASSES_STORE_KEY, JSON.stringify(store));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function sanitizeClassCode(raw) {
+    return String(raw || "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 10);
+  }
+
+  function generateNewClassRecord(studentCount) {
+    const word = CLASS_WORDS[Math.floor(Math.random() * CLASS_WORDS.length)];
+    const num = String(Math.floor(10 + Math.random() * 90));
+    const classCode = `${word}${num}`;
+
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let secret = "";
+    for (let i = 0; i < 4; i++) {
+      secret += chars[Math.floor(Math.random() * chars.length)];
+    }
+    const teacherCode = `T-${classCode}-${secret}`;
+
+    const count = Math.max(1, Math.min(60, Number(studentCount) || 25));
+    const record = {
+      teacherCode,
+      classCode,
+      studentCount: count,
+      createdAt: new Date().toISOString()
+    };
+
+    const store = loadClassesStore();
+    store[teacherCode] = record;
+    saveClassesStore(store);
+    return record;
+  }
+
+  function getStudentStorageKey(classCode, pin) {
+    const scope = sanitizeClassCode(classCode) || "SOLO";
+    return `${STUDENT_KEY_PREFIX}${scope}_${pin}`;
   }
 
   function createDefaultSave() {
@@ -1006,11 +1064,11 @@
     };
   }
 
-  function loadSaveForPin(pin) {
+  function loadSaveForPin(classCode, pin) {
     const fallback = createDefaultSave();
     if (!pin) return fallback;
     try {
-      const raw = localStorage.getItem(STUDENT_KEY_PREFIX + pin);
+      const raw = localStorage.getItem(getStudentStorageKey(classCode, pin));
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       const stars = typeof parsed.stars === "number" && !Number.isNaN(parsed.stars) ? parsed.stars : 0;
@@ -1042,13 +1100,13 @@
   function persistSave() {
     if (!currentPin || currentRole !== "student") return;
     try {
-      localStorage.setItem(STUDENT_KEY_PREFIX + currentPin, JSON.stringify(saveData));
+      localStorage.setItem(getStudentStorageKey(currentClassCode, currentPin), JSON.stringify(saveData));
     } catch {
       // Ignore storage quota errors
     }
   }
 
-  // Anonymous Activity Log (PINs only — zero student names!)
+  // Anonymous Activity Log (Class Code + PINs only — zero student names!)
   function loadActivityLog() {
     try {
       const raw = localStorage.getItem(ACTIVITY_LOG_KEY);
@@ -1070,8 +1128,11 @@
 
   function recordStudentActivity({ isNewLogin = false } = {}) {
     if (!currentPin || currentRole !== "student") return;
+    const scope = sanitizeClassCode(currentClassCode) || "SOLO";
+    const key = `${scope}::${currentPin}`;
     const log = loadActivityLog();
-    const existing = log[currentPin] || {
+    const existing = log[key] || {
+      classCode: scope,
       pin: currentPin,
       lastLogin: new Date().toISOString(),
       loginCount: 0,
@@ -1080,13 +1141,14 @@
     };
 
     const updated = {
+      classCode: scope,
       pin: currentPin,
       lastLogin: new Date().toISOString(),
       loginCount: existing.loginCount + (isNewLogin ? 1 : 0),
       practiceSeconds: Math.max(existing.practiceSeconds, saveData.totalPracticeSeconds),
       factsSolved: Math.max(existing.factsSolved, saveData.totalFactsSolved)
     };
-    log[currentPin] = updated;
+    log[key] = updated;
     saveActivityLog(log);
 
     // Optional Supabase Cloud Sync (fires silently when configured)
@@ -1098,7 +1160,7 @@
   async function syncPinActivityToCloud(record) {
     if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey) return;
     try {
-      await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?on_conflict=pin`, {
+      await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?on_conflict=class_code,pin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1107,6 +1169,7 @@
           Prefer: "resolution=merge-duplicates"
         },
         body: JSON.stringify({
+          class_code: record.classCode,
           pin: record.pin,
           last_login: record.lastLogin,
           login_count: record.loginCount,
@@ -1119,10 +1182,11 @@
     }
   }
 
-  async function fetchCloudActivity() {
-    if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey) return null;
+  async function fetchCloudActivityForClass(classCode) {
+    if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey || !classCode) return null;
     try {
-      const res = await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?select=*`, {
+      const url = `${teacherConfig.cloudUrl}/rest/v1/student_activity?class_code=eq.${encodeURIComponent(classCode)}&select=*`;
+      const res = await fetch(url, {
         headers: {
           apikey: teacherConfig.cloudKey,
           Authorization: `Bearer ${teacherConfig.cloudKey}`
@@ -1134,8 +1198,10 @@
       const map = {};
       rows.forEach((r) => {
         if (r && r.pin) {
-          map[String(r.pin)] = {
-            pin: String(r.pin),
+          const pinStr = String(r.pin);
+          map[pinStr] = {
+            classCode,
+            pin: pinStr,
             lastLogin: r.last_login || new Date().toISOString(),
             loginCount: Number(r.login_count) || 1,
             practiceSeconds: Number(r.practice_seconds) || 0,
@@ -1321,6 +1387,7 @@
   // ---------------------------------------------------------
   const screens = {
     login: document.getElementById("screen-login"),
+    teacherPortal: document.getElementById("screen-teacher-portal"),
     home: document.getElementById("screen-home"),
     play: document.getElementById("screen-play"),
     celebrate: document.getElementById("screen-celebrate"),
@@ -1332,18 +1399,34 @@
   const elTopBar = document.getElementById("top-bar");
   const elActivePinPill = document.getElementById("active-pin-pill");
   const elLoginBuddySvg = document.getElementById("login-buddy-svg");
+  const elClassCodeLocked = document.getElementById("class-code-locked");
+  const elLockedClassCode = document.getElementById("locked-class-code");
+  const elClassCodeInputWrap = document.getElementById("class-code-input-wrap");
+  const elStudentClassInput = document.getElementById("student-class-input");
   const elPinDisplay = document.getElementById("pin-display");
   const elLoginError = document.getElementById("login-error");
   const elPinSubmitBtn = document.getElementById("btn-pin-submit");
 
+  const portalTabBtns = document.querySelectorAll("[data-portal-tab]");
+  const elPortalTabCreate = document.getElementById("portal-tab-create");
+  const elPortalTabOpen = document.getElementById("portal-tab-open");
+  const elCreateClassSize = document.getElementById("create-class-size");
+  const elTeacherCodeInput = document.getElementById("teacher-code-input");
+  const elPortalOpenError = document.getElementById("portal-open-error");
+
+  const elTeacherClassHeading = document.getElementById("teacher-class-heading");
+  const elDashTeacherCode = document.getElementById("dash-teacher-code");
+  const elDashClassCode = document.getElementById("dash-class-code");
+  const elDashStudentLinkPreview = document.getElementById("dash-student-link-preview");
+  const elCopyToast = document.getElementById("copy-toast");
+  const elLogClassLabel = document.getElementById("log-class-label");
+  const elPrintSheet = document.getElementById("print-sheet");
   const elCloudStatusBadge = document.getElementById("cloud-status-badge");
   const elTStatPins = document.getElementById("t-stat-pins");
   const elTStatToday = document.getElementById("t-stat-today");
   const elTStatMins = document.getElementById("t-stat-mins");
   const elTStatFacts = document.getElementById("t-stat-facts");
   const elTeacherLogBody = document.getElementById("teacher-log-body");
-  const elNewTeacherPin = document.getElementById("new-teacher-pin");
-  const elTeacherPinFeedback = document.getElementById("teacher-pin-feedback");
   const elCloudUrl = document.getElementById("cloud-url");
   const elCloudKey = document.getElementById("cloud-key");
   const elCloudFeedback = document.getElementById("cloud-feedback");
@@ -1440,11 +1523,20 @@
     if (name !== "play") {
       stopSessionTimer();
     }
-    elTopBar.classList.toggle("hidden", name === "login" || name === "teacher");
+    elTopBar.classList.toggle(
+      "hidden",
+      name === "login" || name === "teacherPortal" || name === "teacher"
+    );
     Object.entries(screens).forEach(([key, sec]) => {
       sec.classList.toggle("active", key === name);
     });
-    if (name !== "critters" && name !== "shop" && name !== "login" && name !== "teacher") {
+    if (
+      name !== "critters" &&
+      name !== "shop" &&
+      name !== "login" &&
+      name !== "teacherPortal" &&
+      name !== "teacher"
+    ) {
       previousScreen = name;
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1452,7 +1544,9 @@
 
   function refreshHeaderAndBuddies() {
     if (elActivePinPill && currentPin) {
-      elActivePinPill.textContent = `PIN #${currentPin}`;
+      elActivePinPill.textContent = currentClassCode
+        ? `${currentClassCode} • #${currentPin}`
+        : `PIN #${currentPin}`;
     }
     elTotalStars.textContent = String(saveData.stars);
     if (elShopStarBalance) {
@@ -2832,8 +2926,22 @@
   });
 
   // ---------------------------------------------------------
-  // PIN Login & Teacher Dashboard Logic
+  // PIN Login, Self-Serve Teacher Portal & Class Dashboard
   // ---------------------------------------------------------
+  function setLoginClassCode(code, locked = false) {
+    const clean = sanitizeClassCode(code);
+    currentClassCode = clean;
+    elStudentClassInput.value = clean;
+    if (locked && clean) {
+      elLockedClassCode.textContent = clean;
+      elClassCodeLocked.classList.remove("hidden");
+      elClassCodeInputWrap.classList.add("hidden");
+    } else {
+      elClassCodeLocked.classList.add("hidden");
+      elClassCodeInputWrap.classList.remove("hidden");
+    }
+  }
+
   function renderPinDisplay() {
     const dots = elPinDisplay.querySelectorAll(".pin-dot");
     dots.forEach((dot, i) => {
@@ -2858,19 +2966,16 @@
     pinInputBuffer = "";
     renderPinDisplay();
 
-    if (entered === teacherConfig.teacherPin) {
-      playCorrectSound();
-      currentRole = "teacher";
-      currentPin = null;
-      openTeacherDashboard();
-      return;
+    // Sync typed class code if unlocked
+    if (!elClassCodeInputWrap.classList.contains("hidden")) {
+      currentClassCode = sanitizeClassCode(elStudentClassInput.value);
     }
 
-    // Student login (anonymous 4-digit PIN)
+    // Student login (anonymous 4-digit PIN scoped to classCode)
     playCorrectSound();
     currentRole = "student";
     currentPin = entered;
-    saveData = loadSaveForPin(entered);
+    saveData = loadSaveForPin(currentClassCode, entered);
     recordStudentActivity({ isNewLogin: true });
     refreshHeaderAndBuddies();
     renderTableGrid();
@@ -2887,10 +2992,31 @@
     }
     currentRole = null;
     currentPin = null;
+    activeTeacherClass = null;
     pinInputBuffer = "";
     renderPinDisplay();
     elLoginError.classList.add("hidden");
     showScreen("login");
+  }
+
+  function buildStudentClassUrl(classCode) {
+    const base = window.location.href.split("?")[0].split("#")[0];
+    return `${base}?class=${encodeURIComponent(classCode)}`;
+  }
+
+  function showCopyToast(msg) {
+    elCopyToast.textContent = msg;
+    elCopyToast.classList.remove("hidden");
+    setTimeout(() => elCopyToast.classList.add("hidden"), 2200);
+  }
+
+  async function copyToClipboard(text, msg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showCopyToast(msg);
+    } catch {
+      showCopyToast(text);
+    }
   }
 
   function formatFriendlyTime(iso) {
@@ -2928,20 +3054,36 @@
     return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
   }
 
-  async function openTeacherDashboard() {
+  async function openTeacherDashboard(classRecord) {
+    if (!classRecord) return;
+    activeTeacherClass = classRecord;
+    currentRole = "teacher";
     showScreen("teacher");
+
+    const classCode = classRecord.classCode;
+    elTeacherClassHeading.textContent = `Class ${classCode} Dashboard`;
+    elDashTeacherCode.textContent = classRecord.teacherCode;
+    elDashClassCode.textContent = classCode;
+    elLogClassLabel.textContent = `Class ${classCode}`;
+    elDashStudentLinkPreview.textContent = `Direct student link: ${buildStudentClassUrl(classCode)}`;
+
     elCloudUrl.value = teacherConfig.cloudUrl;
     elCloudKey.value = teacherConfig.cloudKey;
-    elTeacherPinFeedback.classList.add("hidden");
     elCloudFeedback.classList.add("hidden");
 
+    // Filter local activity log strictly to THIS classCode
     const localLog = loadActivityLog();
-    let merged = { ...localLog };
+    let merged = {};
+    Object.values(localLog).forEach((rec) => {
+      if (rec && rec.classCode === classCode) {
+        merged[rec.pin] = rec;
+      }
+    });
 
     if (teacherConfig.cloudUrl && teacherConfig.cloudKey) {
       elCloudStatusBadge.textContent = "☁️ Syncing...";
       elCloudStatusBadge.className = "cloud-badge connected";
-      const cloudMap = await fetchCloudActivity();
+      const cloudMap = await fetchCloudActivityForClass(classCode);
       if (cloudMap) {
         elCloudStatusBadge.textContent = "☁️ Cloud Synced";
         Object.entries(cloudMap).forEach(([pin, rec]) => {
@@ -2975,7 +3117,7 @@
     elTeacherLogBody.innerHTML = "";
     if (rows.length === 0) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td colspan="6" style="text-align:center; padding: 24px; color: var(--ink-muted);">No student PIN logins recorded yet! When students log in with a 4-digit PIN, their anonymous activity will appear here.</td>`;
+      tr.innerHTML = `<td colspan="6" style="text-align:center; padding: 24px; color: var(--ink-muted); white-space: normal;">No logins yet for Class ${classCode}. Share your Student Link or Class Code (${classCode}) with your class — their anonymous PIN activity will show up here!</td>`;
       elTeacherLogBody.appendChild(tr);
       return;
     }
@@ -2995,26 +3137,60 @@
     });
   }
 
+  function printStudentPinSheet() {
+    if (!activeTeacherClass) return;
+    const { classCode, teacherCode, studentCount } = activeTeacherClass;
+    const studentUrl = buildStudentClassUrl(classCode);
+    const count = studentCount || 25;
+
+    let cardsHtml = "";
+    for (let i = 1; i <= count; i++) {
+      const pin = String(1000 + i);
+      cardsHtml += `
+        <div class="print-pin-card">
+          <small>Critter Multiply! • Class <strong>${classCode}</strong></small>
+          <strong>PIN: ${pin}</strong>
+          <small>${studentUrl}</small>
+          <div class="print-name-line">Student (clipboard only):</div>
+        </div>
+      `;
+    }
+
+    elPrintSheet.innerHTML = `
+      <div class="print-sheet-header">
+        <h2>Critter Multiply! — Anonymous Student PIN Cards (Class ${classCode})</h2>
+        <p><strong>Secret Teacher Code (keep private!):</strong> ${teacherCode}</p>
+        <p><strong>Student Link:</strong> ${studentUrl}</p>
+      </div>
+      <div class="print-cards-grid">${cardsHtml}</div>
+    `;
+    window.print();
+  }
+
   function exportTeacherCsv() {
+    if (!activeTeacherClass) return;
+    const classCode = activeTeacherClass.classCode;
     const log = loadActivityLog();
-    const rows = Object.values(log).sort((a, b) => a.pin.localeCompare(b.pin));
-    const lines = ["Student PIN,Last Login,Total Logins,Minutes Practiced,Facts Solved"];
+    const rows = Object.values(log)
+      .filter((r) => r && r.classCode === classCode)
+      .sort((a, b) => a.pin.localeCompare(b.pin));
+    const lines = ["Class Code,Student PIN,Last Login,Total Logins,Minutes Practiced,Facts Solved"];
     rows.forEach((r) => {
       const mins = Math.round(((Number(r.practiceSeconds) || 0) / 60) * 10) / 10;
-      lines.push(`"${r.pin}","${r.lastLogin}",${r.loginCount || 1},${mins},${r.factsSolved || 0}`);
+      lines.push(`"${classCode}","${r.pin}","${r.lastLogin}",${r.loginCount || 1},${mins},${r.factsSolved || 0}`);
     });
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "critter-multiply-activity.csv";
+    a.download = `critter-multiply-${classCode.toLowerCase()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
 
-  // PIN Pad Listeners
+  // PIN Pad & Class Code Listeners
   document.querySelectorAll(".pin-key").forEach((keyBtn) => {
     keyBtn.addEventListener("click", () => {
       playTapSound();
@@ -3030,12 +3206,100 @@
     });
   });
 
+  document.getElementById("btn-change-class-code").addEventListener("click", () => {
+    playTapSound();
+    setLoginClassCode(currentClassCode, false);
+    elStudentClassInput.focus();
+  });
+
   elPinSubmitBtn.addEventListener("click", handlePinLogin);
   document.getElementById("btn-logout").addEventListener("click", logoutToPinScreen);
   document.getElementById("btn-teacher-logout").addEventListener("click", logoutToPinScreen);
+
+  // Teacher Portal Navigation & Tabs
+  document.getElementById("btn-open-teacher-portal").addEventListener("click", () => {
+    playTapSound();
+    elPortalOpenError.classList.add("hidden");
+    showScreen("teacherPortal");
+  });
+
+  document.getElementById("btn-portal-back").addEventListener("click", () => {
+    playTapSound();
+    showScreen("login");
+  });
+
+  portalTabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTapSound();
+      const target = btn.dataset.portalTab;
+      portalTabBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      elPortalTabCreate.classList.toggle("hidden", target !== "create");
+      elPortalTabOpen.classList.toggle("hidden", target !== "open");
+      elPortalOpenError.classList.add("hidden");
+    });
+  });
+
+  document.getElementById("btn-generate-class").addEventListener("click", () => {
+    playCelebrateSound();
+    launchConfetti(40);
+    const rec = generateNewClassRecord(elCreateClassSize.value);
+    openTeacherDashboard(rec);
+  });
+
+  document.getElementById("btn-open-class-submit").addEventListener("click", () => {
+    const raw = elTeacherCodeInput.value.trim().toUpperCase();
+    const match = /^T-([A-Z0-9]{3,10})-([A-Z0-9]{4})$/.exec(raw);
+    if (!match) {
+      elPortalOpenError.textContent = "Please enter a valid Secret Teacher Code (like T-FROG42-K7P2).";
+      elPortalOpenError.classList.remove("hidden");
+      return;
+    }
+
+    const store = loadClassesStore();
+    let rec = store[raw];
+    if (!rec) {
+      // Allow opening on a fresh device (great when Cloud Sync is connected!)
+      rec = {
+        teacherCode: raw,
+        classCode: match[1],
+        studentCount: 25,
+        createdAt: new Date().toISOString()
+      };
+      store[raw] = rec;
+      saveClassesStore(store);
+    }
+
+    playCorrectSound();
+    elTeacherCodeInput.value = "";
+    elPortalOpenError.classList.add("hidden");
+    openTeacherDashboard(rec);
+  });
+
+  // Teacher Dashboard Actions
+  document.getElementById("btn-copy-teacher-code").addEventListener("click", () => {
+    if (!activeTeacherClass) return;
+    playTapSound();
+    copyToClipboard(activeTeacherClass.teacherCode, "Secret Teacher Code copied! ✓");
+  });
+
+  document.getElementById("btn-copy-student-link").addEventListener("click", () => {
+    if (!activeTeacherClass) return;
+    playTapSound();
+    copyToClipboard(buildStudentClassUrl(activeTeacherClass.classCode), "Student Class Link copied! ✓");
+  });
+
+  document.getElementById("btn-print-pins").addEventListener("click", () => {
+    playTapSound();
+    printStudentPinSheet();
+  });
+
   document.getElementById("btn-teacher-refresh").addEventListener("click", () => {
     playTapSound();
-    openTeacherDashboard();
+    if (activeTeacherClass) openTeacherDashboard(activeTeacherClass);
   });
 
   document.getElementById("btn-export-csv").addEventListener("click", () => {
@@ -3044,26 +3308,16 @@
   });
 
   document.getElementById("btn-clear-log").addEventListener("click", () => {
-    if (window.confirm("Clear the local student login log on this device?")) {
-      saveActivityLog({});
-      openTeacherDashboard();
+    if (!activeTeacherClass) return;
+    const code = activeTeacherClass.classCode;
+    if (window.confirm(`Clear the local login log for Class ${code} on this device?`)) {
+      const log = loadActivityLog();
+      Object.keys(log).forEach((k) => {
+        if (log[k] && log[k].classCode === code) delete log[k];
+      });
+      saveActivityLog(log);
+      openTeacherDashboard(activeTeacherClass);
     }
-  });
-
-  document.getElementById("btn-save-teacher-pin").addEventListener("click", () => {
-    const val = elNewTeacherPin.value.trim();
-    if (!/^\d{4}$/.test(val)) {
-      elTeacherPinFeedback.textContent = "Please enter exactly 4 numbers (0–9).";
-      elTeacherPinFeedback.style.color = "#c92a2a";
-      elTeacherPinFeedback.classList.remove("hidden");
-      return;
-    }
-    teacherConfig.teacherPin = val;
-    saveTeacherConfig();
-    elNewTeacherPin.value = "";
-    elTeacherPinFeedback.textContent = `Teacher PIN updated to ${val}!`;
-    elTeacherPinFeedback.style.color = "var(--mint-dark)";
-    elTeacherPinFeedback.classList.remove("hidden");
   });
 
   document.getElementById("btn-save-cloud").addEventListener("click", () => {
@@ -3072,7 +3326,7 @@
     saveTeacherConfig();
     elCloudFeedback.textContent = "Cloud settings saved! Refreshing dashboard...";
     elCloudFeedback.classList.remove("hidden");
-    openTeacherDashboard();
+    if (activeTeacherClass) openTeacherDashboard(activeTeacherClass);
   });
 
   document.getElementById("btn-disconnect-cloud").addEventListener("click", () => {
@@ -3083,12 +3337,14 @@
     elCloudKey.value = "";
     elCloudFeedback.textContent = "Disconnected from cloud. Using Local Mode.";
     elCloudFeedback.classList.remove("hidden");
-    openTeacherDashboard();
+    if (activeTeacherClass) openTeacherDashboard(activeTeacherClass);
   });
 
   // Keyboard support for PIN Login + Type-It-In Gameplay
   document.addEventListener("keydown", (e) => {
     if (screens.login.classList.contains("active")) {
+      // Don't hijack typing while user is typing in the Class Code box
+      if (document.activeElement === elStudentClassInput) return;
       if (/^[0-9]$/.test(e.key) && pinInputBuffer.length < 4) {
         e.preventDefault();
         pinInputBuffer += e.key;
@@ -3117,10 +3373,16 @@
   });
 
   // ---------------------------------------------------------
-  // Initial Boot (Start on PIN Login screen!)
+  // Initial Boot (Check ?class=CODE URL param, start on Login!)
   // ---------------------------------------------------------
   if (elLoginBuddySvg) {
     elLoginBuddySvg.innerHTML = renderCritterSvg(CRITTERS[0], false);
+  }
+  const urlClassParam = new URLSearchParams(window.location.search).get("class");
+  if (urlClassParam) {
+    setLoginClassCode(urlClassParam, true);
+  } else {
+    setLoginClassCode("", false);
   }
   renderPinDisplay();
   showScreen("login");

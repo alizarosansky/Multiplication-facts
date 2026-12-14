@@ -5,9 +5,10 @@ A fun, stress-free 1–12 multiplication fact game for 3rd graders.
 ## Features
 - **Calm 10-minute practice rounds** (or 5 / 15 min) — gentle progress bar, pause button, and no frantic ticking countdowns
 - **Times tables 1–12** — pick individual tables or quick presets
-- **Simple Anonymous PIN Login & Teacher Dashboard**:
-  - Students log in with any 4-digit PIN (no student names stored!) — each PIN keeps its own critters, stars, and outfits.
-  - Teachers log in with the Teacher PIN (default `9999`, changeable in Teacher Settings) to see which Student PINs logged in today, total minutes practiced, and facts solved, export CSV, or connect an optional free Supabase cloud database for cross-device tracking.
+- **Privacy-First Multi-Teacher Class Portal (Zero Emails, Zero Names)**:
+  - Any teacher at any school can click **Teacher? Create or Open Your Class** to generate a unique **Class Code** (e.g., `FROG42`), a **Secret Teacher Code** (e.g., `T-FROG42-K7P2`), a bookmarkable **Direct Student Link** (`?class=FROG42`), and a **Printable Anonymous Student PIN Sheet** (`1001`–`1025`).
+  - Students tap their 4-digit PIN on a colorful keypad — each student's critters, stars, and outfits save per class + PIN, and each teacher only sees anonymous activity for their own class.
+  - Optional Supabase Cloud Sync lets teachers see logins across separate Chromebooks/iPads.
 - **4 Fun Mini-Games**:
   - **🫧 Bubble Practice** — classic Pick-a-Bubble or Type-It-In with Visual Array Helper hints
   - **🎈 Balloon Pop** — pop floating sky balloons carrying the right answer

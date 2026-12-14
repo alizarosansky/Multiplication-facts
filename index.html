@@ -70,6 +70,24 @@
             <p class="subtitle">Tap your secret 4-digit PIN to meet your critter friends!</p>
           </div>
 
+          <!-- Class Code Bar (auto-filled via ?class=CODE or typed manually) -->
+          <div id="class-code-bar" class="class-code-bar">
+            <div id="class-code-locked" class="class-code-locked hidden">
+              <span>🏫 Class: <strong id="locked-class-code">FROG42</strong></span>
+              <button id="btn-change-class-code" class="link-mini-btn" type="button">Change</button>
+            </div>
+            <div id="class-code-input-wrap" class="class-code-input-wrap">
+              <label for="student-class-input" class="class-input-label">🏫 Class Code:</label>
+              <input
+                id="student-class-input"
+                type="text"
+                maxlength="10"
+                autocomplete="off"
+                placeholder="Optional"
+              />
+            </div>
+          </div>
+
           <div class="pin-display" id="pin-display" aria-live="polite" aria-label="Entered PIN digits">
             <span class="pin-dot"></span>
             <span class="pin-dot"></span>
@@ -97,9 +115,67 @@
             Let's Go! 🚀
           </button>
 
-          <p class="login-footnote">
-            Students: enter your 4-digit student PIN &nbsp;•&nbsp; Teachers: enter your Teacher PIN
-          </p>
+          <div class="teacher-entry-row">
+            <button id="btn-open-teacher-portal" class="teacher-entry-btn" type="button">
+              👩‍🏫 Teacher? Create or Open Your Class
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 0B: TEACHER PORTAL (ZERO-EMAIL SELF-SERVE) -->
+      <section id="screen-teacher-portal" class="screen" aria-label="Teacher Portal">
+        <div class="card teacher-portal-card">
+          <div class="portal-top-row">
+            <button id="btn-portal-back" class="btn-soft" type="button">← Back to Student Login</button>
+          </div>
+
+          <div class="portal-header">
+            <span class="portal-emoji" aria-hidden="true">👩‍🏫</span>
+            <h1>Teacher Class Portal</h1>
+            <p class="subtitle">100% privacy-first: no emails, no accounts, and no student names ever collected.</p>
+          </div>
+
+          <div class="portal-tabs" role="tablist">
+            <button class="shop-tab active" data-portal-tab="create" role="tab" aria-selected="true" type="button">
+              ✨ Create New Class
+            </button>
+            <button class="shop-tab" data-portal-tab="open" role="tab" aria-selected="false" type="button">
+              🔑 Open Existing Class
+            </button>
+          </div>
+
+          <!-- TAB 1: CREATE NEW CLASS -->
+          <div id="portal-tab-create" class="portal-panel">
+            <div class="portal-field">
+              <label for="create-class-size"><strong>How many students in your class?</strong></label>
+              <p class="setting-desc">We'll generate anonymous 4-digit PINs (e.g., 1001–1025) and a printable PIN sheet for your clipboard.</p>
+              <input id="create-class-size" type="number" min="1" max="60" value="25" />
+            </div>
+
+            <button id="btn-generate-class" class="btn-primary btn-big" type="button">
+              Generate My Class &amp; Secret Teacher Code ✨
+            </button>
+          </div>
+
+          <!-- TAB 2: OPEN EXISTING CLASS -->
+          <div id="portal-tab-open" class="portal-panel hidden">
+            <div class="portal-field">
+              <label for="teacher-code-input"><strong>Enter Your Secret Teacher Code</strong></label>
+              <p class="setting-desc">Paste the code you received when you created your class (e.g., <code>T-4821-K9</code>).</p>
+              <input
+                id="teacher-code-input"
+                type="text"
+                autocomplete="off"
+                placeholder="T-XXXX-XX"
+              />
+            </div>
+            <p id="portal-open-error" class="login-error hidden" role="alert"></p>
+
+            <button id="btn-open-class-submit" class="btn-primary btn-big" type="button">
+              Open My Class Dashboard →
+            </button>
+          </div>
         </div>
       </section>
 
@@ -479,7 +555,7 @@
         <div class="play-header">
           <div class="teacher-header-title">
             <span aria-hidden="true">👩‍🏫</span>
-            <strong>Teacher Dashboard</strong>
+            <strong id="teacher-class-heading">Class Dashboard</strong>
             <span id="cloud-status-badge" class="cloud-badge local">Local Mode</span>
           </div>
           <div class="teacher-header-actions">
@@ -488,11 +564,41 @@
           </div>
         </div>
 
+        <!-- Class Codes & Shareable Student Link Card -->
+        <div class="card class-keys-card">
+          <div class="keys-grid">
+            <div class="key-box key-box-secret">
+              <span class="key-label">🔑 Your Secret Teacher Code (Save This!)</span>
+              <div class="key-val-row">
+                <code id="dash-teacher-code" class="key-code">T-0000-AA</code>
+                <button id="btn-copy-teacher-code" class="preset-chip" type="button">📋 Copy</button>
+              </div>
+              <span class="key-hint">Keep this private — use it anytime to reopen this class.</span>
+            </div>
+
+            <div class="key-box key-box-student">
+              <span class="key-label">🏫 Student Class Code &amp; Direct Link</span>
+              <div class="key-val-row">
+                <code id="dash-class-code" class="key-code">FROG42</code>
+                <button id="btn-copy-student-link" class="preset-chip" type="button">🔗 Copy Student Link</button>
+              </div>
+              <span id="dash-student-link-preview" class="key-hint">Bookmark this link on student devices so they only enter their 4-digit PIN!</span>
+            </div>
+          </div>
+
+          <div class="keys-action-bar">
+            <button id="btn-print-pins" class="btn-primary btn-print-pins" type="button">
+              🖨️ Print Anonymous Student PIN Sheet
+            </button>
+            <span id="copy-toast" class="copy-toast hidden">Copied! ✓</span>
+          </div>
+        </div>
+
         <!-- Summary Stats -->
         <div class="teacher-stats-grid">
           <div class="card teacher-stat-card">
             <span class="teacher-stat-val" id="t-stat-pins">0</span>
-            <span class="teacher-stat-label">Student PINs Seen</span>
+            <span class="teacher-stat-label">Student PINs Active</span>
           </div>
           <div class="card teacher-stat-card">
             <span class="teacher-stat-val" id="t-stat-today">0</span>
@@ -511,14 +617,14 @@
         <!-- Anonymous Student Activity Table -->
         <div class="card">
           <div class="section-header">
-            <h2>Anonymous Student Login Log</h2>
+            <h2>Class Activity Log</h2>
             <div class="preset-row">
               <button id="btn-export-csv" class="preset-chip" type="button">📥 Export CSV</button>
               <button id="btn-clear-log" class="preset-chip" type="button">🗑️ Clear Local Log</button>
             </div>
           </div>
           <p class="subtitle teacher-privacy-note">
-            Privacy-first: only anonymous 4-digit PINs and practice activity are recorded—never student names.
+            Privacy-first: only anonymous 4-digit PINs for <strong id="log-class-label">this class</strong> are shown—never student names.
           </p>
 
           <div class="teacher-table-wrap">
@@ -529,8 +635,8 @@
                   <th>Status</th>
                   <th>Last Login</th>
                   <th>Logins</th>
-                  <th>Time Practiced</th>
-                  <th>Facts Solved</th>
+                  <th>Time</th>
+                  <th>Solved</th>
                 </tr>
               </thead>
               <tbody id="teacher-log-body">
@@ -540,28 +646,12 @@
           </div>
         </div>
 
-        <!-- Teacher Settings: Change Teacher PIN + Optional Cloud Sync -->
+        <!-- Optional Cloud Sync -->
         <div class="card teacher-settings-card">
-          <h2>Teacher Settings</h2>
-
-          <div class="teacher-setting-row">
-            <div>
-              <strong>Change Teacher PIN</strong>
-              <p class="setting-desc">Default Teacher PIN is <code>9999</code>. Pick any 4-digit PIN only you know.</p>
-            </div>
-            <div class="pin-change-form">
-              <input id="new-teacher-pin" type="text" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" aria-label="New 4-digit Teacher PIN" />
-              <button id="btn-save-teacher-pin" class="btn-soft" type="button">Save PIN</button>
-            </div>
-          </div>
-          <p id="teacher-pin-feedback" class="setting-feedback hidden"></p>
-
-          <hr class="setting-divider" />
-
           <details class="cloud-sync-details">
             <summary><strong>☁️ Connect Free Cloud Sync (Optional — for tracking across separate Chromebooks/iPads)</strong></summary>
             <p class="setting-desc">
-              GitHub Pages stores data per-device by default. To see logins from students on <em>other</em> devices, create a free project at Supabase with a table named <code>student_activity</code> (columns: <code>pin text primary key</code>, <code>last_login timestamptz</code>, <code>login_count int</code>, <code>practice_seconds int</code>, <code>facts_solved int</code>) and paste your Project URL and Publishable/Anon Key below:
+              GitHub Pages stores data per-device by default. To see logins from students on <em>other</em> devices, connect a free Supabase project with a table named <code>student_activity</code> (columns: <code>class_code text</code>, <code>pin text</code>, <code>last_login timestamptz</code>, <code>login_count int</code>, <code>practice_seconds int</code>, <code>facts_solved int</code>, primary key <code>(class_code, pin)</code>) and paste your Project URL &amp; Anon Key below:
             </p>
             <div class="cloud-form">
               <input id="cloud-url" type="url" placeholder="https://your-project.supabase.co" aria-label="Supabase Project URL" />
@@ -577,6 +667,9 @@
       </section>
     </main>
   </div>
+
+  <!-- Print-only Student PIN Cards Sheet -->
+  <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>

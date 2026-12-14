@@ -2223,6 +2223,315 @@ body {
   color: var(--ink-muted);
 }
 
+/* Class Code Bar on Student Login */
+.class-code-bar {
+  margin: 10px auto 6px;
+  max-width: 340px;
+}
+
+.class-code-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #e8f7ff;
+  border: 2.5px solid #8ecdf3;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: "Nunito", "Fredoka", sans-serif;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: #1c5c8a;
+}
+
+.link-mini-btn {
+  background: #ffffff;
+  border: 2px solid #8ecdf3;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1c5c8a;
+  cursor: pointer;
+}
+
+.link-mini-btn:hover {
+  background: #f0f9ff;
+}
+
+.class-code-input-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 2.5px solid #d5e6f5;
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.class-input-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+
+#student-class-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  text-transform: uppercase;
+  width: 170px;
+}
+
+.teacher-entry-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed #e7e2d4;
+}
+
+.teacher-entry-btn {
+  background: transparent;
+  border: none;
+  font-family: "Nunito", "Fredoka", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink-mid);
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.teacher-entry-btn:hover {
+  background: rgba(78, 168, 222, 0.12);
+  color: var(--ink-dark);
+}
+
+/* Teacher Portal Card */
+.teacher-portal-card {
+  max-width: 540px;
+  margin: 18px auto 0;
+  padding: 24px 26px 28px;
+}
+
+.portal-top-row {
+  margin-bottom: 12px;
+}
+
+.portal-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.portal-emoji {
+  font-size: 2.5rem;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.portal-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.85rem;
+}
+
+.portal-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.portal-panel {
+  text-align: left;
+}
+
+.portal-field {
+  margin-bottom: 18px;
+}
+
+.portal-field input {
+  width: 100%;
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 3px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--ink-dark);
+  outline: none;
+  text-transform: uppercase;
+}
+
+.portal-field input:focus {
+  border-color: var(--secondary);
+  background: #ffffff;
+}
+
+/* Teacher Dashboard Class Keys Card */
+.class-keys-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f5ff 55%, #f0f9ff 100%);
+  border-color: #d6c3fa;
+}
+
+.keys-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.key-box {
+  background: #ffffff;
+  border: 2.5px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+
+.key-box-secret {
+  border-color: #f7d674;
+  background: #fffdf4;
+}
+
+.key-box-student {
+  border-color: #a8d8f7;
+  background: #f6fbff;
+}
+
+.key-label {
+  display: block;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-mid);
+  margin-bottom: 8px;
+}
+
+.key-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.key-code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+  letter-spacing: 0.04em;
+}
+
+.key-hint {
+  display: block;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.keys-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-print-pins {
+  font-size: 1rem;
+  padding: 10px 20px;
+}
+
+.copy-toast {
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--mint-dark);
+}
+
+/* Print-only Student PIN Sheet */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .bg-decor,
+  #confetti-canvas,
+  .app-shell {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+    padding: 12px;
+    font-family: "Nunito", sans-serif;
+    color: #111;
+  }
+
+  .print-sheet-header {
+    margin-bottom: 14px;
+    border-bottom: 2px solid #222;
+    padding-bottom: 8px;
+  }
+
+  .print-sheet-header h2 {
+    margin: 0 0 4px;
+    font-size: 1.35rem;
+  }
+
+  .print-sheet-header p {
+    margin: 2px 0;
+    font-size: 0.92rem;
+  }
+
+  .print-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .print-pin-card {
+    border: 1.5px dashed #555;
+    border-radius: 10px;
+    padding: 10px 12px;
+    break-inside: avoid;
+  }
+
+  .print-pin-card strong {
+    font-size: 1.25rem;
+    display: block;
+    margin: 4px 0;
+  }
+
+  .print-pin-card small {
+    display: block;
+    font-size: 0.78rem;
+    color: #444;
+  }
+
+  .print-name-line {
+    margin-top: 8px;
+    border-bottom: 1px solid #888;
+    font-size: 0.78rem;
+    color: #666;
+    padding-bottom: 2px;
+  }
+}
+
 /* Teacher Dashboard */
 .teacher-header-title {
   display: flex;
@@ -2423,6 +2732,10 @@ body {
 
 /* Responsive additions for shop & mini-games */
 @media (max-width: 640px) {
+  .keys-grid {
+    grid-template-columns: 1fr;
+  }
+
   .teacher-stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
