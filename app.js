@@ -5,7 +5,10 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "critter_multiply_save_v2";
+  const STUDENT_KEY_PREFIX = "critter_multiply_student_v2_";
+  const TEACHER_CONFIG_KEY = "critter_multiply_teacher_cfg_v1";
+  const ACTIVITY_LOG_KEY = "critter_multiply_activity_log_v1";
+  const DEFAULT_TEACHER_PIN = "9999";
 
   // ---------------------------------------------------------
   // 12 Adorable Custom SVG Critters (Adopt with Stars!)
@@ -917,12 +920,17 @@
   ];
 
   // ---------------------------------------------------------
-  // State & Persistence
+  // State, PIN Auth & Persistence
   // ---------------------------------------------------------
-  let saveData = loadSave();
+  let teacherConfig = loadTeacherConfig();
+  let currentRole = null; // null | "student" | "teacher"
+  let currentPin = null;
+  let pinInputBuffer = "";
+  let saveData = createDefaultSave();
 
   let selectedTables = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  let playMode = "choice"; // "choice" | "type"
+  let selectedGame = "classic"; // "classic" | "balloons" | "match" | "bakery"
+  let playMode = "choice"; // "choice" | "type" (for classic)
   let sessionMinutes = 10; // Default 10-minute practice round
   let previousScreen = "home";
 
@@ -942,14 +950,53 @@
   let sessionElapsedSec = 0;
   let sessionTimerId = null;
   let autoAdvanceTimerId = null;
+  let balloonAnimId = null;
+  let activeBalloons = [];
+  let matchCards = [];
+  let matchFlippedIndices = [];
+  let matchLockBoard = false;
+  let matchPairsFound = 0;
+  let bakeryTarget = 24;
+  let bakeryFactors = [4, 6];
+  let bakerySelected = [];
+  let bakeryLock = false;
   let sessionPaused = false;
   let sessionTimeUp = false;
 
-  function loadSave() {
+  function loadTeacherConfig() {
     const fallback = {
+      teacherPin: DEFAULT_TEACHER_PIN,
+      cloudUrl: "",
+      cloudKey: ""
+    };
+    try {
+      const raw = localStorage.getItem(TEACHER_CONFIG_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        teacherPin: /^\d{4}$/.test(parsed.teacherPin) ? parsed.teacherPin : DEFAULT_TEACHER_PIN,
+        cloudUrl: typeof parsed.cloudUrl === "string" ? parsed.cloudUrl.trim().replace(/\/+$/, "") : "",
+        cloudKey: typeof parsed.cloudKey === "string" ? parsed.cloudKey.trim() : ""
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveTeacherConfig() {
+    try {
+      localStorage.setItem(TEACHER_CONFIG_KEY, JSON.stringify(teacherConfig));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function createDefaultSave() {
+    return {
       stars: 0,
       completedRounds: 0,
       totalPracticeSeconds: 0,
+      totalFactsSolved: 0,
       tableStars: {},
       activeBuddyId: "axolotl",
       ownedCritters: ["axolotl"],
@@ -957,41 +1004,29 @@
       outfits: {},
       soundOn: true
     };
+  }
+
+  function loadSaveForPin(pin) {
+    const fallback = createDefaultSave();
+    if (!pin) return fallback;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STUDENT_KEY_PREFIX + pin);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
-
-      // Migrate seamlessly from older saves if needed
-      let stars = 0;
-      if (typeof parsed.stars === "number" && !Number.isNaN(parsed.stars)) {
-        stars = parsed.stars;
-      } else {
-        const legacyStars = Number(parsed.totalStars) || 0;
-        const legacyCoins = Number(parsed.coins) || 0;
-        stars = legacyStars + legacyCoins;
-      }
-
+      const stars = typeof parsed.stars === "number" && !Number.isNaN(parsed.stars) ? parsed.stars : 0;
       const ownedCritters =
         Array.isArray(parsed.ownedCritters) && parsed.ownedCritters.length > 0
           ? Array.from(new Set(["axolotl", ...parsed.ownedCritters]))
           : ["axolotl"];
-
-      let ownedByCritter =
+      const ownedByCritter =
         parsed.ownedByCritter && typeof parsed.ownedByCritter === "object"
           ? parsed.ownedByCritter
-          : {};
-
-      // If migrating from legacy global ownedItems, assign them only to the active buddy
-      if (!parsed.ownedByCritter && Array.isArray(parsed.ownedItems) && parsed.ownedItems.length > 0) {
-        const buddyKey = parsed.activeBuddyId || "axolotl";
-        ownedByCritter[buddyKey] = [...parsed.ownedItems];
-      }
-
+          : { axolotl: [] };
       return {
         stars,
         completedRounds: Number(parsed.completedRounds) || 0,
         totalPracticeSeconds: Number(parsed.totalPracticeSeconds) || 0,
+        totalFactsSolved: Number(parsed.totalFactsSolved) || 0,
         tableStars: parsed.tableStars && typeof parsed.tableStars === "object" ? parsed.tableStars : {},
         activeBuddyId: parsed.activeBuddyId || "axolotl",
         ownedCritters,
@@ -1005,10 +1040,112 @@
   }
 
   function persistSave() {
+    if (!currentPin || currentRole !== "student") return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      localStorage.setItem(STUDENT_KEY_PREFIX + currentPin, JSON.stringify(saveData));
     } catch {
       // Ignore storage quota errors
+    }
+  }
+
+  // Anonymous Activity Log (PINs only — zero student names!)
+  function loadActivityLog() {
+    try {
+      const raw = localStorage.getItem(ACTIVITY_LOG_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveActivityLog(log) {
+    try {
+      localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(log));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function recordStudentActivity({ isNewLogin = false } = {}) {
+    if (!currentPin || currentRole !== "student") return;
+    const log = loadActivityLog();
+    const existing = log[currentPin] || {
+      pin: currentPin,
+      lastLogin: new Date().toISOString(),
+      loginCount: 0,
+      practiceSeconds: 0,
+      factsSolved: 0
+    };
+
+    const updated = {
+      pin: currentPin,
+      lastLogin: new Date().toISOString(),
+      loginCount: existing.loginCount + (isNewLogin ? 1 : 0),
+      practiceSeconds: Math.max(existing.practiceSeconds, saveData.totalPracticeSeconds),
+      factsSolved: Math.max(existing.factsSolved, saveData.totalFactsSolved)
+    };
+    log[currentPin] = updated;
+    saveActivityLog(log);
+
+    // Optional Supabase Cloud Sync (fires silently when configured)
+    if (teacherConfig.cloudUrl && teacherConfig.cloudKey) {
+      syncPinActivityToCloud(updated);
+    }
+  }
+
+  async function syncPinActivityToCloud(record) {
+    if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey) return;
+    try {
+      await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?on_conflict=pin`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: teacherConfig.cloudKey,
+          Authorization: `Bearer ${teacherConfig.cloudKey}`,
+          Prefer: "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({
+          pin: record.pin,
+          last_login: record.lastLogin,
+          login_count: record.loginCount,
+          practice_seconds: record.practiceSeconds,
+          facts_solved: record.factsSolved
+        })
+      });
+    } catch {
+      // Offline or not configured — local log still preserved
+    }
+  }
+
+  async function fetchCloudActivity() {
+    if (!teacherConfig.cloudUrl || !teacherConfig.cloudKey) return null;
+    try {
+      const res = await fetch(`${teacherConfig.cloudUrl}/rest/v1/student_activity?select=*`, {
+        headers: {
+          apikey: teacherConfig.cloudKey,
+          Authorization: `Bearer ${teacherConfig.cloudKey}`
+        }
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return null;
+      const map = {};
+      rows.forEach((r) => {
+        if (r && r.pin) {
+          map[String(r.pin)] = {
+            pin: String(r.pin),
+            lastLogin: r.last_login || new Date().toISOString(),
+            loginCount: Number(r.login_count) || 1,
+            practiceSeconds: Number(r.practice_seconds) || 0,
+            factsSolved: Number(r.facts_solved) || 0
+          };
+        }
+      });
+      return map;
+    } catch {
+      return null;
     }
   }
 
@@ -1183,12 +1320,32 @@
   // DOM Elements
   // ---------------------------------------------------------
   const screens = {
+    login: document.getElementById("screen-login"),
     home: document.getElementById("screen-home"),
     play: document.getElementById("screen-play"),
     celebrate: document.getElementById("screen-celebrate"),
     critters: document.getElementById("screen-critters"),
-    shop: document.getElementById("screen-shop")
+    shop: document.getElementById("screen-shop"),
+    teacher: document.getElementById("screen-teacher")
   };
+
+  const elTopBar = document.getElementById("top-bar");
+  const elActivePinPill = document.getElementById("active-pin-pill");
+  const elPinDisplay = document.getElementById("pin-display");
+  const elLoginError = document.getElementById("login-error");
+  const elPinSubmitBtn = document.getElementById("btn-pin-submit");
+
+  const elCloudStatusBadge = document.getElementById("cloud-status-badge");
+  const elTStatPins = document.getElementById("t-stat-pins");
+  const elTStatToday = document.getElementById("t-stat-today");
+  const elTStatMins = document.getElementById("t-stat-mins");
+  const elTStatFacts = document.getElementById("t-stat-facts");
+  const elTeacherLogBody = document.getElementById("teacher-log-body");
+  const elNewTeacherPin = document.getElementById("new-teacher-pin");
+  const elTeacherPinFeedback = document.getElementById("teacher-pin-feedback");
+  const elCloudUrl = document.getElementById("cloud-url");
+  const elCloudKey = document.getElementById("cloud-key");
+  const elCloudFeedback = document.getElementById("cloud-feedback");
 
   const elTotalStars = document.getElementById("total-stars");
   const elCritterBadge = document.getElementById("critter-count-badge");
@@ -1209,10 +1366,31 @@
 
   const elTableGrid = document.getElementById("table-grid");
   const elSelectionHint = document.getElementById("selection-hint");
-  const presetChips = document.querySelectorAll(".preset-chip:not(.duration-chip)");
+  const presetChips = document.querySelectorAll(".preset-chip:not(.duration-chip):not(.mode-btn)");
   const durationChips = document.querySelectorAll(".duration-chip");
+  const gamePickBtns = document.querySelectorAll(".game-pick-btn");
+  const elClassicSubmode = document.getElementById("classic-submode");
   const modeBtns = document.querySelectorAll(".mode-btn");
   const elStartBtn = document.getElementById("btn-start");
+
+  const stageClassic = document.getElementById("stage-classic");
+  const stageBalloons = document.getElementById("stage-balloons");
+  const stageMatch = document.getElementById("stage-match");
+  const stageBakery = document.getElementById("stage-bakery");
+
+  const elBalloonEquation = document.getElementById("balloon-equation");
+  const elBalloonSky = document.getElementById("balloon-sky");
+
+  const elMatchPairsLabel = document.getElementById("match-pairs-label");
+  const elMatchGrid = document.getElementById("match-grid");
+  const elMatchShuffleBtn = document.getElementById("btn-match-shuffle");
+
+  const elBakeryTarget = document.getElementById("bakery-target");
+  const elBakeryResult = document.getElementById("bakery-result");
+  const elBakerySlot1 = document.getElementById("bakery-slot-1");
+  const elBakerySlot2 = document.getElementById("bakery-slot-2");
+  const elBakeryTray = document.getElementById("bakery-tray");
+  const elBakeryHintBtn = document.getElementById("btn-bakery-hint");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
   const elSessionTimeLabel = document.getElementById("session-time-label");
@@ -1261,16 +1439,20 @@
     if (name !== "play") {
       stopSessionTimer();
     }
+    elTopBar.classList.toggle("hidden", name === "login" || name === "teacher");
     Object.entries(screens).forEach(([key, sec]) => {
       sec.classList.toggle("active", key === name);
     });
-    if (name !== "critters" && name !== "shop") {
+    if (name !== "critters" && name !== "shop" && name !== "login" && name !== "teacher") {
       previousScreen = name;
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function refreshHeaderAndBuddies() {
+    if (elActivePinPill && currentPin) {
+      elActivePinPill.textContent = `PIN #${currentPin}`;
+    }
     elTotalStars.textContent = String(saveData.stars);
     if (elShopStarBalance) {
       elShopStarBalance.textContent = String(saveData.stars);
@@ -1364,6 +1546,15 @@
 
       syncPresetHighlight();
       renderTableGrid();
+    });
+  });
+
+  gamePickBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTapSound();
+      selectedGame = btn.dataset.game || "classic";
+      gamePickBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      elClassicSubmode.classList.toggle("hidden", selectedGame !== "classic");
     });
   });
 
@@ -1476,6 +1667,13 @@
   // ---------------------------------------------------------
   // Calm Practice Timer & Gameplay
   // ---------------------------------------------------------
+  function stopBalloonLoop() {
+    if (balloonAnimId) {
+      cancelAnimationFrame(balloonAnimId);
+      balloonAnimId = null;
+    }
+  }
+
   function stopSessionTimer() {
     if (sessionTimerId) {
       clearInterval(sessionTimerId);
@@ -1486,6 +1684,7 @@
       clearTimeout(autoAdvanceTimerId);
       autoAdvanceTimerId = null;
     }
+    stopBalloonLoop();
   }
 
   function updateSessionUI() {
@@ -1525,9 +1724,11 @@
         saveData.stars += 1;
         roundStarsEarned += 1;
         persistSave();
+        recordStudentActivity();
         refreshHeaderAndBuddies();
-      } else if (sessionElapsedSec % 5 === 0) {
+      } else if (sessionElapsedSec % 10 === 0) {
         persistSave();
+        recordStudentActivity();
       }
 
       if (sessionElapsedSec >= sessionTotalSec) {
@@ -1559,11 +1760,26 @@
     setSessionPaused(false);
     elWrapUpBanner.classList.add("hidden");
 
+    // Toggle active game stage
+    stageClassic.classList.toggle("hidden", selectedGame !== "classic");
+    stageBalloons.classList.toggle("hidden", selectedGame !== "balloons");
+    stageMatch.classList.toggle("hidden", selectedGame !== "match");
+    stageBakery.classList.toggle("hidden", selectedGame !== "bakery");
+
     refreshHeaderAndBuddies();
     showScreen("play");
     updateSessionUI();
     startSessionTimer();
-    renderCurrentQuestion();
+
+    if (selectedGame === "balloons") {
+      startBalloonQuestion(false);
+    } else if (selectedGame === "match") {
+      startMatchBoard(false);
+    } else if (selectedGame === "bakery") {
+      startBakeryOrder(false);
+    } else {
+      renderCurrentQuestion(false);
+    }
   }
 
   function setSpeech(text, tone = "neutral") {
@@ -1691,6 +1907,7 @@
 
     // Track facts solved (stars are earned from practice time!)
     saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+    saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
     questionsSolvedInRound += 1;
 
     if (!currentMissed) {
@@ -1698,6 +1915,7 @@
     }
 
     persistSave();
+    recordStudentActivity();
     updateSessionUI();
 
     const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
@@ -1754,6 +1972,409 @@
       renderCurrentQuestion();
     } else {
       showCelebrationScreen();
+    }
+  }
+
+  // ---------------------------------------------------------
+  // MINI-GAME 2: BALLOON POP
+  // ---------------------------------------------------------
+  const BALLOON_COLORS = [
+    "#ff7b54",
+    "#4ea8de",
+    "#a864fd",
+    "#38c172",
+    "#ff758f",
+    "#ff9f1c"
+  ];
+
+  function startBalloonQuestion(keepSpeech = false) {
+    stopBalloonLoop();
+    const q = pullNextQuestion();
+    currentQuestion = q;
+    currentSolved = false;
+    currentMissed = false;
+
+    elBalloonEquation.textContent = `${q.a} × ${q.b} = ?`;
+    if (!keepSpeech) {
+      setSpeech("Tap the floating balloon with the right answer to POP it! 🎈", "neutral");
+    }
+
+    // Build 6 unique balloon values (1 correct + 5 smart distractors)
+    const vals = new Set(generateChoices(q.a, q.b, q.answer));
+    let extraOffset = 3;
+    while (vals.size < 6) {
+      const candidate = q.answer + (extraOffset % 2 === 0 ? extraOffset : -extraOffset);
+      if (candidate > 0 && candidate <= 156) vals.add(candidate);
+      extraOffset++;
+    }
+    const shuffled = Array.from(vals);
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    elBalloonSky.innerHTML = "";
+    activeBalloons = [];
+
+    const skyWidth = Math.max(300, elBalloonSky.clientWidth || 560);
+    const skyHeight = 350;
+    const laneWidth = (skyWidth - 96) / shuffled.length;
+
+    shuffled.forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sky-balloon";
+      btn.textContent = String(val);
+      btn.style.background = BALLOON_COLORS[idx % BALLOON_COLORS.length];
+
+      const x = Math.max(10, Math.min(skyWidth - 96, idx * laneWidth + 12 + (Math.random() - 0.5) * 18));
+      const y = 70 + (idx % 3) * 85 + Math.random() * 45;
+      const speed = 0.42 + Math.random() * 0.34;
+      const swayPhase = Math.random() * Math.PI * 2;
+
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
+
+      btn.addEventListener("click", () => {
+        if (currentSolved || sessionPaused) return;
+        if (val === q.answer) {
+          currentSolved = true;
+          btn.classList.add("popped");
+          playCorrectSound();
+          launchConfetti(36);
+
+          elPlayBuddy.classList.remove("happy-jump");
+          void elPlayBuddy.offsetWidth;
+          elPlayBuddy.classList.add("happy-jump");
+
+          saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+          saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+          questionsSolvedInRound += 1;
+          if (!currentMissed) roundFirstTryWins += 1;
+          persistSave();
+          recordStudentActivity();
+          updateSessionUI();
+
+          const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+          setSpeech(`POP! ${praise} (${q.a} × ${q.b} = ${q.answer}) 🎈`, "success");
+
+          if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+          autoAdvanceTimerId = setTimeout(() => {
+            autoAdvanceTimerId = null;
+            if (!screens.play.classList.contains("active")) return;
+            if (!sessionTimeUp) {
+              startBalloonQuestion(true);
+            } else {
+              showCelebrationScreen();
+            }
+          }, 480);
+        } else {
+          btn.classList.add("wiggle-off");
+          btn.disabled = true;
+          handleWrongAttempt(q);
+        }
+      });
+
+      elBalloonSky.appendChild(btn);
+      activeBalloons.push({ el: btn, baseX: x, y, speed, swayPhase, t: 0 });
+    });
+
+    function animateBalloons() {
+      if (!screens.play.classList.contains("active") || selectedGame !== "balloons") {
+        balloonAnimId = null;
+        return;
+      }
+      if (!sessionPaused && !currentSolved) {
+        for (const b of activeBalloons) {
+          b.y -= b.speed;
+          b.t += 0.025;
+          if (b.y < -120) {
+            b.y = skyHeight + 25;
+          }
+          const swayX = b.baseX + Math.sin(b.t + b.swayPhase) * 10;
+          b.el.style.top = `${b.y}px`;
+          b.el.style.left = `${swayX}px`;
+        }
+      }
+      balloonAnimId = requestAnimationFrame(animateBalloons);
+    }
+
+    balloonAnimId = requestAnimationFrame(animateBalloons);
+  }
+
+  // ---------------------------------------------------------
+  // MINI-GAME 3: CRITTER MATCH (MEMORY FLIP)
+  // ---------------------------------------------------------
+  function startMatchBoard(keepSpeech = false) {
+    matchFlippedIndices = [];
+    matchLockBoard = false;
+    matchPairsFound = 0;
+    currentSolved = false;
+    currentMissed = false;
+
+    elMatchPairsLabel.textContent = "Pairs found: 0 / 6";
+    if (!keepSpeech) {
+      setSpeech("Flip 2 cards to match each multiplication fact with its answer! 🃏", "neutral");
+    }
+
+    // Pick 6 facts with DISTINCT products so matching is always unambiguous
+    const chosenPairs = [];
+    const usedProducts = new Set();
+    let safety = 0;
+    while (chosenPairs.length < 6 && safety < 120) {
+      safety++;
+      const q = pullNextQuestion();
+      if (!usedProducts.has(q.answer)) {
+        usedProducts.add(q.answer);
+        chosenPairs.push(q);
+      }
+    }
+
+    // Build 12 cards (6 equations + 6 answers)
+    const deck = [];
+    chosenPairs.forEach((q, idx) => {
+      deck.push({ pairId: idx, kind: "eq", label: `${q.a} × ${q.b}`, fact: q, matched: false });
+      deck.push({ pairId: idx, kind: "ans", label: String(q.answer), fact: q, matched: false });
+    });
+
+    // Shuffle deck
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    matchCards = deck;
+
+    elMatchGrid.innerHTML = "";
+    matchCards.forEach((card, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `match-card face-down card-${card.kind}`;
+      btn.innerHTML = `
+        <span class="match-card-back" aria-hidden="true">🌟</span>
+        <span class="match-card-front">${card.label}</span>
+      `;
+      btn.addEventListener("click", () => handleMatchCardClick(idx, btn));
+      card.el = btn;
+      elMatchGrid.appendChild(btn);
+    });
+  }
+
+  function handleMatchCardClick(idx, btn) {
+    if (matchLockBoard || sessionPaused) return;
+    const card = matchCards[idx];
+    if (card.matched || matchFlippedIndices.includes(idx)) return;
+
+    playTapSound();
+    btn.classList.remove("face-down");
+    btn.classList.add("flipped");
+    matchFlippedIndices.push(idx);
+
+    if (matchFlippedIndices.length === 2) {
+      matchLockBoard = true;
+      const [i1, i2] = matchFlippedIndices;
+      const c1 = matchCards[i1];
+      const c2 = matchCards[i2];
+
+      if (c1.pairId === c2.pairId && c1.kind !== c2.kind) {
+        // Match found!
+        c1.matched = true;
+        c2.matched = true;
+        c1.el.classList.add("matched");
+        c2.el.classList.add("matched");
+        c1.el.disabled = true;
+        c2.el.disabled = true;
+
+        matchPairsFound += 1;
+        elMatchPairsLabel.textContent = `Pairs found: ${matchPairsFound} / 6`;
+
+        playCorrectSound();
+        launchConfetti(28);
+        elPlayBuddy.classList.remove("happy-jump");
+        void elPlayBuddy.offsetWidth;
+        elPlayBuddy.classList.add("happy-jump");
+
+        const q = c1.fact;
+        saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
+        saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+        questionsSolvedInRound += 1;
+        roundFirstTryWins += 1;
+        persistSave();
+        recordStudentActivity();
+        updateSessionUI();
+
+        setSpeech(`Match! ${q.a} × ${q.b} = ${q.answer}! 🎉`, "success");
+        matchFlippedIndices = [];
+        matchLockBoard = false;
+
+        if (sessionTimeUp || matchPairsFound >= 6) {
+          currentSolved = true;
+          launchConfetti(60);
+          if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+          autoAdvanceTimerId = setTimeout(() => {
+            autoAdvanceTimerId = null;
+            if (!screens.play.classList.contains("active")) return;
+            if (!sessionTimeUp) {
+              setSpeech("Board cleared! Here comes a fresh set of cards! 🃏", "success");
+              startMatchBoard(true);
+            } else {
+              showCelebrationScreen();
+            }
+          }, 850);
+        }
+      } else {
+        // Not a match — gentle wiggle then flip back
+        c1.el.classList.add("mismatch");
+        c2.el.classList.add("mismatch");
+        playGentleRetrySound();
+        setSpeech("Not a match yet — remember where those cards are and try again!", "encourage");
+
+        setTimeout(() => {
+          c1.el.classList.remove("flipped", "mismatch");
+          c2.el.classList.remove("flipped", "mismatch");
+          c1.el.classList.add("face-down");
+          c2.el.classList.add("face-down");
+          matchFlippedIndices = [];
+          matchLockBoard = false;
+        }, 780);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------
+  // MINI-GAME 4: CRITTER BAKERY (FACTOR BUILDER)
+  // ---------------------------------------------------------
+  function startBakeryOrder(keepSpeech = false) {
+    const q = pullNextQuestion();
+    currentQuestion = q;
+    currentSolved = false;
+    currentMissed = false;
+    bakeryTarget = q.answer;
+    bakeryFactors = [q.a, q.b];
+    bakerySelected = [];
+    bakeryLock = false;
+
+    elBakeryTarget.textContent = String(bakeryTarget);
+    elBakeryResult.textContent = String(bakeryTarget);
+    updateBakerySlots();
+
+    if (!keepSpeech) {
+      setSpeech(`Tap 2 number cookies that multiply to make ${bakeryTarget}! 🧁`, "neutral");
+    }
+
+    // Build 8 cookie tiles: guaranteed to contain q.a and q.b + 6 other numbers 1..12
+    const cookies = [q.a, q.b];
+    const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => n !== q.a && n !== q.b);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    while (cookies.length < 8 && pool.length > 0) {
+      cookies.push(pool.shift());
+    }
+
+    // Shuffle cookies
+    for (let i = cookies.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cookies[i], cookies[j]] = [cookies[j], cookies[i]];
+    }
+
+    elBakeryTray.innerHTML = "";
+    cookies.forEach((num, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cookie-tile";
+      btn.textContent = String(num);
+      btn.addEventListener("click", () => handleCookieClick(idx, num, btn));
+      elBakeryTray.appendChild(btn);
+    });
+  }
+
+  function updateBakerySlots(baked = false) {
+    const s1 = bakerySelected[0];
+    const s2 = bakerySelected[1];
+
+    elBakerySlot1.textContent = s1 ? String(s1.num) : "?";
+    elBakerySlot2.textContent = s2 ? String(s2.num) : "?";
+
+    elBakerySlot1.classList.toggle("filled", Boolean(s1));
+    elBakerySlot2.classList.toggle("filled", Boolean(s2));
+    elBakerySlot1.classList.toggle("baked", baked);
+    elBakerySlot2.classList.toggle("baked", baked);
+  }
+
+  function handleCookieClick(idx, num, btn) {
+    if (bakeryLock || currentSolved || sessionPaused) return;
+
+    // Toggle off if already selected
+    const existingIdx = bakerySelected.findIndex((s) => s.idx === idx);
+    if (existingIdx !== -1) {
+      playTapSound();
+      bakerySelected.splice(existingIdx, 1);
+      btn.classList.remove("selected");
+      updateBakerySlots(false);
+      return;
+    }
+
+    playTapSound();
+    btn.classList.add("selected");
+    bakerySelected.push({ idx, num, btn });
+    updateBakerySlots(false);
+
+    if (bakerySelected.length === 2) {
+      bakeryLock = true;
+      const [c1, c2] = bakerySelected;
+      const prod = c1.num * c2.num;
+
+      if (prod === bakeryTarget) {
+        currentSolved = true;
+        c1.btn.classList.add("baked-win");
+        c2.btn.classList.add("baked-win");
+        updateBakerySlots(true);
+
+        playCorrectSound();
+        launchConfetti(36);
+        elPlayBuddy.classList.remove("happy-jump");
+        void elPlayBuddy.offsetWidth;
+        elPlayBuddy.classList.add("happy-jump");
+
+        saveData.tableStars[currentQuestion.table] = (saveData.tableStars[currentQuestion.table] || 0) + 1;
+        saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+        questionsSolvedInRound += 1;
+        if (!currentMissed) roundFirstTryWins += 1;
+        persistSave();
+        recordStudentActivity();
+        updateSessionUI();
+
+        setSpeech(`Yum! ${c1.num} × ${c2.num} = ${bakeryTarget}! Freshly baked! 🧁✨`, "success");
+
+        if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+        autoAdvanceTimerId = setTimeout(() => {
+          autoAdvanceTimerId = null;
+          if (!screens.play.classList.contains("active")) return;
+          if (!sessionTimeUp) {
+            startBakeryOrder(true);
+          } else {
+            showCelebrationScreen();
+          }
+        }, 580);
+      } else {
+        if (!currentMissed) {
+          currentMissed = true;
+          roundTrickyFacts.push(`${currentQuestion.a} × ${currentQuestion.b} = ${bakeryTarget}`);
+        }
+        playGentleRetrySound();
+        c1.btn.classList.add("wiggle");
+        c2.btn.classList.add("wiggle");
+        setSpeech(`${c1.num} × ${c2.num} = ${prod} — close! Try 2 different cookies to make ${bakeryTarget}!`, "encourage");
+
+        setTimeout(() => {
+          c1.btn.classList.remove("selected", "wiggle");
+          c2.btn.classList.remove("selected", "wiggle");
+          bakerySelected = [];
+          bakeryLock = false;
+          updateBakerySlots(false);
+        }, 620);
+      }
     }
   }
 
@@ -2176,6 +2797,16 @@
     setSessionPaused(false);
   });
 
+  elMatchShuffleBtn.addEventListener("click", () => {
+    playTapSound();
+    startMatchBoard(false);
+  });
+
+  elBakeryHintBtn.addEventListener("click", () => {
+    playTapSound();
+    setSpeech(`Psst! Try picking the cookie with ${bakeryFactors[0]} — what times ${bakeryFactors[0]} equals ${bakeryTarget}? 💡`, "encourage");
+  });
+
   elSubmitType.addEventListener("click", checkTypedAnswer);
 
   elTypeInput.addEventListener("input", () => {
@@ -2199,14 +2830,285 @@
     });
   });
 
-  // Keyboard support for Enter (submit or advance)
+  // ---------------------------------------------------------
+  // PIN Login & Teacher Dashboard Logic
+  // ---------------------------------------------------------
+  function renderPinDisplay() {
+    const dots = elPinDisplay.querySelectorAll(".pin-dot");
+    dots.forEach((dot, i) => {
+      const ch = pinInputBuffer[i] || "";
+      dot.textContent = ch ? "•" : "";
+      dot.classList.toggle("filled", Boolean(ch));
+    });
+    elPinSubmitBtn.disabled = pinInputBuffer.length !== 4;
+    if (pinInputBuffer.length > 0) {
+      elLoginError.classList.add("hidden");
+    }
+  }
+
+  function handlePinLogin() {
+    if (pinInputBuffer.length !== 4) {
+      elLoginError.textContent = "Please enter all 4 digits of your PIN!";
+      elLoginError.classList.remove("hidden");
+      return;
+    }
+
+    const entered = pinInputBuffer;
+    pinInputBuffer = "";
+    renderPinDisplay();
+
+    if (entered === teacherConfig.teacherPin) {
+      playCorrectSound();
+      currentRole = "teacher";
+      currentPin = null;
+      openTeacherDashboard();
+      return;
+    }
+
+    // Student login (anonymous 4-digit PIN)
+    playCorrectSound();
+    currentRole = "student";
+    currentPin = entered;
+    saveData = loadSaveForPin(entered);
+    recordStudentActivity({ isNewLogin: true });
+    refreshHeaderAndBuddies();
+    renderTableGrid();
+    syncPresetHighlight();
+    showScreen("home");
+  }
+
+  function logoutToPinScreen() {
+    playTapSound();
+    stopSessionTimer();
+    if (currentRole === "student") {
+      persistSave();
+      recordStudentActivity();
+    }
+    currentRole = null;
+    currentPin = null;
+    pinInputBuffer = "";
+    renderPinDisplay();
+    elLoginError.classList.add("hidden");
+    showScreen("login");
+  }
+
+  function formatFriendlyTime(iso) {
+    if (!iso) return "—";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    } catch {
+      return iso;
+    }
+  }
+
+  function isTodayIso(iso) {
+    if (!iso) return false;
+    const d = new Date(iso);
+    const now = new Date();
+    return (
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate()
+    );
+  }
+
+  function formatPracticeMins(sec) {
+    const mins = Math.floor((Number(sec) || 0) / 60);
+    if (mins === 0 && sec > 0) return "< 1 min";
+    if (mins < 60) return `${mins} min`;
+    const hrs = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+  }
+
+  async function openTeacherDashboard() {
+    showScreen("teacher");
+    elCloudUrl.value = teacherConfig.cloudUrl;
+    elCloudKey.value = teacherConfig.cloudKey;
+    elTeacherPinFeedback.classList.add("hidden");
+    elCloudFeedback.classList.add("hidden");
+
+    const localLog = loadActivityLog();
+    let merged = { ...localLog };
+
+    if (teacherConfig.cloudUrl && teacherConfig.cloudKey) {
+      elCloudStatusBadge.textContent = "☁️ Syncing...";
+      elCloudStatusBadge.className = "cloud-badge connected";
+      const cloudMap = await fetchCloudActivity();
+      if (cloudMap) {
+        elCloudStatusBadge.textContent = "☁️ Cloud Synced";
+        Object.entries(cloudMap).forEach(([pin, rec]) => {
+          const prev = merged[pin];
+          if (!prev || new Date(rec.lastLogin) > new Date(prev.lastLogin)) {
+            merged[pin] = rec;
+          }
+        });
+      } else {
+        elCloudStatusBadge.textContent = "⚠️ Cloud Offline (Local)";
+        elCloudStatusBadge.className = "cloud-badge local";
+      }
+    } else {
+      elCloudStatusBadge.textContent = "Local Mode";
+      elCloudStatusBadge.className = "cloud-badge local";
+    }
+
+    const rows = Object.values(merged).sort(
+      (a, b) => new Date(b.lastLogin).getTime() - new Date(a.lastLogin).getTime()
+    );
+
+    const todayCount = rows.filter((r) => isTodayIso(r.lastLogin)).length;
+    const totalSec = rows.reduce((sum, r) => sum + (Number(r.practiceSeconds) || 0), 0);
+    const totalFacts = rows.reduce((sum, r) => sum + (Number(r.factsSolved) || 0), 0);
+
+    elTStatPins.textContent = String(rows.length);
+    elTStatToday.textContent = String(todayCount);
+    elTStatMins.textContent = formatPracticeMins(totalSec);
+    elTStatFacts.textContent = String(totalFacts);
+
+    elTeacherLogBody.innerHTML = "";
+    if (rows.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="6" style="text-align:center; padding: 24px; color: var(--ink-muted);">No student PIN logins recorded yet! When students log in with a 4-digit PIN, their anonymous activity will appear here.</td>`;
+      elTeacherLogBody.appendChild(tr);
+      return;
+    }
+
+    rows.forEach((r) => {
+      const today = isTodayIso(r.lastLogin);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>PIN #${r.pin}</strong></td>
+        <td><span class="status-chip ${today ? "today" : "earlier"}">${today ? "Today ✓" : "Earlier"}</span></td>
+        <td>${formatFriendlyTime(r.lastLogin)}</td>
+        <td>${r.loginCount || 1}</td>
+        <td>${formatPracticeMins(r.practiceSeconds)}</td>
+        <td>${r.factsSolved || 0}</td>
+      `;
+      elTeacherLogBody.appendChild(tr);
+    });
+  }
+
+  function exportTeacherCsv() {
+    const log = loadActivityLog();
+    const rows = Object.values(log).sort((a, b) => a.pin.localeCompare(b.pin));
+    const lines = ["Student PIN,Last Login,Total Logins,Minutes Practiced,Facts Solved"];
+    rows.forEach((r) => {
+      const mins = Math.round(((Number(r.practiceSeconds) || 0) / 60) * 10) / 10;
+      lines.push(`"${r.pin}","${r.lastLogin}",${r.loginCount || 1},${mins},${r.factsSolved || 0}`);
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "critter-multiply-activity.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // PIN Pad Listeners
+  document.querySelectorAll(".pin-key").forEach((keyBtn) => {
+    keyBtn.addEventListener("click", () => {
+      playTapSound();
+      const val = keyBtn.dataset.pin;
+      if (val === "clear") {
+        pinInputBuffer = "";
+      } else if (val === "back") {
+        pinInputBuffer = pinInputBuffer.slice(0, -1);
+      } else if (pinInputBuffer.length < 4) {
+        pinInputBuffer += val;
+      }
+      renderPinDisplay();
+    });
+  });
+
+  elPinSubmitBtn.addEventListener("click", handlePinLogin);
+  document.getElementById("btn-logout").addEventListener("click", logoutToPinScreen);
+  document.getElementById("btn-teacher-logout").addEventListener("click", logoutToPinScreen);
+  document.getElementById("btn-teacher-refresh").addEventListener("click", () => {
+    playTapSound();
+    openTeacherDashboard();
+  });
+
+  document.getElementById("btn-export-csv").addEventListener("click", () => {
+    playTapSound();
+    exportTeacherCsv();
+  });
+
+  document.getElementById("btn-clear-log").addEventListener("click", () => {
+    if (window.confirm("Clear the local student login log on this device?")) {
+      saveActivityLog({});
+      openTeacherDashboard();
+    }
+  });
+
+  document.getElementById("btn-save-teacher-pin").addEventListener("click", () => {
+    const val = elNewTeacherPin.value.trim();
+    if (!/^\d{4}$/.test(val)) {
+      elTeacherPinFeedback.textContent = "Please enter exactly 4 numbers (0–9).";
+      elTeacherPinFeedback.style.color = "#c92a2a";
+      elTeacherPinFeedback.classList.remove("hidden");
+      return;
+    }
+    teacherConfig.teacherPin = val;
+    saveTeacherConfig();
+    elNewTeacherPin.value = "";
+    elTeacherPinFeedback.textContent = `Teacher PIN updated to ${val}!`;
+    elTeacherPinFeedback.style.color = "var(--mint-dark)";
+    elTeacherPinFeedback.classList.remove("hidden");
+  });
+
+  document.getElementById("btn-save-cloud").addEventListener("click", () => {
+    teacherConfig.cloudUrl = elCloudUrl.value.trim().replace(/\/+$/, "");
+    teacherConfig.cloudKey = elCloudKey.value.trim();
+    saveTeacherConfig();
+    elCloudFeedback.textContent = "Cloud settings saved! Refreshing dashboard...";
+    elCloudFeedback.classList.remove("hidden");
+    openTeacherDashboard();
+  });
+
+  document.getElementById("btn-disconnect-cloud").addEventListener("click", () => {
+    teacherConfig.cloudUrl = "";
+    teacherConfig.cloudKey = "";
+    saveTeacherConfig();
+    elCloudUrl.value = "";
+    elCloudKey.value = "";
+    elCloudFeedback.textContent = "Disconnected from cloud. Using Local Mode.";
+    elCloudFeedback.classList.remove("hidden");
+    openTeacherDashboard();
+  });
+
+  // Keyboard support for PIN Login + Type-It-In Gameplay
   document.addEventListener("keydown", (e) => {
+    if (screens.login.classList.contains("active")) {
+      if (/^[0-9]$/.test(e.key) && pinInputBuffer.length < 4) {
+        e.preventDefault();
+        pinInputBuffer += e.key;
+        renderPinDisplay();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        pinInputBuffer = pinInputBuffer.slice(0, -1);
+        renderPinDisplay();
+      } else if (e.key === "Enter" && pinInputBuffer.length === 4) {
+        e.preventDefault();
+        handlePinLogin();
+      }
+      return;
+    }
+
     if (!screens.play.classList.contains("active")) return;
     if (e.key === "Enter") {
       if (currentSolved) {
         e.preventDefault();
         advanceQuestion();
-      } else if (playMode === "type") {
+      } else if (selectedGame === "classic" && playMode === "type") {
         e.preventDefault();
         checkTypedAnswer();
       }
@@ -2214,9 +3116,8 @@
   });
 
   // ---------------------------------------------------------
-  // Initial Boot
+  // Initial Boot (Start on PIN Login screen!)
   // ---------------------------------------------------------
-  refreshHeaderAndBuddies();
-  renderTableGrid();
-  syncPresetHighlight();
+  renderPinDisplay();
+  showScreen("login");
 })();

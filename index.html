@@ -24,13 +24,15 @@
 
   <div class="app-shell">
     <!-- Top Header -->
-    <header class="top-bar">
+    <header id="top-bar" class="top-bar hidden">
       <button id="btn-home" class="brand-btn" title="Back to Home">
         <span class="brand-icon" aria-hidden="true">🌟</span>
         <span class="brand-title">Critter Multiply!</span>
       </button>
 
       <div class="top-controls">
+        <span id="active-pin-pill" class="pin-badge" title="Current Student PIN">PIN #1001</span>
+
         <div class="stat-pill star-pill" title="Stars to Spend on Critters & Outfits">
           <span class="pill-icon" aria-hidden="true">⭐</span>
           <span id="total-stars">0</span>
@@ -50,13 +52,59 @@
         <button id="btn-sound" class="icon-pill" title="Toggle Sound Effects" aria-pressed="true">
           <span id="sound-icon" aria-hidden="true">🔊</span>
         </button>
+
+        <button id="btn-logout" class="icon-pill logout-pill" title="Switch PIN / Log Out">
+          <span aria-hidden="true">🚪</span>
+        </button>
       </div>
     </header>
 
     <!-- Main Content Area -->
     <main class="main-stage">
+      <!-- SCREEN 0: PIN LOGIN -->
+      <section id="screen-login" class="screen active" aria-label="PIN Login">
+        <div class="card login-card">
+          <div class="login-brand">
+            <span class="login-star" aria-hidden="true">🌟</span>
+            <h1>Critter Multiply!</h1>
+            <p class="subtitle">Enter your secret 4-digit PIN to start playing (no names needed!)</p>
+          </div>
+
+          <div class="pin-display" id="pin-display" aria-live="polite" aria-label="Entered PIN digits">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+          <p id="login-error" class="login-error hidden" role="alert"></p>
+
+          <div class="pin-pad" role="group" aria-label="PIN number pad">
+            <button class="pin-key" data-pin="1" type="button">1</button>
+            <button class="pin-key" data-pin="2" type="button">2</button>
+            <button class="pin-key" data-pin="3" type="button">3</button>
+            <button class="pin-key" data-pin="4" type="button">4</button>
+            <button class="pin-key" data-pin="5" type="button">5</button>
+            <button class="pin-key" data-pin="6" type="button">6</button>
+            <button class="pin-key" data-pin="7" type="button">7</button>
+            <button class="pin-key" data-pin="8" type="button">8</button>
+            <button class="pin-key" data-pin="9" type="button">9</button>
+            <button class="pin-key pin-key-action" data-pin="clear" type="button">Clear</button>
+            <button class="pin-key" data-pin="0" type="button">0</button>
+            <button class="pin-key pin-key-action" data-pin="back" type="button">⌫</button>
+          </div>
+
+          <button id="btn-pin-submit" class="btn-primary btn-big login-submit" type="button" disabled>
+            Let's Go! 🚀
+          </button>
+
+          <p class="login-footnote">
+            Students: enter your 4-digit student PIN &nbsp;•&nbsp; Teachers: enter your Teacher PIN
+          </p>
+        </div>
+      </section>
+
       <!-- SCREEN 1: HOME / SETUP -->
-      <section id="screen-home" class="screen active" aria-label="Choose your practice">
+      <section id="screen-home" class="screen" aria-label="Choose your practice">
         <div class="hero-card">
           <div class="hero-buddy" id="home-buddy-svg" aria-hidden="true"></div>
           <div class="hero-text">
@@ -83,20 +131,39 @@
           <p class="selection-hint" id="selection-hint">Practicing all tables from 1 to 12!</p>
         </div>
 
-        <!-- Mode Picker + Start -->
+        <!-- Game Picker + Practice Time + Start -->
         <div class="card mode-card">
-          <h2>2. How Do You Want to Play?</h2>
-          <div class="mode-options">
-            <button class="mode-btn active" data-mode="choice">
+          <h2>2. Pick a Fun Game to Play!</h2>
+          <div class="game-picker-grid" role="group" aria-label="Choose a game">
+            <button class="game-pick-btn active" data-game="classic" type="button">
               <span class="mode-emoji" aria-hidden="true">🫧</span>
-              <span class="mode-name">Pick a Bubble</span>
-              <span class="mode-desc">Choose from 4 friendly answers</span>
+              <span class="mode-name">Bubble Practice</span>
+              <span class="mode-desc">Tap bubbles or type answers with visual hints</span>
             </button>
-            <button class="mode-btn" data-mode="type">
-              <span class="mode-emoji" aria-hidden="true">🔢</span>
-              <span class="mode-name">Type It In</span>
-              <span class="mode-desc">Use the number pad or keyboard</span>
+            <button class="game-pick-btn" data-game="balloons" type="button">
+              <span class="mode-emoji" aria-hidden="true">🎈</span>
+              <span class="mode-name">Balloon Pop</span>
+              <span class="mode-desc">Pop the floating sky balloon with the right answer!</span>
             </button>
+            <button class="game-pick-btn" data-game="match" type="button">
+              <span class="mode-emoji" aria-hidden="true">🃏</span>
+              <span class="mode-name">Critter Match</span>
+              <span class="mode-desc">Flip cards to match facts with their answers!</span>
+            </button>
+            <button class="game-pick-btn" data-game="bakery" type="button">
+              <span class="mode-emoji" aria-hidden="true">🧁</span>
+              <span class="mode-name">Critter Bakery</span>
+              <span class="mode-desc">Pick 2 numbers that multiply to bake the order!</span>
+            </button>
+          </div>
+
+          <!-- Sub-mode toggle only for Bubble Practice -->
+          <div id="classic-submode" class="submode-row">
+            <span class="duration-label">Answer Style:</span>
+            <div class="preset-row" role="group" aria-label="Answer style">
+              <button class="preset-chip mode-btn active" data-mode="choice" type="button">🫧 Pick a Bubble</button>
+              <button class="preset-chip mode-btn" data-mode="type" type="button">🔢 Type It In</button>
+            </div>
           </div>
 
           <div class="duration-picker">
@@ -154,70 +221,119 @@
             </div>
           </div>
 
-          <!-- The Multiplication Problem -->
-          <div class="equation-box" aria-live="polite">
-            <span id="factor-a" class="eq-num">4</span>
-            <span class="eq-op">×</span>
-            <span id="factor-b" class="eq-num">6</span>
-            <span class="eq-op">=</span>
-            <span id="answer-slot" class="eq-slot">?</span>
-          </div>
+          <!-- CLASSIC GAME STAGE -->
+          <div id="stage-classic" class="game-stage">
+            <!-- The Multiplication Problem -->
+            <div class="equation-box" aria-live="polite">
+              <span id="factor-a" class="eq-num">4</span>
+              <span class="eq-op">×</span>
+              <span id="factor-b" class="eq-num">6</span>
+              <span class="eq-op">=</span>
+              <span id="answer-slot" class="eq-slot">?</span>
+            </div>
 
-          <!-- Visual Array / Skip-Counting Hint Area -->
-          <div class="hint-controls">
-            <button id="btn-hint" class="btn-hint" type="button">
-              <span aria-hidden="true">💡</span> Show Visual Helper
-            </button>
-          </div>
-
-          <div id="hint-panel" class="hint-panel hidden" aria-live="polite">
-            <p id="hint-caption" class="hint-caption"></p>
-            <div id="hint-array" class="hint-array"></div>
-            <p id="hint-skip" class="hint-skip"></p>
-          </div>
-
-          <!-- Multiple Choice Input -->
-          <div id="choice-container" class="choice-grid">
-            <!-- 4 choice buttons populated by JS -->
-          </div>
-
-          <!-- Type-It-In Input -->
-          <div id="type-container" class="type-area hidden">
-            <div class="type-display-row">
-              <input
-                id="type-input"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                maxlength="3"
-                autocomplete="off"
-                placeholder="?"
-                aria-label="Type your answer"
-              />
-              <button id="btn-submit-type" class="btn-primary btn-check" type="button">
-                Check! ✓
+            <!-- Visual Array / Skip-Counting Hint Area -->
+            <div class="hint-controls">
+              <button id="btn-hint" class="btn-hint" type="button">
+                <span aria-hidden="true">💡</span> Show Visual Helper
               </button>
             </div>
-            <div class="numpad" role="group" aria-label="Number pad">
-              <button class="num-key" data-key="1">1</button>
-              <button class="num-key" data-key="2">2</button>
-              <button class="num-key" data-key="3">3</button>
-              <button class="num-key" data-key="4">4</button>
-              <button class="num-key" data-key="5">5</button>
-              <button class="num-key" data-key="6">6</button>
-              <button class="num-key" data-key="7">7</button>
-              <button class="num-key" data-key="8">8</button>
-              <button class="num-key" data-key="9">9</button>
-              <button class="num-key num-key-action" data-key="clear">Clear</button>
-              <button class="num-key" data-key="0">0</button>
-              <button class="num-key num-key-action" data-key="back">⌫</button>
+
+            <div id="hint-panel" class="hint-panel hidden" aria-live="polite">
+              <p id="hint-caption" class="hint-caption"></p>
+              <div id="hint-array" class="hint-array"></div>
+              <p id="hint-skip" class="hint-skip"></p>
+            </div>
+
+            <!-- Multiple Choice Input -->
+            <div id="choice-container" class="choice-grid">
+              <!-- 4 choice buttons populated by JS -->
+            </div>
+
+            <!-- Type-It-In Input -->
+            <div id="type-container" class="type-area hidden">
+              <div class="type-display-row">
+                <input
+                  id="type-input"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="3"
+                  autocomplete="off"
+                  placeholder="?"
+                  aria-label="Type your answer"
+                />
+                <button id="btn-submit-type" class="btn-primary btn-check" type="button">
+                  Check! ✓
+                </button>
+              </div>
+              <div class="numpad" role="group" aria-label="Number pad">
+                <button class="num-key" data-key="1">1</button>
+                <button class="num-key" data-key="2">2</button>
+                <button class="num-key" data-key="3">3</button>
+                <button class="num-key" data-key="4">4</button>
+                <button class="num-key" data-key="5">5</button>
+                <button class="num-key" data-key="6">6</button>
+                <button class="num-key" data-key="7">7</button>
+                <button class="num-key" data-key="8">8</button>
+                <button class="num-key" data-key="9">9</button>
+                <button class="num-key num-key-action" data-key="clear">Clear</button>
+                <button class="num-key" data-key="0">0</button>
+                <button class="num-key num-key-action" data-key="back">⌫</button>
+              </div>
+            </div>
+
+            <!-- Next Question Button -->
+            <div id="next-row" class="next-row hidden">
+              <button id="btn-next" class="btn-primary btn-next" type="button">
+                Next Question →
+              </button>
             </div>
           </div>
 
-          <!-- Next Question Button (shown briefly or if student wants to inspect) -->
-          <div id="next-row" class="next-row hidden">
-            <button id="btn-next" class="btn-primary btn-next" type="button">
-              Next Question →
+          <!-- MINI-GAME 2: BALLOON POP -->
+          <div id="stage-balloons" class="game-stage hidden">
+            <div class="balloon-prompt-pill" aria-live="polite">
+              <span>Pop the balloon for:</span>
+              <strong id="balloon-equation">4 × 6 = ?</strong>
+            </div>
+            <div id="balloon-sky" class="balloon-sky" aria-label="Floating answer balloons">
+              <!-- Animated balloons populated by JS -->
+            </div>
+          </div>
+
+          <!-- MINI-GAME 3: CRITTER MATCH (MEMORY FLIP) -->
+          <div id="stage-match" class="game-stage hidden">
+            <div class="match-status-bar">
+              <span id="match-pairs-label">Pairs found: 0 / 6</span>
+              <button id="btn-match-shuffle" class="preset-chip" type="button">🔀 New Board</button>
+            </div>
+            <div id="match-grid" class="match-grid" role="group" aria-label="Memory match cards">
+              <!-- 12 flip cards populated by JS -->
+            </div>
+          </div>
+
+          <!-- MINI-GAME 4: CRITTER BAKERY (FACTOR BUILDER) -->
+          <div id="stage-bakery" class="game-stage hidden">
+            <div class="bakery-order-card">
+              <span class="bakery-order-tag">🧁 BAKERY ORDER</span>
+              <div class="bakery-target-row">
+                <span>Pick 2 numbers that multiply to make</span>
+                <strong id="bakery-target" class="bakery-target-num">24</strong>
+              </div>
+              <div class="bakery-equation-preview" aria-live="polite">
+                <span id="bakery-slot-1" class="bakery-slot">?</span>
+                <span class="bakery-op">×</span>
+                <span id="bakery-slot-2" class="bakery-slot">?</span>
+                <span class="bakery-op">=</span>
+                <span id="bakery-result" class="bakery-result">24</span>
+              </div>
+            </div>
+            <div id="bakery-tray" class="bakery-tray" role="group" aria-label="Number cookie ingredients">
+              <!-- Cookie number tiles populated by JS -->
+            </div>
+            <button id="btn-bakery-hint" class="btn-hint" type="button">
+              <span aria-hidden="true">💡</span> Give Me a Bakery Hint
             </button>
           </div>
         </div>
@@ -355,6 +471,108 @@
           <div id="shop-grid" class="shop-grid">
             <!-- Shop items populated by JS -->
           </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: TEACHER DASHBOARD -->
+      <section id="screen-teacher" class="screen" aria-label="Teacher Dashboard">
+        <div class="play-header">
+          <div class="teacher-header-title">
+            <span aria-hidden="true">👩‍🏫</span>
+            <strong>Teacher Dashboard</strong>
+            <span id="cloud-status-badge" class="cloud-badge local">Local Mode</span>
+          </div>
+          <div class="teacher-header-actions">
+            <button id="btn-teacher-refresh" class="btn-soft" type="button">🔄 Refresh</button>
+            <button id="btn-teacher-logout" class="btn-soft" type="button">🚪 Log Out</button>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="teacher-stats-grid">
+          <div class="card teacher-stat-card">
+            <span class="teacher-stat-val" id="t-stat-pins">0</span>
+            <span class="teacher-stat-label">Student PINs Seen</span>
+          </div>
+          <div class="card teacher-stat-card">
+            <span class="teacher-stat-val" id="t-stat-today">0</span>
+            <span class="teacher-stat-label">Logged In Today</span>
+          </div>
+          <div class="card teacher-stat-card">
+            <span class="teacher-stat-val" id="t-stat-mins">0 min</span>
+            <span class="teacher-stat-label">Total Practice Time</span>
+          </div>
+          <div class="card teacher-stat-card">
+            <span class="teacher-stat-val" id="t-stat-facts">0</span>
+            <span class="teacher-stat-label">Facts Solved</span>
+          </div>
+        </div>
+
+        <!-- Anonymous Student Activity Table -->
+        <div class="card">
+          <div class="section-header">
+            <h2>Anonymous Student Login Log</h2>
+            <div class="preset-row">
+              <button id="btn-export-csv" class="preset-chip" type="button">📥 Export CSV</button>
+              <button id="btn-clear-log" class="preset-chip" type="button">🗑️ Clear Local Log</button>
+            </div>
+          </div>
+          <p class="subtitle teacher-privacy-note">
+            Privacy-first: only anonymous 4-digit PINs and practice activity are recorded—never student names.
+          </p>
+
+          <div class="teacher-table-wrap">
+            <table class="teacher-table">
+              <thead>
+                <tr>
+                  <th>Student PIN</th>
+                  <th>Status</th>
+                  <th>Last Login</th>
+                  <th>Logins</th>
+                  <th>Time Practiced</th>
+                  <th>Facts Solved</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-log-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Teacher Settings: Change Teacher PIN + Optional Cloud Sync -->
+        <div class="card teacher-settings-card">
+          <h2>Teacher Settings</h2>
+
+          <div class="teacher-setting-row">
+            <div>
+              <strong>Change Teacher PIN</strong>
+              <p class="setting-desc">Default Teacher PIN is <code>9999</code>. Pick any 4-digit PIN only you know.</p>
+            </div>
+            <div class="pin-change-form">
+              <input id="new-teacher-pin" type="text" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" aria-label="New 4-digit Teacher PIN" />
+              <button id="btn-save-teacher-pin" class="btn-soft" type="button">Save PIN</button>
+            </div>
+          </div>
+          <p id="teacher-pin-feedback" class="setting-feedback hidden"></p>
+
+          <hr class="setting-divider" />
+
+          <details class="cloud-sync-details">
+            <summary><strong>☁️ Connect Free Cloud Sync (Optional — for tracking across separate Chromebooks/iPads)</strong></summary>
+            <p class="setting-desc">
+              GitHub Pages stores data per-device by default. To see logins from students on <em>other</em> devices, create a free project at Supabase with a table named <code>student_activity</code> (columns: <code>pin text primary key</code>, <code>last_login timestamptz</code>, <code>login_count int</code>, <code>practice_seconds int</code>, <code>facts_solved int</code>) and paste your Project URL and Publishable/Anon Key below:
+            </p>
+            <div class="cloud-form">
+              <input id="cloud-url" type="url" placeholder="https://your-project.supabase.co" aria-label="Supabase Project URL" />
+              <input id="cloud-key" type="password" placeholder="Supabase Anon / Publishable Key" aria-label="Supabase Anon Key" />
+              <div class="preset-row">
+                <button id="btn-save-cloud" class="btn-soft" type="button">Save &amp; Connect Cloud</button>
+                <button id="btn-disconnect-cloud" class="preset-chip" type="button">Disconnect</button>
+              </div>
+            </div>
+            <p id="cloud-feedback" class="setting-feedback hidden"></p>
+          </details>
         </div>
       </section>
     </main>
