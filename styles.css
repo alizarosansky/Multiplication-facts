@@ -2376,6 +2376,112 @@ body {
   background: #ffffff;
 }
 
+/* Forgot Teacher Login Helper */
+.forgot-login-wrap {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.forgot-panel {
+  margin-top: 12px;
+  text-align: left;
+  background: var(--surface-soft);
+  border: 2.5px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 16px 18px;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.forgot-panel h3 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  color: var(--ink-dark);
+}
+
+.forgot-box {
+  background: #ffffff;
+  border: 2px solid #e1edf7;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+
+.forgot-unlock-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+#forgot-confirm-input {
+  flex: 1;
+  min-width: 140px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2.5px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--ink-dark);
+  text-transform: uppercase;
+  outline: none;
+}
+
+#forgot-confirm-input:focus {
+  border-color: var(--secondary);
+  background: #ffffff;
+}
+
+.saved-classes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.saved-class-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fffdf4;
+  border: 2px solid #f7d674;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.saved-class-meta {
+  font-family: "Nunito", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+}
+
+.saved-class-meta code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 1rem;
+  background: #fff;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1.5px solid #e6d598;
+}
+
+.forgot-tips-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-mid);
+  line-height: 1.45;
+}
+
+.forgot-tips-list li + li {
+  margin-top: 6px;
+}
+
 /* Teacher Dashboard Class Keys Card */
 .class-keys-card {
   background: linear-gradient(135deg, #ffffff 0%, #f8f5ff 55%, #f0f9ff 100%);

@@ -1421,6 +1421,10 @@
   const elTeacherClassCodeInput = document.getElementById("teacher-class-code-input");
   const elTeacherCodeInput = document.getElementById("teacher-code-input");
   const elPortalOpenError = document.getElementById("portal-open-error");
+  const elForgotPanel = document.getElementById("forgot-panel");
+  const elForgotConfirmInput = document.getElementById("forgot-confirm-input");
+  const elForgotError = document.getElementById("forgot-error");
+  const elSavedClassesList = document.getElementById("saved-classes-list");
 
   const elTeacherClassHeading = document.getElementById("teacher-class-heading");
   const elDashTeacherCode = document.getElementById("dash-teacher-code");
@@ -3228,7 +3232,60 @@
   document.getElementById("btn-open-teacher-portal").addEventListener("click", () => {
     playTapSound();
     elPortalOpenError.classList.add("hidden");
+    elForgotPanel.classList.add("hidden");
+    elForgotError.classList.add("hidden");
+    elSavedClassesList.classList.add("hidden");
+    elForgotConfirmInput.value = "";
     showScreen("teacherPortal");
+  });
+
+  document.getElementById("btn-toggle-forgot").addEventListener("click", () => {
+    playTapSound();
+    elForgotPanel.classList.toggle("hidden");
+    elForgotError.classList.add("hidden");
+  });
+
+  document.getElementById("btn-reveal-saved-classes").addEventListener("click", () => {
+    const typed = elForgotConfirmInput.value.trim().toUpperCase();
+    if (typed !== "TEACHER") {
+      elForgotError.textContent = "Please type the word TEACHER to reveal saved classes on this browser.";
+      elForgotError.classList.remove("hidden");
+      return;
+    }
+    elForgotError.classList.add("hidden");
+    playTapSound();
+
+    const store = loadClassesStore();
+    const list = Object.values(store).filter((r) => r && r.classCode && r.teacherCode);
+    elSavedClassesList.innerHTML = "";
+
+    if (list.length === 0) {
+      elSavedClassesList.innerHTML = `<p class="setting-desc">No classes were created in this browser yet. Check your printed PIN sheet or create a new class!</p>`;
+      elSavedClassesList.classList.remove("hidden");
+      return;
+    }
+
+    list.forEach((rec) => {
+      const row = document.createElement("div");
+      row.className = "saved-class-item";
+      row.innerHTML = `
+        <div class="saved-class-meta">
+          Class: <code>${rec.classCode}</code> &nbsp;•&nbsp; PIN: <code>${rec.teacherCode}</code>
+        </div>
+      `;
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "preset-chip";
+      openBtn.textContent = "Open →";
+      openBtn.addEventListener("click", () => {
+        playCorrectSound();
+        openTeacherDashboard(rec);
+      });
+      row.appendChild(openBtn);
+      elSavedClassesList.appendChild(row);
+    });
+
+    elSavedClassesList.classList.remove("hidden");
   });
 
   document.getElementById("btn-portal-back").addEventListener("click", () => {

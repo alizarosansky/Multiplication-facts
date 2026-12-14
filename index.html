@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -190,6 +190,38 @@
             <button id="btn-open-class-submit" class="btn-primary btn-big" type="button">
               Open My Class Dashboard →
             </button>
+
+            <div class="forgot-login-wrap">
+              <button id="btn-toggle-forgot" class="teacher-entry-btn" type="button">
+                ❓ Forgot your Class Code or Teacher PIN?
+              </button>
+
+              <div id="forgot-panel" class="forgot-panel hidden">
+                <h3>Recover Your Teacher Login</h3>
+                <p class="setting-desc">
+                  Because Critter Multiply! is 100% privacy-first and collects <strong>zero emails</strong>, we can't email a reset link—but you can recover your login right here:
+                </p>
+
+                <div class="forgot-box">
+                  <strong>1. On the computer where you created your class?</strong>
+                  <p class="setting-desc">Type <code>TEACHER</code> below to view classes saved in this browser:</p>
+                  <div class="forgot-unlock-row">
+                    <input id="forgot-confirm-input" type="text" autocomplete="off" placeholder="Type TEACHER" aria-label="Type TEACHER to reveal saved classes" />
+                    <button id="btn-reveal-saved-classes" class="btn-soft" type="button">Show Saved Classes</button>
+                  </div>
+                  <p id="forgot-error" class="login-error hidden" role="alert"></p>
+                  <div id="saved-classes-list" class="saved-classes-list hidden"></div>
+                </div>
+
+                <div class="forgot-box">
+                  <strong>2. On a different computer?</strong>
+                  <ul class="forgot-tips-list">
+                    <li>Check the top of your <strong>printed Student PIN Sheet</strong> — both your Class Code and 4-digit Teacher PIN are printed there.</li>
+                    <li>Or check any student's bookmarked link (e.g., <code>?class=FROG42</code>) to find your Class Code, then enter your Class Code + any 4-digit PIN above to view your Cloud Synced class log!</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -686,6 +718,6 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
