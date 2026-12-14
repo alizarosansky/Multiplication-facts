@@ -2242,37 +2242,37 @@ body {
   filter: drop-shadow(0 4px 12px rgba(78, 168, 222, 0.6));
 }
 
-/* --- MINI-GAME 6: LILY PAD HOP --- */
-.pond-hud-pill {
+/* --- MINI-GAME 6: CRITTER ROAD TRIP (ARCADE DRIVING) --- */
+.road-hud-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  background: #e6fcf5;
-  border: 3px solid #63e6be;
+  background: #fff4e6;
+  border: 3px solid #ffa94d;
   border-radius: 999px;
   padding: 10px 22px;
   margin-bottom: 14px;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: #0b5d42;
+  color: #8c3b00;
 }
 
-.pond-hud-pill strong {
+.road-hud-pill strong {
   font-size: 1.75rem;
   color: var(--ink-dark);
 }
 
-.pond-step-badge {
-  background: #20c997;
+.road-step-badge {
+  background: #ff7b54;
   color: #fff;
   font-size: 0.84rem;
   padding: 3px 10px;
   border-radius: 999px;
 }
 
-.pond-treasure-badge {
+.road-trophy-badge {
   background: var(--sunny-soft);
   border: 2px solid #f5d26b;
   color: #7c5200;
@@ -2281,172 +2281,257 @@ body {
   border-radius: 999px;
 }
 
-.pond-scene {
-  background: linear-gradient(180deg, #99e9f2 0%, #66d9e8 55%, #3bc9db 100%);
-  border: 3px solid #22b8cf;
-  border-radius: 26px;
-  padding: 18px 20px 24px;
-  box-shadow: inset 0 8px 22px rgba(12, 133, 153, 0.18);
-}
-
-.pond-zigzag-map {
+.road-arena {
   position: relative;
   width: 100%;
-  max-width: 620px;
-  height: 196px;
-  margin: 0 auto 18px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
-              radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.18) 0%, transparent 40%);
-  overflow: visible;
+  height: 248px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #9ad9ff 0%, #d8f3ff 50%, #8ce99a 50%, #69db7c 68%, #495057 68%, #343a40 100%);
+  border: 3px solid #74c0fc;
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: inset 0 8px 20px rgba(37, 54, 82, 0.12);
 }
 
-.pond-path-svg {
+.road-scenery {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+
+.road-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  height: 24px;
+}
+
+.rc-1 {
+  width: 78px;
+  top: 18px;
+  left: 16%;
+}
+
+.rc-2 {
+  width: 96px;
+  top: 32px;
+  right: 20%;
+}
+
+.road-trees {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: 200%;
+  display: flex;
+  justify-content: space-around;
+  font-size: 2.15rem;
+  transform: translateY(-50%);
+}
+
+.road-arena.driving .road-trees {
+  animation: scrollTrees 0.85s linear infinite;
+}
+
+@keyframes scrollTrees {
+  0% { transform: translateY(-50%) translateX(0); }
+  100% { transform: translateY(-50%) translateX(-50%); }
+}
+
+.road-landmark {
+  position: absolute;
+  right: 11%;
+  top: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #ffffff;
+  border: 3px solid #ffa94d;
+  border-radius: 18px;
+  padding: 6px 14px;
+  box-shadow: 0 6px 14px rgba(37, 54, 82, 0.18);
+  z-index: 2;
+  transition: transform 0.35s ease, opacity 0.3s ease;
+}
+
+.road-arena.driving .road-landmark {
+  transform: translateX(-180px);
+  opacity: 0;
+}
+
+.road-landmark-emoji {
+  font-size: 2.1rem;
+  line-height: 1.05;
+}
+
+.road-landmark-label {
+  font-family: "Nunito", "Fredoka", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
+
+.road-highway {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68%;
+  bottom: 0;
+  border-top: 4px solid #dee2e6;
+  overflow: hidden;
+}
+
+.road-dashes {
+  position: absolute;
+  top: 42%;
+  left: 0;
+  width: 200%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffca3a 0px,
+    #ffca3a 36px,
+    transparent 36px,
+    transparent 76px
+  );
+}
+
+.road-arena.driving .road-dashes {
+  animation: scrollRoad 0.45s linear infinite;
+}
+
+@keyframes scrollRoad {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-76px); }
+}
+
+.road-car {
+  position: absolute;
+  left: 20%;
+  bottom: 24px;
+  width: 142px;
+  height: 76px;
+  z-index: 3;
+  transition: transform 0.25s ease;
+}
+
+.road-arena.driving .road-car {
+  animation: carZoomBounce 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes carZoomBounce {
+  0% { transform: translateY(0) translateX(8px); }
+  100% { transform: translateY(-4px) translateX(16px); }
+}
+
+.road-car-driver {
+  position: absolute;
+  top: -16px;
+  left: 44px;
+  width: 48px;
+  height: 48px;
+  z-index: 1;
+}
+
+.road-car-svg {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }
 
-.pond-zz-pad,
-.pond-zz-island {
+.road-boost-flame {
   position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 2.15rem;
-  transition: transform 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
-  user-select: none;
+  left: -22px;
+  bottom: 18px;
+  font-size: 1.7rem;
+  transform: rotate(-90deg);
+  z-index: 1;
 }
 
-.pond-zz-pad {
-  opacity: 0.65;
-  animation: padFloat 3.4s ease-in-out infinite alternate;
-}
-
-.pond-zz-pad:nth-child(even) {
-  animation-delay: 0.8s;
-}
-
-@keyframes padFloat {
-  0% { transform: translate(-50%, -50%) translateY(0); }
-  100% { transform: translate(-50%, -50%) translateY(-4px); }
-}
-
-.pond-zz-pad.passed {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
-}
-
-.pond-zz-pad.current {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1.24);
-  filter: drop-shadow(0 0 10px rgba(255, 202, 58, 0.85));
-}
-
-.pond-zz-island {
-  font-size: 2.8rem;
-  filter: drop-shadow(0 6px 8px rgba(11, 114, 133, 0.28));
-}
-
-.pond-splash {
+.road-route-dots {
   position: absolute;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 4px solid rgba(255, 255, 255, 0.9);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 2;
-  animation: rippleOut 0.55s ease-out forwards;
-}
-
-@keyframes rippleOut {
-  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
-}
-
-.pond-critter-hopper {
-  position: absolute;
-  left: 9%;
-  top: 74%;
-  width: 68px;
-  height: 68px;
-  transform: translate(-50%, -72%);
-  transition: left 0.44s cubic-bezier(0.25, 1.35, 0.45, 1), top 0.44s cubic-bezier(0.25, 1.35, 0.45, 1);
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  padding: 3px 14px;
   z-index: 4;
-  filter: drop-shadow(0 6px 8px rgba(11, 114, 133, 0.28));
 }
 
-.pond-critter-hopper.hopping {
-  animation: pondArcHop 0.46s ease;
+.route-dot {
+  font-size: 1.15rem;
+  opacity: 0.42;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-@keyframes pondArcHop {
-  0% { transform: translate(-50%, -72%) scale(1); }
-  45% { transform: translate(-50%, -115%) scale(1.16) rotate(-6deg); }
-  100% { transform: translate(-50%, -72%) scale(1); }
+.route-dot.passed {
+  opacity: 0.9;
 }
 
-.pond-choices {
+.route-dot.current {
+  opacity: 1;
+  transform: scale(1.28);
+}
+
+.road-choices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 14px;
   max-width: 520px;
   margin: 0 auto;
 }
 
-.lilypad-btn {
+.road-sign-btn {
   position: relative;
   font-family: "Fredoka", sans-serif;
   font-size: 2rem;
   font-weight: 700;
-  height: 92px;
-  border-radius: 50% 50% 46% 54% / 56% 52% 48% 44%;
-  background: radial-gradient(circle at 35% 32%, #8ce99a 0%, #40c057 72%, #2f9e44 100%);
-  border: 3.5px solid #2b8a3e;
-  border-bottom-width: 7px;
+  height: 86px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2f9e44 0%, #237032 100%);
+  border: 4px solid #ffffff;
+  outline: 3px solid #1b5e27;
   color: #ffffff;
-  -webkit-text-stroke: 3px #164e24;
-  paint-order: stroke fill;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(11, 114, 133, 0.26);
+  box-shadow: 0 8px 18px rgba(37, 54, 82, 0.2);
   transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease, box-shadow 0.14s ease;
 }
 
-.lilypad-btn:hover:not(:disabled),
-.lilypad-btn.targeted:not(:disabled) {
-  transform: translateY(-5px) scale(1.07);
-  filter: brightness(1.06);
+.road-sign-btn:hover:not(:disabled),
+.road-sign-btn.targeted:not(:disabled) {
+  transform: translateY(-4px) scale(1.05);
+  filter: brightness(1.08);
 }
 
-.lilypad-btn.targeted:not(:disabled) {
-  border-color: #ffca3a;
-  box-shadow: 0 0 0 4px rgba(255, 202, 58, 0.55), 0 10px 20px rgba(11, 114, 133, 0.28);
+.road-sign-btn.targeted:not(:disabled) {
+  outline: 4px solid #ffca3a;
+  box-shadow: 0 0 0 6px rgba(255, 202, 58, 0.45), 0 10px 20px rgba(37, 54, 82, 0.24);
 }
 
-.lilypad-btn.targeted:not(:disabled)::after {
+.road-sign-btn.targeted:not(:disabled)::after {
   content: "👇";
   position: absolute;
   top: -26px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 1.25rem;
-  -webkit-text-stroke: 0;
   pointer-events: none;
 }
 
-.lilypad-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  border-bottom-width: 3.5px;
+.road-sign-btn.sign-win {
+  background: linear-gradient(180deg, #ffca3a 0%, #f08c00 100%) !important;
+  outline-color: #d97706 !important;
+  transform: scale(1.08);
 }
 
-.lilypad-btn.pad-win {
-  background: radial-gradient(circle at 35% 32%, #ffe066 0%, #fab005 85%);
-  border-color: #d97706;
-  transform: scale(1.09);
-}
-
-.lilypad-btn.pad-wrong {
+.road-sign-btn.sign-wrong {
   opacity: 0.4;
   pointer-events: none;
   animation: gentleWiggle 0.36s ease;
@@ -3306,13 +3391,19 @@ body {
     height: 70px;
   }
 
-  .pond-choices {
+  .road-choices {
     gap: 10px;
   }
 
-  .lilypad-btn {
-    height: 76px;
+  .road-sign-btn {
+    height: 74px;
     font-size: 1.65rem;
+  }
+
+  .road-car {
+    left: 10%;
+    width: 118px;
+    height: 64px;
   }
 
   .shop-stage-card {

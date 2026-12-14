@@ -969,11 +969,11 @@
   let spaceSelectedIndex = 0;
   let lastSpaceAnswerSlot = -1;
   let spaceAlienButtons = [];
-  let pondStep = 0; // 0..4 (5 zig-zag hops to Treasure Island!)
-  let pondTreasures = 0;
-  let pondSelectedIndex = 0;
-  let lastPondAnswerSlot = -1;
-  let pondChoiceButtons = [];
+  let roadStopIndex = 0; // 0..4 (5 stops to Finish Line!)
+  let roadTrophies = 0;
+  let roadSelectedIndex = 0;
+  let lastRoadAnswerSlot = -1;
+  let roadChoiceButtons = [];
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1500,7 +1500,7 @@
   const stageMatch = document.getElementById("stage-match");
   const stageBakery = document.getElementById("stage-bakery");
   const stageSpace = document.getElementById("stage-space");
-  const stagePond = document.getElementById("stage-pond");
+  const stageRoad = document.getElementById("stage-road");
 
   const elBalloonEquation = document.getElementById("balloon-equation");
   const elBalloonSky = document.getElementById("balloon-sky");
@@ -1523,13 +1523,17 @@
   const elSpaceLaser = document.getElementById("space-laser");
   const elSpaceShip = document.getElementById("space-ship");
 
-  const elPondEquation = document.getElementById("pond-equation");
-  const elPondStepBadge = document.getElementById("pond-step-badge");
-  const elPondTreasureBadge = document.getElementById("pond-treasure-badge");
-  const elPondMap = document.getElementById("pond-zigzag-map");
-  const elPondSplash = document.getElementById("pond-splash");
-  const elPondHopper = document.getElementById("pond-critter-hopper");
-  const elPondChoices = document.getElementById("pond-choices");
+  const elRoadStopName = document.getElementById("road-stop-name");
+  const elRoadEquation = document.getElementById("road-equation");
+  const elRoadStepBadge = document.getElementById("road-step-badge");
+  const elRoadTrophyBadge = document.getElementById("road-trophy-badge");
+  const elRoadArena = document.getElementById("road-arena");
+  const elRoadLandmarkEmoji = document.getElementById("road-landmark-emoji");
+  const elRoadLandmarkLabel = document.getElementById("road-landmark-label");
+  const elRoadCarDriver = document.getElementById("road-car-driver");
+  const elRoadBoostFlame = document.getElementById("road-boost-flame");
+  const elRoadRouteDots = document.getElementById("road-route-dots");
+  const elRoadChoices = document.getElementById("road-choices");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
   const elSessionTimeLabel = document.getElementById("session-time-label");
@@ -1924,7 +1928,7 @@
     stageMatch.classList.toggle("hidden", selectedGame !== "match");
     stageBakery.classList.toggle("hidden", selectedGame !== "bakery");
     stageSpace.classList.toggle("hidden", selectedGame !== "space");
-    stagePond.classList.toggle("hidden", selectedGame !== "pond");
+    stageRoad.classList.toggle("hidden", selectedGame !== "road");
 
     refreshHeaderAndBuddies();
     showScreen("play");
@@ -1940,10 +1944,10 @@
     } else if (selectedGame === "space") {
       spaceWave = 1;
       startSpaceWave(false);
-    } else if (selectedGame === "pond") {
-      pondStep = 0;
-      pondTreasures = 0;
-      startPondHop(false);
+    } else if (selectedGame === "road") {
+      roadStopIndex = 0;
+      roadTrophies = 0;
+      startRoadStop(false);
     } else {
       renderCurrentQuestion(false);
     }
@@ -2739,104 +2743,99 @@
   }
 
   // ---------------------------------------------------------
-  // MINI-GAME 6: LILY PAD HOP (ZIG-ZAG POND ADVENTURE)
+  // MINI-GAME 6: CRITTER ROAD TRIP (ARCADE DRIVING GAME)
   // ---------------------------------------------------------
-  const POND_ZIGZAG_COORDS = [
-    { left: "9%", top: "74%" },
-    { left: "26%", top: "29%" },
-    { left: "43%", top: "74%" },
-    { left: "60%", top: "29%" },
-    { left: "77%", top: "74%" },
-    { left: "91%", top: "38%" } // Treasure Island!
+  const ROAD_STOPS = [
+    { emoji: "⛽", label: "Gas Stop", prompt: "⛽ Gas Station:", cheer: "Tank is full! Vroom vroom!" },
+    { emoji: "🍦", label: "Ice Cream", prompt: "🍦 Ice Cream Stand:", cheer: "Yum! Scoops loaded — let's roll!" },
+    { emoji: "🌉", label: "Toll Bridge", prompt: "🌉 Rainbow Bridge:", cheer: "Bridge gate open! Zooming across!" },
+    { emoji: "🎡", label: "Carnival", prompt: "🎡 Critter Carnival:", cheer: "Tickets stamped! Almost to the finish!" },
+    { emoji: "🏁", label: "Finish Line", prompt: "🏁 Finish Line:", cheer: "CHECKERED FLAG! You won the Road Trip Trophy!" }
   ];
 
-  function playBoingSound() {
+  function playVroomSound() {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(280, now);
-    osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.22);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.36);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.19);
+    osc.stop(now + 0.4);
   }
 
-  function highlightPondPad(index) {
-    if (!pondChoiceButtons.length) return;
-    pondSelectedIndex = Math.max(0, Math.min(pondChoiceButtons.length - 1, index));
-    pondChoiceButtons.forEach((b, i) => {
-      b.classList.toggle("targeted", i === pondSelectedIndex && !b.disabled);
+  function highlightRoadSign(index) {
+    if (!roadChoiceButtons.length) return;
+    roadSelectedIndex = Math.max(0, Math.min(roadChoiceButtons.length - 1, index));
+    roadChoiceButtons.forEach((b, i) => {
+      b.classList.toggle("targeted", i === roadSelectedIndex && !b.disabled);
     });
   }
 
-  function movePondAim(delta) {
-    if (!pondChoiceButtons.length || currentSolved || sessionPaused) return;
-    const n = pondChoiceButtons.length;
+  function moveRoadAim(delta) {
+    if (!roadChoiceButtons.length || currentSolved || sessionPaused) return;
+    const n = roadChoiceButtons.length;
     for (let step = 1; step <= n; step++) {
-      const next = (pondSelectedIndex + delta * step + n * 4) % n;
-      if (!pondChoiceButtons[next].disabled) {
+      const next = (roadSelectedIndex + delta * step + n * 4) % n;
+      if (!roadChoiceButtons[next].disabled) {
         playTapSound();
-        highlightPondPad(next);
+        highlightRoadSign(next);
         return;
       }
     }
   }
 
-  function hopPondAtSelected() {
-    const btn = pondChoiceButtons[pondSelectedIndex];
+  function pickRoadSignSelected() {
+    const btn = roadChoiceButtons[roadSelectedIndex];
     if (btn && !btn.disabled && !currentSolved && !sessionPaused) {
       btn.click();
     }
   }
 
-  function triggerPondSplash(coord) {
-    elPondSplash.style.left = coord.left;
-    elPondSplash.style.top = coord.top;
-    elPondSplash.classList.remove("hidden");
-    void elPondSplash.offsetWidth;
-    setTimeout(() => elPondSplash.classList.add("hidden"), 560);
-  }
-
-  function updatePondTrack() {
+  function updateRoadHud() {
     const buddy = getActiveBuddy();
-    elPondHopper.innerHTML = renderCritterSvg(buddy, true);
+    elRoadCarDriver.innerHTML = renderCritterSvg(buddy, true);
 
-    const pos = POND_ZIGZAG_COORDS[Math.min(5, pondStep)];
-    elPondHopper.style.left = pos.left;
-    elPondHopper.style.top = pos.top;
+    const stop = ROAD_STOPS[roadStopIndex % ROAD_STOPS.length];
+    elRoadStopName.textContent = stop.prompt;
+    elRoadLandmarkEmoji.textContent = stop.emoji;
+    elRoadLandmarkLabel.textContent = stop.label;
+    elRoadStepBadge.textContent = `Stop ${roadStopIndex + 1} / 5`;
+    elRoadTrophyBadge.textContent = `🏆 ${roadTrophies}`;
 
-    const pads = elPondMap.querySelectorAll(".pond-zz-pad");
-    pads.forEach((pad, i) => {
-      pad.classList.toggle("passed", i < pondStep);
-      pad.classList.toggle("current", i === pondStep);
+    const dots = elRoadRouteDots.querySelectorAll(".route-dot");
+    dots.forEach((d, i) => {
+      d.classList.toggle("passed", i < roadStopIndex);
+      d.classList.toggle("current", i === roadStopIndex);
     });
-
-    elPondStepBadge.textContent = `Hop ${Math.min(5, pondStep + 1)} / 5`;
-    elPondTreasureBadge.textContent = `💎 ${pondTreasures}`;
   }
 
-  function startPondHop(keepSpeech = false) {
+  function startRoadStop(keepSpeech = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
-    pondChoiceButtons = [];
-    pondSelectedIndex = 0;
+    roadChoiceButtons = [];
+    roadSelectedIndex = 0;
 
-    elPondEquation.textContent = `${q.a} × ${q.b} = ?`;
-    updatePondTrack();
+    elRoadArena.classList.remove("driving");
+    elRoadBoostFlame.classList.add("hidden");
+    elRoadEquation.textContent = `${q.a} × ${q.b} = ?`;
+    updateRoadHud();
 
+    const stop = ROAD_STOPS[roadStopIndex % ROAD_STOPS.length];
     if (!keepSpeech) {
-      setSpeech("Use ← → arrows to aim & Spacebar to hop zig-zag across the pond! 🪷", "neutral");
+      setSpeech(`Pit stop at ${stop.label}! Pick the right highway sign to zoom ahead! 🏎️`, "neutral");
     }
 
-    // Build 3 clean choices and guarantee the answer moves to a new lily pad
+    // Build 3 clean highway signs and vary the correct position
     const all4 = generateChoices(q.a, q.b, q.answer);
     const distractors = all4.filter((v) => v !== q.answer).slice(0, 2);
     const choices = [q.answer, ...distractors];
@@ -2845,47 +2844,38 @@
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
     const ansIdx = choices.indexOf(q.answer);
-    if (ansIdx === lastPondAnswerSlot) {
-      const others = [0, 1, 2].filter((i) => i !== lastPondAnswerSlot);
+    if (ansIdx === lastRoadAnswerSlot) {
+      const others = [0, 1, 2].filter((i) => i !== lastRoadAnswerSlot);
       const swapWith = others[Math.floor(Math.random() * others.length)];
       [choices[ansIdx], choices[swapWith]] = [choices[swapWith], choices[ansIdx]];
     }
-    lastPondAnswerSlot = choices.indexOf(q.answer);
+    lastRoadAnswerSlot = choices.indexOf(q.answer);
 
-    elPondChoices.innerHTML = "";
+    elRoadChoices.innerHTML = "";
     choices.forEach((val, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "lilypad-btn";
+      btn.className = "road-sign-btn";
       btn.textContent = String(val);
 
       btn.addEventListener("mouseenter", () => {
         if (!currentSolved && !sessionPaused && !btn.disabled) {
-          highlightPondPad(idx);
+          highlightRoadSign(idx);
         }
       });
 
       btn.addEventListener("click", () => {
         if (currentSolved || sessionPaused) return;
-        highlightPondPad(idx);
+        highlightRoadSign(idx);
 
         if (val === q.answer) {
           currentSolved = true;
-          btn.classList.add("pad-win");
-          playBoingSound();
+          btn.classList.add("sign-win");
+          playVroomSound();
 
-          pondStep += 1;
-          const destCoord = POND_ZIGZAG_COORDS[Math.min(5, pondStep)];
-          elPondHopper.classList.remove("hopping");
-          void elPondHopper.offsetWidth;
-          elPondHopper.classList.add("hopping");
-          setTimeout(() => triggerPondSplash(destCoord), 260);
-
-          const reachedIsland = pondStep >= 5;
-          if (reachedIsland) {
-            pondTreasures += 1;
-          }
-          updatePondTrack();
+          // Start highway driving & boost animation!
+          elRoadArena.classList.add("driving");
+          elRoadBoostFlame.classList.remove("hidden");
 
           saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
           saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
@@ -2895,13 +2885,17 @@
           recordStudentActivity();
           updateSessionUI();
 
-          launchConfetti(reachedIsland ? 75 : 28);
-          if (reachedIsland) {
-            playCelebrateSound();
-            setSpeech(`🏝️ TREASURE ISLAND! You found Treasure #${pondTreasures}! (${q.a} × ${q.b} = ${q.answer}) 💎`, "success");
+          const finishedTrip = roadStopIndex >= ROAD_STOPS.length - 1;
+          if (finishedTrip) {
+            roadTrophies += 1;
+            elRoadTrophyBadge.textContent = `🏆 ${roadTrophies}`;
+            launchConfetti(80);
+            setTimeout(() => playCelebrateSound(), 140);
+            setSpeech(`🏁 ${stop.cheer} Trophy #${roadTrophies}! (${q.a} × ${q.b} = ${q.answer}) 🏆`, "success");
           } else {
-            const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
-            setSpeech(`Boing! ${praise} (${q.a} × ${q.b} = ${q.answer}) 🪷`, "success");
+            launchConfetti(30);
+            setTimeout(() => playCorrectSound(), 140);
+            setSpeech(`${stop.cheer} (${q.a} × ${q.b} = ${q.answer}) 🏎️💨`, "success");
           }
 
           if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
@@ -2909,26 +2903,26 @@
             autoAdvanceTimerId = null;
             if (!screens.play.classList.contains("active")) return;
             if (!sessionTimeUp) {
-              if (reachedIsland) pondStep = 0;
-              startPondHop(true);
+              roadStopIndex = finishedTrip ? 0 : roadStopIndex + 1;
+              startRoadStop(true);
             } else {
               showCelebrationScreen();
             }
-          }, reachedIsland ? 980 : 540);
+          }, finishedTrip ? 1050 : 760);
         } else {
-          btn.classList.add("pad-wrong");
+          btn.classList.add("sign-wrong");
           btn.classList.remove("targeted");
           btn.disabled = true;
           handleWrongAttempt(q);
-          movePondAim(1);
+          moveRoadAim(1);
         }
       });
 
-      elPondChoices.appendChild(btn);
-      pondChoiceButtons.push(btn);
+      elRoadChoices.appendChild(btn);
+      roadChoiceButtons.push(btn);
     });
 
-    highlightPondPad(0);
+    highlightRoadSign(0);
   }
 
   // ---------------------------------------------------------
@@ -3911,21 +3905,21 @@
       }
     }
 
-    // Lily Pad Hop keyboard controls (Left/Right arrows + Spacebar)
-    if (selectedGame === "pond" && !sessionPaused) {
+    // Critter Road Trip keyboard controls (Left/Right arrows + Spacebar)
+    if (selectedGame === "road" && !sessionPaused) {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
         e.preventDefault();
-        movePondAim(-1);
+        moveRoadAim(-1);
         return;
       }
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
         e.preventDefault();
-        movePondAim(1);
+        moveRoadAim(1);
         return;
       }
       if (e.key === " " || e.code === "Space" || e.key === "ArrowUp") {
         e.preventDefault();
-        hopPondAtSelected();
+        pickRoadSignSelected();
         return;
       }
     }
