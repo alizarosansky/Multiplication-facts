@@ -65,9 +65,9 @@
       <section id="screen-login" class="screen active" aria-label="PIN Login">
         <div class="card login-card">
           <div class="login-brand">
-            <span class="login-star" aria-hidden="true">🌟</span>
+            <div id="login-buddy-svg" class="login-buddy" aria-hidden="true"></div>
             <h1>Critter Multiply!</h1>
-            <p class="subtitle">Enter your secret 4-digit PIN to start playing (no names needed!)</p>
+            <p class="subtitle">Tap your secret 4-digit PIN to meet your critter friends!</p>
           </div>
 
           <div class="pin-display" id="pin-display" aria-live="polite" aria-label="Entered PIN digits">
@@ -79,18 +79,18 @@
           <p id="login-error" class="login-error hidden" role="alert"></p>
 
           <div class="pin-pad" role="group" aria-label="PIN number pad">
-            <button class="pin-key" data-pin="1" type="button">1</button>
-            <button class="pin-key" data-pin="2" type="button">2</button>
-            <button class="pin-key" data-pin="3" type="button">3</button>
-            <button class="pin-key" data-pin="4" type="button">4</button>
-            <button class="pin-key" data-pin="5" type="button">5</button>
-            <button class="pin-key" data-pin="6" type="button">6</button>
-            <button class="pin-key" data-pin="7" type="button">7</button>
-            <button class="pin-key" data-pin="8" type="button">8</button>
-            <button class="pin-key" data-pin="9" type="button">9</button>
-            <button class="pin-key pin-key-action" data-pin="clear" type="button">Clear</button>
-            <button class="pin-key" data-pin="0" type="button">0</button>
-            <button class="pin-key pin-key-action" data-pin="back" type="button">⌫</button>
+            <button class="pin-key pin-sky" data-pin="1" type="button">1</button>
+            <button class="pin-key pin-berry" data-pin="2" type="button">2</button>
+            <button class="pin-key pin-peach" data-pin="3" type="button">3</button>
+            <button class="pin-key pin-mint" data-pin="4" type="button">4</button>
+            <button class="pin-key pin-sunny" data-pin="5" type="button">5</button>
+            <button class="pin-key pin-sky" data-pin="6" type="button">6</button>
+            <button class="pin-key pin-berry" data-pin="7" type="button">7</button>
+            <button class="pin-key pin-peach" data-pin="8" type="button">8</button>
+            <button class="pin-key pin-mint" data-pin="9" type="button">9</button>
+            <button class="pin-key pin-key-action pin-clear" data-pin="clear" type="button">Clear</button>
+            <button class="pin-key pin-sunny" data-pin="0" type="button">0</button>
+            <button class="pin-key pin-key-action pin-back" data-pin="back" type="button">⌫</button>
           </div>
 
           <button id="btn-pin-submit" class="btn-primary btn-big login-submit" type="button" disabled>

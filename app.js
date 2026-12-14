@@ -1331,6 +1331,7 @@
 
   const elTopBar = document.getElementById("top-bar");
   const elActivePinPill = document.getElementById("active-pin-pill");
+  const elLoginBuddySvg = document.getElementById("login-buddy-svg");
   const elPinDisplay = document.getElementById("pin-display");
   const elLoginError = document.getElementById("login-error");
   const elPinSubmitBtn = document.getElementById("btn-pin-submit");
@@ -2837,7 +2838,7 @@
     const dots = elPinDisplay.querySelectorAll(".pin-dot");
     dots.forEach((dot, i) => {
       const ch = pinInputBuffer[i] || "";
-      dot.textContent = ch ? "•" : "";
+      dot.textContent = ch ? "⭐" : "";
       dot.classList.toggle("filled", Boolean(ch));
     });
     elPinSubmitBtn.disabled = pinInputBuffer.length !== 4;
@@ -3118,6 +3119,9 @@
   // ---------------------------------------------------------
   // Initial Boot (Start on PIN Login screen!)
   // ---------------------------------------------------------
+  if (elLoginBuddySvg) {
+    elLoginBuddySvg.innerHTML = renderCritterSvg(CRITTERS[0], false);
+  }
   renderPinDisplay();
   showScreen("login");
 })();
