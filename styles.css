@@ -2021,15 +2021,18 @@ body {
 
 .cupcake-tile-num {
   position: absolute;
-  top: 56%;
+  top: 73%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: "Fredoka", sans-serif;
-  font-size: 1.75rem;
+  font-size: 1.8rem;
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 2px 4px rgba(37, 54, 82, 0.45);
+  -webkit-text-stroke: 3.5px #1b2432;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+  line-height: 1;
 }
 
 .cupcake-tile:hover:not(:disabled) {
