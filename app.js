@@ -2795,7 +2795,7 @@
     { emoji: "🦕", name: "Dino Discovery Park", arrival: "ROAR! We reached Dino Discovery Park! 🦕" },
     { emoji: "🚀", name: "Starlight Space Camp", arrival: "BLAST OFF! Welcome to Starlight Space Camp! 🚀🌟" }
   ];
-  const FUEL_NEEDED = 3;
+  const FUEL_NEEDED = 5;
   const LEGS_PER_TRIP = 3;
 
   function playVroomSound() {
@@ -3009,7 +3009,7 @@
                   startRoadStop(true);
                 } else {
                   roadLeg += 1;
-                  setSpeech(`Great cruise! Time to refuel ⛽ — answer 3 facts to zoom again!`, "neutral");
+                  setSpeech(`Great cruise! Time to refuel ⛽ — answer ${FUEL_NEEDED} facts to zoom again!`, "neutral");
                   startRoadStop(true);
                 }
               } else {
