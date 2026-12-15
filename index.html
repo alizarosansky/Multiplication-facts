@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -150,7 +150,7 @@
           <div id="portal-tab-create" class="portal-panel">
             <div class="portal-field">
               <label for="create-class-size"><strong>How many students in your class?</strong></label>
-              <p class="setting-desc">We'll generate anonymous 4-digit PINs (e.g., 1001–1025) and a printable PIN sheet for your clipboard.</p>
+              <p class="setting-desc">We'll generate unique randomized 4-digit PINs attached to your Class Code (e.g., <code>LEAF78</code>) and a printable PIN sheet for your clipboard.</p>
               <input id="create-class-size" type="number" min="1" max="60" value="25" />
             </div>
 
@@ -733,8 +733,17 @@
             <button id="btn-print-pins" class="btn-primary btn-print-pins" type="button">
               🖨️ Print Anonymous Student PIN Sheet
             </button>
+            <button id="btn-add-student-pin" class="btn-soft" type="button">
+              ➕ Add Student PIN
+            </button>
             <span id="copy-toast" class="copy-toast hidden">Copied! ✓</span>
           </div>
+
+          <details class="class-pins-details">
+            <summary><strong id="class-pins-summary">🎟️ View Randomized Student PINs for this Class</strong></summary>
+            <p class="setting-desc">Every PIN below is randomly generated and belongs to <strong id="pins-class-code-label">this class</strong>.</p>
+            <div id="class-pins-chips" class="class-pins-chips"></div>
+          </details>
         </div>
 
         <!-- Summary Stats -->
@@ -814,7 +823,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

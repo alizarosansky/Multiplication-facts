@@ -1031,19 +1031,51 @@
       .slice(0, 10);
   }
 
+  function generateRandomStudentPins(count, excludePin = "", existingPins = []) {
+    const used = new Set(existingPins);
+    if (excludePin) used.add(excludePin);
+    const result = [...existingPins];
+    let safety = 0;
+    while (result.length < count && safety < 5000) {
+      safety++;
+      const pin = String(Math.floor(1000 + Math.random() * 9000));
+      if (!used.has(pin)) {
+        used.add(pin);
+        result.push(pin);
+      }
+    }
+    return result;
+  }
+
+  function ensureClassStudentPins(record) {
+    if (!record) return [];
+    const targetCount = Math.max(1, Math.min(60, Number(record.studentCount) || 25));
+    if (!Array.isArray(record.studentPins) || record.studentPins.length === 0) {
+      record.studentPins = generateRandomStudentPins(targetCount, record.teacherCode);
+      const store = loadClassesStore();
+      if (record.classCode) {
+        store[record.classCode] = record;
+        saveClassesStore(store);
+      }
+    }
+    return record.studentPins;
+  }
+
   function generateNewClassRecord(studentCount) {
     const word = CLASS_WORDS[Math.floor(Math.random() * CLASS_WORDS.length)];
     const num = String(Math.floor(10 + Math.random() * 90));
     const classCode = `${word}${num}`;
 
-    // Simple 4-digit Teacher PIN (2000–9999 so it never overlaps 1001–1060 student PINs)
-    const teacherPin = String(Math.floor(2000 + Math.random() * 8000));
+    // Simple 4-digit Teacher PIN
+    const teacherPin = String(Math.floor(1000 + Math.random() * 9000));
 
     const count = Math.max(1, Math.min(60, Number(studentCount) || 25));
+    const studentPins = generateRandomStudentPins(count, teacherPin);
     const record = {
       teacherCode: teacherPin,
       classCode,
       studentCount: count,
+      studentPins,
       createdAt: new Date().toISOString()
     };
 
@@ -1457,6 +1489,9 @@
   const elDashClassCode = document.getElementById("dash-class-code");
   const elDashStudentLinkPreview = document.getElementById("dash-student-link-preview");
   const elCopyToast = document.getElementById("copy-toast");
+  const elClassPinsSummary = document.getElementById("class-pins-summary");
+  const elPinsClassCodeLabel = document.getElementById("pins-class-code-label");
+  const elClassPinsChips = document.getElementById("class-pins-chips");
   const elLogClassLabel = document.getElementById("log-class-label");
   const elPrintSheet = document.getElementById("print-sheet");
   const elCloudStatusBadge = document.getElementById("cloud-status-badge");
@@ -3423,7 +3458,21 @@
       currentClassCode = sanitizeClassCode(elStudentClassInput.value);
     }
 
-    // Student login (anonymous 4-digit PIN scoped to classCode)
+    // If this class exists locally with an assigned randomized PIN list, verify the PIN belongs to this class
+    if (currentClassCode) {
+      const store = loadClassesStore();
+      const classRec = store[currentClassCode];
+      if (classRec && Array.isArray(classRec.studentPins) && classRec.studentPins.length > 0) {
+        if (!classRec.studentPins.includes(entered)) {
+          elLoginError.textContent = `That PIN isn't on Class ${currentClassCode}'s list — double-check your PIN card!`;
+          elLoginError.classList.remove("hidden");
+          playGentleRetrySound();
+          return;
+        }
+      }
+    }
+
+    // Student login (anonymous randomized 4-digit PIN scoped to classCode)
     playCorrectSound();
     currentRole = "student";
     currentPin = entered;
@@ -3513,11 +3562,22 @@
     showScreen("teacher");
 
     const classCode = classRecord.classCode;
+    const studentPins = ensureClassStudentPins(classRecord);
     elTeacherClassHeading.textContent = `Class ${classCode} Dashboard`;
     elDashTeacherCode.textContent = classRecord.teacherCode;
     elDashClassCode.textContent = classCode;
     elLogClassLabel.textContent = `Class ${classCode}`;
     elDashStudentLinkPreview.textContent = `Direct student link: ${buildStudentClassUrl(classCode)}`;
+
+    elClassPinsSummary.textContent = `🎟️ View Randomized Student PINs for Class ${classCode} (${studentPins.length})`;
+    elPinsClassCodeLabel.textContent = `Class ${classCode}`;
+    elClassPinsChips.innerHTML = "";
+    studentPins.forEach((pin) => {
+      const chip = document.createElement("span");
+      chip.className = "student-pin-chip";
+      chip.textContent = `${classCode} • ${pin}`;
+      elClassPinsChips.appendChild(chip);
+    });
 
     elCloudUrl.value = teacherConfig.cloudUrl;
     elCloudKey.value = teacherConfig.cloudKey;
@@ -3591,22 +3651,21 @@
 
   function printStudentPinSheet() {
     if (!activeTeacherClass) return;
-    const { classCode, teacherCode, studentCount } = activeTeacherClass;
+    const { classCode, teacherCode } = activeTeacherClass;
+    const studentPins = ensureClassStudentPins(activeTeacherClass);
     const studentUrl = buildStudentClassUrl(classCode);
-    const count = studentCount || 25;
 
     let cardsHtml = "";
-    for (let i = 1; i <= count; i++) {
-      const pin = String(1000 + i);
+    studentPins.forEach((pin) => {
       cardsHtml += `
         <div class="print-pin-card">
           <small>Critter Multiply! • Class <strong>${classCode}</strong></small>
-          <strong>PIN: ${pin}</strong>
+          <strong>Class ${classCode} &nbsp;|&nbsp; PIN: ${pin}</strong>
           <small>${studentUrl}</small>
           <div class="print-name-line">Student (clipboard only):</div>
         </div>
       `;
-    }
+    });
 
     elPrintSheet.innerHTML = `
       <div class="print-sheet-header">
@@ -3819,6 +3878,21 @@
   document.getElementById("btn-print-pins").addEventListener("click", () => {
     playTapSound();
     printStudentPinSheet();
+  });
+
+  document.getElementById("btn-add-student-pin").addEventListener("click", () => {
+    if (!activeTeacherClass) return;
+    playCorrectSound();
+    const existing = ensureClassStudentPins(activeTeacherClass);
+    const updated = generateRandomStudentPins(existing.length + 1, activeTeacherClass.teacherCode, existing);
+    const newPin = updated[updated.length - 1];
+    activeTeacherClass.studentPins = updated;
+    activeTeacherClass.studentCount = updated.length;
+    const store = loadClassesStore();
+    store[activeTeacherClass.classCode] = activeTeacherClass;
+    saveClassesStore(store);
+    showCopyToast(`Added ${activeTeacherClass.classCode} • PIN ${newPin}! ✓`);
+    openTeacherDashboard(activeTeacherClass);
   });
 
   document.getElementById("btn-teacher-refresh").addEventListener("click", () => {
