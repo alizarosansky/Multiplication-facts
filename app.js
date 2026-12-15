@@ -969,7 +969,9 @@
   let spaceSelectedIndex = 0;
   let lastSpaceAnswerSlot = -1;
   let spaceAlienButtons = [];
-  let roadStopIndex = 0; // 0..4 (5 stops to Finish Line!)
+  let roadDestIndex = 0; // Cycles through fun destinations!
+  let roadLeg = 0; // 0, 1, 2 (3 full tanks to arrive at destination!)
+  let roadFuel = 0; // 0..3 questions to fill gas tank!
   let roadTrophies = 0;
   let roadSelectedIndex = 0;
   let lastRoadAnswerSlot = -1;
@@ -1558,16 +1560,20 @@
   const elSpaceLaser = document.getElementById("space-laser");
   const elSpaceShip = document.getElementById("space-ship");
 
-  const elRoadStopName = document.getElementById("road-stop-name");
+  const elRoadDestPill = document.getElementById("road-dest-pill");
   const elRoadEquation = document.getElementById("road-equation");
-  const elRoadStepBadge = document.getElementById("road-step-badge");
+  const elRoadLegBadge = document.getElementById("road-leg-badge");
   const elRoadTrophyBadge = document.getElementById("road-trophy-badge");
+  const elRoadFuelBars = document.getElementById("road-fuel-bars");
+  const elRoadFuelText = document.getElementById("road-fuel-text");
   const elRoadArena = document.getElementById("road-arena");
   const elRoadLandmarkEmoji = document.getElementById("road-landmark-emoji");
   const elRoadLandmarkLabel = document.getElementById("road-landmark-label");
+  const elRoadCruisingBanner = document.getElementById("road-cruising-banner");
   const elRoadCarDriver = document.getElementById("road-car-driver");
   const elRoadBoostFlame = document.getElementById("road-boost-flame");
   const elRoadRouteDots = document.getElementById("road-route-dots");
+  const elRoadDestDot = document.getElementById("road-dest-dot");
   const elRoadChoices = document.getElementById("road-choices");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
@@ -1980,7 +1986,9 @@
       spaceWave = 1;
       startSpaceWave(false);
     } else if (selectedGame === "road") {
-      roadStopIndex = 0;
+      roadDestIndex = 0;
+      roadLeg = 0;
+      roadFuel = 0;
       roadTrophies = 0;
       startRoadStop(false);
     } else {
@@ -2778,15 +2786,17 @@
   }
 
   // ---------------------------------------------------------
-  // MINI-GAME 6: CRITTER ROAD TRIP (ARCADE DRIVING GAME)
+  // MINI-GAME 6: CRITTER ROAD TRIP (FILL GAS → CRUISE → DESTINATION!)
   // ---------------------------------------------------------
-  const ROAD_STOPS = [
-    { emoji: "⛽", label: "Gas Stop", prompt: "⛽ Gas Station:", cheer: "Tank is full! Vroom vroom!" },
-    { emoji: "🍦", label: "Ice Cream", prompt: "🍦 Ice Cream Stand:", cheer: "Yum! Scoops loaded — let's roll!" },
-    { emoji: "🌉", label: "Toll Bridge", prompt: "🌉 Rainbow Bridge:", cheer: "Bridge gate open! Zooming across!" },
-    { emoji: "🎡", label: "Carnival", prompt: "🎡 Critter Carnival:", cheer: "Tickets stamped! Almost to the finish!" },
-    { emoji: "🏁", label: "Finish Line", prompt: "🏁 Finish Line:", cheer: "CHECKERED FLAG! You won the Road Trip Trophy!" }
+  const ROAD_DESTINATIONS = [
+    { emoji: "🎢", name: "Critter Coaster Park", arrival: "WOOHOO! We made it to Critter Coaster Park! Time to ride the roller coaster! 🎢" },
+    { emoji: "🍦", name: "Giant Sundae Island", arrival: "YUM! We arrived at Giant Sundae Island! Scoops for everyone! 🍦" },
+    { emoji: "🏰", name: "Rainbow Candy Castle", arrival: "MAGICAL! Welcome to Rainbow Candy Castle! 🏰✨" },
+    { emoji: "🦕", name: "Dino Discovery Park", arrival: "ROAR! We reached Dino Discovery Park! 🦕" },
+    { emoji: "🚀", name: "Starlight Space Camp", arrival: "BLAST OFF! Welcome to Starlight Space Camp! 🚀🌟" }
   ];
+  const FUEL_NEEDED = 3;
+  const LEGS_PER_TRIP = 3;
 
   function playVroomSound() {
     const ctx = getAudioCtx();
@@ -2795,15 +2805,15 @@
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.22);
-    osc.frequency.exponentialRampToValueAtTime(260, now + 0.36);
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.32);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.55);
     gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.4);
+    osc.stop(now + 0.62);
   }
 
   function highlightRoadSign(index) {
@@ -2838,17 +2848,34 @@
     const buddy = getActiveBuddy();
     elRoadCarDriver.innerHTML = renderCritterSvg(buddy, true);
 
-    const stop = ROAD_STOPS[roadStopIndex % ROAD_STOPS.length];
-    elRoadStopName.textContent = stop.prompt;
-    elRoadLandmarkEmoji.textContent = stop.emoji;
-    elRoadLandmarkLabel.textContent = stop.label;
-    elRoadStepBadge.textContent = `Stop ${roadStopIndex + 1} / 5`;
+    const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
+    elRoadDestPill.textContent = `${dest.emoji} Trip to: ${dest.name}`;
+    elRoadLegBadge.textContent = `Stretch ${Math.min(LEGS_PER_TRIP, roadLeg + 1)} / ${LEGS_PER_TRIP}`;
     elRoadTrophyBadge.textContent = `🏆 ${roadTrophies}`;
+    elRoadDestDot.textContent = dest.emoji;
+
+    // Update roadside landmark (Gas Station while fueling, Destination when arriving!)
+    if (roadLeg >= LEGS_PER_TRIP) {
+      elRoadLandmarkEmoji.textContent = dest.emoji;
+      elRoadLandmarkLabel.textContent = dest.name;
+    } else {
+      elRoadLandmarkEmoji.textContent = "⛽";
+      elRoadLandmarkLabel.textContent = roadFuel === 0 ? "Fill Up!" : `${roadFuel}/${FUEL_NEEDED} Gas`;
+    }
+
+    // Update 3-bar fuel gauge
+    const bars = elRoadFuelBars.querySelectorAll(".fuel-bar");
+    const isFull = roadFuel >= FUEL_NEEDED;
+    bars.forEach((bar, i) => {
+      bar.classList.toggle("filled", i < roadFuel && !isFull);
+      bar.classList.toggle("full", isFull);
+    });
+    elRoadFuelText.textContent = isFull ? "FULL!" : `${roadFuel} / ${FUEL_NEEDED}`;
 
     const dots = elRoadRouteDots.querySelectorAll(".route-dot");
     dots.forEach((d, i) => {
-      d.classList.toggle("passed", i < roadStopIndex);
-      d.classList.toggle("current", i === roadStopIndex);
+      d.classList.toggle("passed", i < roadLeg);
+      d.classList.toggle("current", i === roadLeg);
     });
   }
 
@@ -2862,12 +2889,17 @@
 
     elRoadArena.classList.remove("driving");
     elRoadBoostFlame.classList.add("hidden");
+    elRoadCruisingBanner.classList.add("hidden");
     elRoadEquation.textContent = `${q.a} × ${q.b} = ?`;
     updateRoadHud();
 
-    const stop = ROAD_STOPS[roadStopIndex % ROAD_STOPS.length];
+    const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
     if (!keepSpeech) {
-      setSpeech(`Pit stop at ${stop.label}! Pick the right highway sign to zoom ahead! 🏎️`, "neutral");
+      const need = FUEL_NEEDED - roadFuel;
+      setSpeech(
+        `Answer ${need} ${need === 1 ? "fact" : "facts"} to fill the gas tank and drive toward ${dest.name}! ⛽`,
+        "neutral"
+      );
     }
 
     // Build 3 clean highway signs and vary the correct position
@@ -2906,11 +2938,6 @@
         if (val === q.answer) {
           currentSolved = true;
           btn.classList.add("sign-win");
-          playVroomSound();
-
-          // Start highway driving & boost animation!
-          elRoadArena.classList.add("driving");
-          elRoadBoostFlame.classList.remove("hidden");
 
           saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
           saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
@@ -2920,30 +2947,76 @@
           recordStudentActivity();
           updateSessionUI();
 
-          const finishedTrip = roadStopIndex >= ROAD_STOPS.length - 1;
-          if (finishedTrip) {
-            roadTrophies += 1;
-            elRoadTrophyBadge.textContent = `🏆 ${roadTrophies}`;
-            launchConfetti(80);
-            setTimeout(() => playCelebrateSound(), 140);
-            setSpeech(`🏁 ${stop.cheer} Trophy #${roadTrophies}! (${q.a} × ${q.b} = ${q.answer}) 🏆`, "success");
-          } else {
-            launchConfetti(30);
-            setTimeout(() => playCorrectSound(), 140);
-            setSpeech(`${stop.cheer} (${q.a} × ${q.b} = ${q.answer}) 🏎️💨`, "success");
-          }
+          roadFuel += 1;
+          const tankFull = roadFuel >= FUEL_NEEDED;
+          updateRoadHud();
 
-          if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
-          autoAdvanceTimerId = setTimeout(() => {
-            autoAdvanceTimerId = null;
-            if (!screens.play.classList.contains("active")) return;
-            if (!sessionTimeUp) {
-              roadStopIndex = finishedTrip ? 0 : roadStopIndex + 1;
-              startRoadStop(true);
+          if (!tankFull) {
+            // Still filling up the gas tank!
+            playCorrectSound();
+            launchConfetti(22);
+            const left = FUEL_NEEDED - roadFuel;
+            setSpeech(
+              `⛽ Glug-glug! (${q.a} × ${q.b} = ${q.answer}) ${left} more ${left === 1 ? "fact" : "facts"} to fill the tank!`,
+              "success"
+            );
+
+            if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+            autoAdvanceTimerId = setTimeout(() => {
+              autoAdvanceTimerId = null;
+              if (!screens.play.classList.contains("active")) return;
+              if (!sessionTimeUp) {
+                startRoadStop(true);
+              } else {
+                showCelebrationScreen();
+              }
+            }, 460);
+          } else {
+            // TANK FULL! Drive down the highway for a fun stretch!
+            playVroomSound();
+            elRoadArena.classList.add("driving");
+            elRoadBoostFlame.classList.remove("hidden");
+
+            const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
+            const arriving = roadLeg + 1 >= LEGS_PER_TRIP;
+
+            elRoadCruisingBanner.textContent = arriving
+              ? `${dest.emoji} Almost there! Zooming into ${dest.name}!`
+              : `🏎️💨 VROOM! Cruising toward ${dest.name}!`;
+            elRoadCruisingBanner.classList.remove("hidden");
+
+            if (arriving) {
+              roadTrophies += 1;
+              launchConfetti(85);
+              setTimeout(() => playCelebrateSound(), 260);
+              setSpeech(`${dest.arrival} Trophy #${roadTrophies}! 🏆`, "success");
             } else {
-              showCelebrationScreen();
+              launchConfetti(36);
+              setSpeech(`⛽ TANK FULL! Vroom vroom — cruising down the highway! 🏎️💨`, "success");
             }
-          }, finishedTrip ? 1050 : 760);
+
+            if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+            autoAdvanceTimerId = setTimeout(() => {
+              autoAdvanceTimerId = null;
+              if (!screens.play.classList.contains("active")) return;
+              if (!sessionTimeUp) {
+                roadFuel = 0;
+                if (arriving) {
+                  roadLeg = 0;
+                  roadDestIndex = (roadDestIndex + 1) % ROAD_DESTINATIONS.length;
+                  const nextDest = ROAD_DESTINATIONS[roadDestIndex];
+                  setSpeech(`Next Road Trip: Let's fuel up and drive to ${nextDest.emoji} ${nextDest.name}!`, "neutral");
+                  startRoadStop(true);
+                } else {
+                  roadLeg += 1;
+                  setSpeech(`Great cruise! Time to refuel ⛽ — answer 3 facts to zoom again!`, "neutral");
+                  startRoadStop(true);
+                }
+              } else {
+                showCelebrationScreen();
+              }
+            }, arriving ? 2400 : 1950);
+          }
         } else {
           btn.classList.add("sign-wrong");
           btn.classList.remove("targeted");

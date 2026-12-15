@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -494,13 +494,26 @@
             <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to aim &amp; <strong>Spacebar</strong> to blast — or tap any alien!</p>
           </div>
 
-          <!-- MINI-GAME 6: CRITTER ROAD TRIP (ARCADE DRIVING GAME) -->
+          <!-- MINI-GAME 6: CRITTER ROAD TRIP (GAS-UP & CRUISE ARCADE) -->
           <div id="stage-road" class="game-stage hidden">
             <div class="road-hud-pill" aria-live="polite">
-              <span id="road-stop-name">⛽ Gas Station:</span>
+              <span id="road-dest-pill">🎢 Heading to: Critter Coaster Park</span>
               <strong id="road-equation">4 × 8 = ?</strong>
-              <span id="road-step-badge" class="road-step-badge">Stop 1 / 5</span>
               <span id="road-trophy-badge" class="road-trophy-badge">🏆 0</span>
+            </div>
+
+            <!-- Fuel Tank Meter + Trip Progress -->
+            <div class="road-dash-strip">
+              <div class="fuel-gauge-wrap" aria-label="Fuel tank meter">
+                <span class="fuel-label">⛽ Gas Tank:</span>
+                <div id="road-fuel-bars" class="fuel-bars">
+                  <span class="fuel-bar"></span>
+                  <span class="fuel-bar"></span>
+                  <span class="fuel-bar"></span>
+                </div>
+                <span id="road-fuel-text" class="fuel-text">0 / 3</span>
+              </div>
+              <span id="road-leg-badge" class="road-step-badge">Leg 1 / 3</span>
             </div>
 
             <div id="road-arena" class="road-arena">
@@ -513,10 +526,15 @@
                 </div>
               </div>
 
-              <!-- Roadside landmark sign that rolls in at each stop -->
+              <!-- Roadside Destination / Gas Sign -->
               <div id="road-landmark" class="road-landmark" aria-hidden="true">
                 <span id="road-landmark-emoji" class="road-landmark-emoji">⛽</span>
-                <span id="road-landmark-label" class="road-landmark-label">Gas Stop</span>
+                <span id="road-landmark-label" class="road-landmark-label">Fill Up!</span>
+              </div>
+
+              <!-- Driving Banner shown while cruising! -->
+              <div id="road-cruising-banner" class="road-cruising-banner hidden" aria-live="polite">
+                🏎️💨 VROOM! Cruising toward Critter Coaster Park!
               </div>
 
               <!-- Asphalt highway with animated dashed center line -->
@@ -540,20 +558,19 @@
                 <span id="road-boost-flame" class="road-boost-flame hidden">🔥</span>
               </div>
 
-              <!-- Mini route progress dots along bottom of arena -->
+              <!-- Route progress bar to the fun destination -->
               <div id="road-route-dots" class="road-route-dots" aria-hidden="true">
                 <span class="route-dot current">⛽</span>
-                <span class="route-dot">🍦</span>
-                <span class="route-dot">🌉</span>
-                <span class="route-dot">🎡</span>
-                <span class="route-dot">🏁</span>
+                <span class="route-dot">🛣️</span>
+                <span class="route-dot">🛣️</span>
+                <span id="road-dest-dot" class="route-dot">🎢</span>
               </div>
             </div>
 
             <div id="road-choices" class="road-choices" role="group" aria-label="Choose the highway sign answer">
               <!-- 3 green highway sign answer buttons populated by JS -->
             </div>
-            <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to pick a road sign &amp; <strong>Spacebar</strong> to zoom — or tap a sign!</p>
+            <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to pick a road sign &amp; <strong>Spacebar</strong> to fill gas — or tap a sign!</p>
           </div>
         </div>
       </section>
@@ -823,7 +840,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
