@@ -3722,26 +3722,51 @@
     const studentUrl = buildStudentClassUrl(classCode);
 
     let cardsHtml = "";
-    studentPins.forEach((pin) => {
+    studentPins.forEach((pin, idx) => {
       cardsHtml += `
         <div class="print-pin-card">
-          <small>Critter Multiply! • Class <strong>${classCode}</strong></small>
-          <strong>Class ${classCode} &nbsp;|&nbsp; PIN: ${pin}</strong>
+          <div class="print-card-title">🌟 Critter Multiply! — Card #${idx + 1}</div>
+          <div class="print-card-cred">Class Code: <strong>${classCode}</strong></div>
+          <div class="print-card-cred">Student PIN: <strong>${pin}</strong></div>
           <small>${studentUrl}</small>
-          <div class="print-name-line">Student (clipboard only):</div>
+          <div class="print-name-line">Name (paper only):</div>
         </div>
       `;
     });
 
     elPrintSheet.innerHTML = `
       <div class="print-sheet-header">
-        <h2>Critter Multiply! — Anonymous Student PIN Cards (Class ${classCode})</h2>
-        <p><strong>4-Digit Teacher PIN (keep private!):</strong> ${teacherCode}</p>
-        <p><strong>Student Link:</strong> ${studentUrl}</p>
+        <h2>Critter Multiply! — Student Login Cards (Class ${classCode})</h2>
+        <p><strong>Class Code:</strong> ${classCode} &nbsp;•&nbsp; <strong>4-Digit Teacher PIN (keep private!):</strong> ${teacherCode}</p>
+        <p><strong>Direct Student Link:</strong> ${studentUrl}</p>
       </div>
       <div class="print-cards-grid">${cardsHtml}</div>
     `;
     window.print();
+  }
+
+  function exportPinRosterCsv() {
+    if (!activeTeacherClass) return;
+    const { classCode } = activeTeacherClass;
+    const studentPins = ensureClassStudentPins(activeTeacherClass);
+    const studentUrl = buildStudentClassUrl(classCode);
+
+    // UTF-8 BOM helps Excel open cleanly with no formatting glitches
+    const lines = ["Student #,Student Name (Fill In Here),Class Code,Student PIN,Direct Student Link"];
+    studentPins.forEach((pin, idx) => {
+      lines.push(`${idx + 1},"","${classCode}","${pin}","${studentUrl}"`);
+    });
+
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `critter-multiply-${classCode.toLowerCase()}-pins.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showCopyToast("PIN roster downloaded! Open in Excel or Google Sheets ✓");
   }
 
   function exportTeacherCsv() {
@@ -3944,6 +3969,11 @@
   document.getElementById("btn-print-pins").addEventListener("click", () => {
     playTapSound();
     printStudentPinSheet();
+  });
+
+  document.getElementById("btn-export-pin-roster").addEventListener("click", () => {
+    playTapSound();
+    exportPinRosterCsv();
   });
 
   document.getElementById("btn-add-student-pin").addEventListener("click", () => {
