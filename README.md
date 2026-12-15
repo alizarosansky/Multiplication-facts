@@ -1,4 +1,4 @@
-# Critter Multiply! 🌟
+# Fact Friends! 🌟
 
 A fun, stress-free 1–12 multiplication fact game for 3rd graders.
 

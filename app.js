@@ -1,5 +1,5 @@
 /* =========================================================
-   Critter Multiply! — Untimed 1–12 Multiplication Adventure
+   Fact Friends! — Untimed 1–12 Multiplication Adventure
    ========================================================= */
 
 (function () {
@@ -3725,7 +3725,7 @@
     studentPins.forEach((pin, idx) => {
       cardsHtml += `
         <div class="print-pin-card">
-          <div class="print-card-title">🌟 Critter Multiply! — Card #${idx + 1}</div>
+          <div class="print-card-title">🌟 Fact Friends! — Card #${idx + 1}</div>
           <div class="print-card-cred">Class Code: <strong>${classCode}</strong></div>
           <div class="print-card-cred">Student PIN: <strong>${pin}</strong></div>
           <small>${studentUrl}</small>
@@ -3736,7 +3736,7 @@
 
     elPrintSheet.innerHTML = `
       <div class="print-sheet-header">
-        <h2>Critter Multiply! — Student Login Cards (Class ${classCode})</h2>
+        <h2>Fact Friends! — Student Login Cards (Class ${classCode})</h2>
         <p><strong>Class Code:</strong> ${classCode} &nbsp;•&nbsp; <strong>4-Digit Teacher PIN (keep private!):</strong> ${teacherCode}</p>
         <p><strong>Direct Student Link:</strong> ${studentUrl}</p>
       </div>
@@ -3761,7 +3761,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `critter-multiply-${classCode.toLowerCase()}-pins.csv`;
+    a.download = `fact-friends-${classCode.toLowerCase()}-pins.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -3785,7 +3785,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `critter-multiply-${classCode.toLowerCase()}.csv`;
+    a.download = `fact-friends-${classCode.toLowerCase()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
