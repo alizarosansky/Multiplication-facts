@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -816,25 +816,6 @@
             </table>
           </div>
         </div>
-
-        <!-- Optional Cloud Sync -->
-        <div class="card teacher-settings-card">
-          <details class="cloud-sync-details">
-            <summary><strong>☁️ Connect Free Cloud Sync (Optional — for tracking across separate Chromebooks/iPads)</strong></summary>
-            <p class="setting-desc">
-              GitHub Pages stores data per-device by default. To see logins from students on <em>other</em> devices, connect a free Supabase project with a table named <code>student_activity</code> (columns: <code>class_code text</code>, <code>pin text</code>, <code>last_login timestamptz</code>, <code>login_count int</code>, <code>practice_seconds int</code>, <code>facts_solved int</code>, primary key <code>(class_code, pin)</code>) and paste your Project URL &amp; Anon Key below:
-            </p>
-            <div class="cloud-form">
-              <input id="cloud-url" type="url" placeholder="https://your-project.supabase.co" aria-label="Supabase Project URL" />
-              <input id="cloud-key" type="password" placeholder="Supabase Anon / Publishable Key" aria-label="Supabase Anon Key" />
-              <div class="preset-row">
-                <button id="btn-save-cloud" class="btn-soft" type="button">Save &amp; Connect Cloud</button>
-                <button id="btn-disconnect-cloud" class="preset-chip" type="button">Disconnect</button>
-              </div>
-            </div>
-            <p id="cloud-feedback" class="setting-feedback hidden"></p>
-          </details>
-        </div>
       </section>
     </main>
   </div>
@@ -842,7 +823,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

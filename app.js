@@ -1502,9 +1502,6 @@
   const elTStatMins = document.getElementById("t-stat-mins");
   const elTStatFacts = document.getElementById("t-stat-facts");
   const elTeacherLogBody = document.getElementById("teacher-log-body");
-  const elCloudUrl = document.getElementById("cloud-url");
-  const elCloudKey = document.getElementById("cloud-key");
-  const elCloudFeedback = document.getElementById("cloud-feedback");
 
   const elTotalStars = document.getElementById("total-stars");
   const elCritterBadge = document.getElementById("critter-count-badge");
@@ -3652,10 +3649,6 @@
       elClassPinsChips.appendChild(chip);
     });
 
-    elCloudUrl.value = teacherConfig.cloudUrl;
-    elCloudKey.value = teacherConfig.cloudKey;
-    elCloudFeedback.classList.add("hidden");
-
     // Filter local activity log strictly to THIS classCode
     const localLog = loadActivityLog();
     let merged = {};
@@ -3989,26 +3982,6 @@
       saveActivityLog(log);
       openTeacherDashboard(activeTeacherClass);
     }
-  });
-
-  document.getElementById("btn-save-cloud").addEventListener("click", () => {
-    teacherConfig.cloudUrl = elCloudUrl.value.trim().replace(/\/+$/, "");
-    teacherConfig.cloudKey = elCloudKey.value.trim();
-    saveTeacherConfig();
-    elCloudFeedback.textContent = "Cloud settings saved! Refreshing dashboard...";
-    elCloudFeedback.classList.remove("hidden");
-    if (activeTeacherClass) openTeacherDashboard(activeTeacherClass);
-  });
-
-  document.getElementById("btn-disconnect-cloud").addEventListener("click", () => {
-    teacherConfig.cloudUrl = "";
-    teacherConfig.cloudKey = "";
-    saveTeacherConfig();
-    elCloudUrl.value = "";
-    elCloudKey.value = "";
-    elCloudFeedback.textContent = "Disconnected from cloud. Using Local Mode.";
-    elCloudFeedback.classList.remove("hidden");
-    if (activeTeacherClass) openTeacherDashboard(activeTeacherClass);
   });
 
   // Keyboard support for PIN Login + Type-It-In Gameplay
