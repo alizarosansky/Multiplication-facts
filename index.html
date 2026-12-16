@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -507,7 +507,20 @@
                 <!-- 11x7 arcade maze cells populated by JS -->
               </div>
               <div id="chomp-player" class="chomp-player" aria-hidden="true"></div>
-              <div id="chomp-ghost" class="chomp-ghost" aria-hidden="true">👻</div>
+              <div id="chomp-ghost" class="chomp-ghost" aria-hidden="true">
+                <svg class="chomp-ghost-svg" viewBox="0 0 80 84" xmlns="http://www.w3.org/2000/svg">
+                  <path class="ghost-body" d="M12,42 C12,18 24,8 40,8 C56,8 68,18 68,42 L68,74 L58,64 L49,74 L40,64 L31,74 L22,64 L12,74 Z" fill="#ff5c97" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+                  <ellipse cx="29" cy="36" rx="8.5" ry="10" fill="#ffffff"/>
+                  <ellipse cx="51" cy="36" rx="8.5" ry="10" fill="#ffffff"/>
+                  <circle cx="31" cy="37" r="4.5" fill="#1b2432"/>
+                  <circle cx="53" cy="37" r="4.5" fill="#1b2432"/>
+                  <circle cx="32.5" cy="35" r="1.6" fill="#ffffff"/>
+                  <circle cx="54.5" cy="35" r="1.6" fill="#ffffff"/>
+                  <ellipse cx="21" cy="46" rx="4.5" ry="2.6" fill="#ffb3d1" opacity="0.85"/>
+                  <ellipse cx="59" cy="46" rx="4.5" ry="2.6" fill="#ffb3d1" opacity="0.85"/>
+                  <path d="M33,50 Q40,56 47,50" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
             </div>
 
             <!-- Touch / Click D-Pad for iPads & Chromebooks -->

@@ -2391,14 +2391,29 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.3rem, 3vw, 1.95rem);
   pointer-events: none;
   transition: transform 0.42s linear;
-  filter: drop-shadow(0 0 8px rgba(168, 100, 253, 0.7));
 }
 
-.chomp-ghost.dizzy {
-  filter: hue-rotate(170deg) drop-shadow(0 0 12px #38f9d7);
+.chomp-ghost-svg {
+  width: 84%;
+  height: 84%;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(255, 92, 151, 0.75));
+  animation: ghostFloat 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes ghostFloat {
+  0% { transform: translateY(1px); }
+  100% { transform: translateY(-3px); }
+}
+
+.chomp-ghost.dizzy .ghost-body {
+  fill: #38bdf8;
+}
+
+.chomp-ghost.dizzy .chomp-ghost-svg {
+  filter: drop-shadow(0 0 12px #38f9d7);
 }
 
 /* On-Screen D-Pad */
