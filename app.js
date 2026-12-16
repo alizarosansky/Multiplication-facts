@@ -969,13 +969,14 @@
   let spaceSelectedIndex = 0;
   let lastSpaceAnswerSlot = -1;
   let spaceAlienButtons = [];
-  let roadDestIndex = 0; // Cycles through fun destinations!
-  let roadLeg = 0; // 0, 1, 2 (3 full tanks to arrive at destination!)
-  let roadFuel = 0; // 0..3 questions to fill gas tank!
-  let roadTrophies = 0;
-  let roadSelectedIndex = 0;
-  let lastRoadAnswerSlot = -1;
-  let roadChoiceButtons = [];
+  let chompPlayer = { x: 5, y: 3 };
+  let chompGhost = { x: 1, y: 2 };
+  let chompGhostTimerId = null;
+  let chompPelletsEaten = 0;
+  let chompPellets = new Set();
+  let chompOrbs = []; // [{ x, y, value, isCorrect, el, eaten }]
+  let lastChompAnswerCorner = -1;
+  let chompWakaToggle = false;
   let sessionPaused = false;
   let sessionTimeUp = false;
 
@@ -1534,7 +1535,7 @@
   const stageMatch = document.getElementById("stage-match");
   const stageBakery = document.getElementById("stage-bakery");
   const stageSpace = document.getElementById("stage-space");
-  const stageRoad = document.getElementById("stage-road");
+  const stageChomp = document.getElementById("stage-chomp");
 
   const elBalloonEquation = document.getElementById("balloon-equation");
   const elBalloonSky = document.getElementById("balloon-sky");
@@ -1557,21 +1558,11 @@
   const elSpaceLaser = document.getElementById("space-laser");
   const elSpaceShip = document.getElementById("space-ship");
 
-  const elRoadDestPill = document.getElementById("road-dest-pill");
-  const elRoadEquation = document.getElementById("road-equation");
-  const elRoadLegBadge = document.getElementById("road-leg-badge");
-  const elRoadTrophyBadge = document.getElementById("road-trophy-badge");
-  const elRoadFuelBars = document.getElementById("road-fuel-bars");
-  const elRoadFuelText = document.getElementById("road-fuel-text");
-  const elRoadArena = document.getElementById("road-arena");
-  const elRoadLandmarkEmoji = document.getElementById("road-landmark-emoji");
-  const elRoadLandmarkLabel = document.getElementById("road-landmark-label");
-  const elRoadCruisingBanner = document.getElementById("road-cruising-banner");
-  const elRoadCarDriver = document.getElementById("road-car-driver");
-  const elRoadBoostFlame = document.getElementById("road-boost-flame");
-  const elRoadRouteDots = document.getElementById("road-route-dots");
-  const elRoadDestDot = document.getElementById("road-dest-dot");
-  const elRoadChoices = document.getElementById("road-choices");
+  const elChompEquation = document.getElementById("chomp-equation");
+  const elChompPelletsBadge = document.getElementById("chomp-pellets-badge");
+  const elChompGrid = document.getElementById("chomp-grid");
+  const elChompPlayer = document.getElementById("chomp-player");
+  const elChompGhost = document.getElementById("chomp-ghost");
 
   const elSessionBarFill = document.getElementById("session-bar-fill");
   const elSessionTimeLabel = document.getElementById("session-time-label");
@@ -1874,6 +1865,13 @@
     }
   }
 
+  function stopChompGhost() {
+    if (chompGhostTimerId) {
+      clearInterval(chompGhostTimerId);
+      chompGhostTimerId = null;
+    }
+  }
+
   function stopSessionTimer() {
     if (sessionTimerId) {
       clearInterval(sessionTimerId);
@@ -1885,6 +1883,7 @@
       autoAdvanceTimerId = null;
     }
     stopBalloonLoop();
+    stopChompGhost();
   }
 
   function updateSessionUI() {
@@ -1966,7 +1965,7 @@
     stageMatch.classList.toggle("hidden", selectedGame !== "match");
     stageBakery.classList.toggle("hidden", selectedGame !== "bakery");
     stageSpace.classList.toggle("hidden", selectedGame !== "space");
-    stageRoad.classList.toggle("hidden", selectedGame !== "road");
+    stageChomp.classList.toggle("hidden", selectedGame !== "chomp");
 
     refreshHeaderAndBuddies();
     showScreen("play");
@@ -1982,12 +1981,9 @@
     } else if (selectedGame === "space") {
       spaceWave = 1;
       startSpaceWave(false);
-    } else if (selectedGame === "road") {
-      roadDestIndex = 0;
-      roadLeg = 0;
-      roadFuel = 0;
-      roadTrophies = 0;
-      startRoadStop(false);
+    } else if (selectedGame === "chomp") {
+      chompPelletsEaten = 0;
+      startChompRound(false, true);
     } else {
       renderCurrentQuestion(false);
     }
@@ -2783,251 +2779,236 @@
   }
 
   // ---------------------------------------------------------
-  // MINI-GAME 6: CRITTER ROAD TRIP (FILL GAS → CRUISE → DESTINATION!)
+  // MINI-GAME 6: CRITTER CHOMP (PAC-MAN STYLE MAZE)
   // ---------------------------------------------------------
-  const ROAD_DESTINATIONS = [
-    { emoji: "🎢", name: "Critter Coaster Park", arrival: "WOOHOO! We made it to Critter Coaster Park! Time to ride the roller coaster! 🎢" },
-    { emoji: "🍦", name: "Giant Sundae Island", arrival: "YUM! We arrived at Giant Sundae Island! Scoops for everyone! 🍦" },
-    { emoji: "🏰", name: "Rainbow Candy Castle", arrival: "MAGICAL! Welcome to Rainbow Candy Castle! 🏰✨" },
-    { emoji: "🦕", name: "Dino Discovery Park", arrival: "ROAR! We reached Dino Discovery Park! 🦕" },
-    { emoji: "🚀", name: "Starlight Space Camp", arrival: "BLAST OFF! Welcome to Starlight Space Camp! 🚀🌟" }
+  const CHOMP_MAZE = [
+    "...........",
+    ".##.###.##.",
+    "...........",
+    ".#.##.##.#.",
+    "...........",
+    ".##.###.##.",
+    "..........."
   ];
-  const FUEL_NEEDED = 5;
-  const LEGS_PER_TRIP = 3;
+  const CHOMP_COLS = 11;
+  const CHOMP_ROWS = 7;
+  const CHOMP_ORB_CORNERS = [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 0, y: 6 },
+    { x: 10, y: 6 }
+  ];
+  // Friendly loop patrol for the goofy ghost
+  const CHOMP_GHOST_PATH = [
+    { x: 0, y: 2 }, { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 },
+    { x: 5, y: 2 }, { x: 6, y: 2 }, { x: 7, y: 2 }, { x: 8, y: 2 }, { x: 9, y: 2 },
+    { x: 10, y: 2 }, { x: 10, y: 3 }, { x: 10, y: 4 }, { x: 9, y: 4 }, { x: 8, y: 4 },
+    { x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }, { x: 4, y: 4 }, { x: 3, y: 4 },
+    { x: 2, y: 4 }, { x: 1, y: 4 }, { x: 0, y: 4 }, { x: 0, y: 3 }
+  ];
+  let chompGhostPathIdx = 0;
 
-  function playVroomSound() {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(135, now);
-    osc.frequency.exponentialRampToValueAtTime(360, now + 0.32);
-    osc.frequency.exponentialRampToValueAtTime(280, now + 0.55);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.62);
+  function playWakaSound() {
+    chompWakaToggle = !chompWakaToggle;
+    playTone(chompWakaToggle ? 360 : 460, 0, 0.065, "triangle", 0.08);
   }
 
-  function highlightRoadSign(index) {
-    if (!roadChoiceButtons.length) return;
-    roadSelectedIndex = Math.max(0, Math.min(roadChoiceButtons.length - 1, index));
-    roadChoiceButtons.forEach((b, i) => {
-      b.classList.toggle("targeted", i === roadSelectedIndex && !b.disabled);
+  function isChompWall(x, y) {
+    if (x < 0 || x >= CHOMP_COLS || y < 0 || y >= CHOMP_ROWS) return true;
+    return CHOMP_MAZE[y][x] === "#";
+  }
+
+  function positionChompActors() {
+    elChompPlayer.style.transform = `translate(${chompPlayer.x * 100}%, ${chompPlayer.y * 100}%)`;
+    elChompGhost.style.transform = `translate(${chompGhost.x * 100}%, ${chompGhost.y * 100}%)`;
+  }
+
+  function renderChompMazeDom() {
+    elChompGrid.innerHTML = "";
+    const orbMap = new Map();
+    chompOrbs.forEach((o) => {
+      if (!o.eaten) orbMap.set(`${o.x},${o.y}`, o);
     });
-  }
 
-  function moveRoadAim(delta) {
-    if (!roadChoiceButtons.length || currentSolved || sessionPaused) return;
-    const n = roadChoiceButtons.length;
-    for (let step = 1; step <= n; step++) {
-      const next = (roadSelectedIndex + delta * step + n * 4) % n;
-      if (!roadChoiceButtons[next].disabled) {
-        playTapSound();
-        highlightRoadSign(next);
-        return;
+    for (let y = 0; y < CHOMP_ROWS; y++) {
+      for (let x = 0; x < CHOMP_COLS; x++) {
+        const cell = document.createElement("div");
+        const key = `${x},${y}`;
+        cell.className = "maze-cell" + (CHOMP_MAZE[y][x] === "#" ? " wall" : "");
+        cell.dataset.x = String(x);
+        cell.dataset.y = String(y);
+
+        if (orbMap.has(key)) {
+          const orb = orbMap.get(key);
+          const orbEl = document.createElement("div");
+          orbEl.className = "maze-orb";
+          orbEl.textContent = String(orb.value);
+          orb.el = orbEl;
+          cell.appendChild(orbEl);
+        } else if (chompPellets.has(key)) {
+          const dot = document.createElement("span");
+          dot.className = "maze-pellet";
+          cell.appendChild(dot);
+        }
+
+        elChompGrid.appendChild(cell);
       }
     }
-  }
 
-  function pickRoadSignSelected() {
-    const btn = roadChoiceButtons[roadSelectedIndex];
-    if (btn && !btn.disabled && !currentSolved && !sessionPaused) {
-      btn.click();
-    }
-  }
-
-  function updateRoadHud() {
     const buddy = getActiveBuddy();
-    elRoadCarDriver.innerHTML = renderCritterSvg(buddy, true);
-
-    const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
-    elRoadDestPill.textContent = `${dest.emoji} Trip to: ${dest.name}`;
-    elRoadLegBadge.textContent = `Stretch ${Math.min(LEGS_PER_TRIP, roadLeg + 1)} / ${LEGS_PER_TRIP}`;
-    elRoadTrophyBadge.textContent = `🏆 ${roadTrophies}`;
-    elRoadDestDot.textContent = dest.emoji;
-
-    // Update roadside landmark (Gas Station while fueling, Destination when arriving!)
-    if (roadLeg >= LEGS_PER_TRIP) {
-      elRoadLandmarkEmoji.textContent = dest.emoji;
-      elRoadLandmarkLabel.textContent = dest.name;
-    } else {
-      elRoadLandmarkEmoji.textContent = "⛽";
-      elRoadLandmarkLabel.textContent = roadFuel === 0 ? "Fill Up!" : `${roadFuel}/${FUEL_NEEDED} Gas`;
-    }
-
-    // Update 3-bar fuel gauge
-    const bars = elRoadFuelBars.querySelectorAll(".fuel-bar");
-    const isFull = roadFuel >= FUEL_NEEDED;
-    bars.forEach((bar, i) => {
-      bar.classList.toggle("filled", i < roadFuel && !isFull);
-      bar.classList.toggle("full", isFull);
-    });
-    elRoadFuelText.textContent = isFull ? "FULL!" : `${roadFuel} / ${FUEL_NEEDED}`;
-
-    const dots = elRoadRouteDots.querySelectorAll(".route-dot");
-    dots.forEach((d, i) => {
-      d.classList.toggle("passed", i < roadLeg);
-      d.classList.toggle("current", i === roadLeg);
-    });
+    elChompPlayer.innerHTML = `<div class="chomp-player-inner">${renderCritterSvg(buddy, true)}</div>`;
+    elChompPelletsBadge.textContent = `🟡 ${chompPelletsEaten} dots`;
+    positionChompActors();
   }
 
-  function startRoadStop(keepSpeech = false) {
+  function startChompGhostLoop() {
+    stopChompGhost();
+    chompGhostTimerId = setInterval(() => {
+      if (!screens.play.classList.contains("active") || selectedGame !== "chomp") {
+        stopChompGhost();
+        return;
+      }
+      if (sessionPaused || currentSolved) return;
+      chompGhostPathIdx = (chompGhostPathIdx + 1) % CHOMP_GHOST_PATH.length;
+      chompGhost = { ...CHOMP_GHOST_PATH[chompGhostPathIdx] };
+      positionChompActors();
+
+      if (chompGhost.x === chompPlayer.x && chompGhost.y === chompPlayer.y) {
+        playTapSound();
+        setSpeech("Hehe! Excuse me, friend! Keep chomping toward the answer orb! 👻", "neutral");
+      }
+    }, 640);
+  }
+
+  function startChompRound(keepSpeech = false, resetBoard = false) {
     const q = pullNextQuestion();
     currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
-    roadChoiceButtons = [];
-    roadSelectedIndex = 0;
 
-    elRoadArena.classList.remove("driving");
-    elRoadBoostFlame.classList.add("hidden");
-    elRoadCruisingBanner.classList.add("hidden");
-    elRoadEquation.textContent = `${q.a} × ${q.b} = ?`;
-    updateRoadHud();
+    elChompEquation.textContent = `${q.a} × ${q.b} = ?`;
+    elChompGhost.classList.remove("dizzy");
 
-    const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
-    if (!keepSpeech) {
-      const need = FUEL_NEEDED - roadFuel;
-      setSpeech(
-        `Answer ${need} ${need === 1 ? "fact" : "facts"} to fill the gas tank and drive toward ${dest.name}! ⛽`,
-        "neutral"
-      );
+    if (resetBoard) {
+      chompPlayer = { x: 5, y: 3 };
+      chompGhostPathIdx = 0;
+      chompGhost = { ...CHOMP_GHOST_PATH[0] };
     }
 
-    // Build 3 clean highway signs and vary the correct position
-    const all4 = generateChoices(q.a, q.b, q.answer);
-    const distractors = all4.filter((v) => v !== q.answer).slice(0, 2);
-    const choices = [q.answer, ...distractors];
-    for (let i = choices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [choices[i], choices[j]] = [choices[j], choices[i]];
+    // Refill pellets whenever board starts or pellets run low
+    if (resetBoard || chompPellets.size < 12) {
+      chompPellets = new Set();
+      for (let y = 0; y < CHOMP_ROWS; y++) {
+        for (let x = 0; x < CHOMP_COLS; x++) {
+          if (CHOMP_MAZE[y][x] === "." && !(x === chompPlayer.x && y === chompPlayer.y)) {
+            chompPellets.add(`${x},${y}`);
+          }
+        }
+      }
     }
+
+    // Generate 4 choices and vary which corner holds the right answer
+    const choices = generateChoices(q.a, q.b, q.answer);
     const ansIdx = choices.indexOf(q.answer);
-    if (ansIdx === lastRoadAnswerSlot) {
-      const others = [0, 1, 2].filter((i) => i !== lastRoadAnswerSlot);
+    if (ansIdx === lastChompAnswerCorner) {
+      const others = [0, 1, 2, 3].filter((i) => i !== lastChompAnswerCorner);
       const swapWith = others[Math.floor(Math.random() * others.length)];
       [choices[ansIdx], choices[swapWith]] = [choices[swapWith], choices[ansIdx]];
     }
-    lastRoadAnswerSlot = choices.indexOf(q.answer);
+    lastChompAnswerCorner = choices.indexOf(q.answer);
 
-    elRoadChoices.innerHTML = "";
-    choices.forEach((val, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "road-sign-btn";
-      btn.textContent = String(val);
+    // If the player is standing right on one of the 4 corners, move them 1 step inward so they don't auto-eat on spawn
+    if (CHOMP_ORB_CORNERS.some((c) => c.x === chompPlayer.x && c.y === chompPlayer.y)) {
+      chompPlayer = { x: 5, y: 3 };
+    }
 
-      btn.addEventListener("mouseenter", () => {
-        if (!currentSolved && !sessionPaused && !btn.disabled) {
-          highlightRoadSign(idx);
-        }
-      });
-
-      btn.addEventListener("click", () => {
-        if (currentSolved || sessionPaused) return;
-        highlightRoadSign(idx);
-
-        if (val === q.answer) {
-          currentSolved = true;
-          btn.classList.add("sign-win");
-
-          saveData.tableStars[q.table] = (saveData.tableStars[q.table] || 0) + 1;
-          saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
-          questionsSolvedInRound += 1;
-          if (!currentMissed) roundFirstTryWins += 1;
-          persistSave();
-          recordStudentActivity();
-          updateSessionUI();
-
-          roadFuel += 1;
-          const tankFull = roadFuel >= FUEL_NEEDED;
-          updateRoadHud();
-
-          if (!tankFull) {
-            // Still filling up the gas tank!
-            playCorrectSound();
-            launchConfetti(22);
-            const left = FUEL_NEEDED - roadFuel;
-            setSpeech(
-              `⛽ Glug-glug! (${q.a} × ${q.b} = ${q.answer}) ${left} more ${left === 1 ? "fact" : "facts"} to fill the tank!`,
-              "success"
-            );
-
-            if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
-            autoAdvanceTimerId = setTimeout(() => {
-              autoAdvanceTimerId = null;
-              if (!screens.play.classList.contains("active")) return;
-              if (!sessionTimeUp) {
-                startRoadStop(true);
-              } else {
-                showCelebrationScreen();
-              }
-            }, 460);
-          } else {
-            // TANK FULL! Drive down the highway for a fun stretch!
-            playVroomSound();
-            elRoadArena.classList.add("driving");
-            elRoadBoostFlame.classList.remove("hidden");
-
-            const dest = ROAD_DESTINATIONS[roadDestIndex % ROAD_DESTINATIONS.length];
-            const arriving = roadLeg + 1 >= LEGS_PER_TRIP;
-
-            elRoadCruisingBanner.textContent = arriving
-              ? `${dest.emoji} Almost there! Zooming into ${dest.name}!`
-              : `🏎️💨 VROOM! Cruising toward ${dest.name}!`;
-            elRoadCruisingBanner.classList.remove("hidden");
-
-            if (arriving) {
-              roadTrophies += 1;
-              launchConfetti(85);
-              setTimeout(() => playCelebrateSound(), 260);
-              setSpeech(`${dest.arrival} Trophy #${roadTrophies}! 🏆`, "success");
-            } else {
-              launchConfetti(36);
-              setSpeech(`⛽ TANK FULL! Vroom vroom — cruising down the highway! 🏎️💨`, "success");
-            }
-
-            if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
-            autoAdvanceTimerId = setTimeout(() => {
-              autoAdvanceTimerId = null;
-              if (!screens.play.classList.contains("active")) return;
-              if (!sessionTimeUp) {
-                roadFuel = 0;
-                if (arriving) {
-                  roadLeg = 0;
-                  roadDestIndex = (roadDestIndex + 1) % ROAD_DESTINATIONS.length;
-                  const nextDest = ROAD_DESTINATIONS[roadDestIndex];
-                  setSpeech(`Next Road Trip: Let's fuel up and drive to ${nextDest.emoji} ${nextDest.name}!`, "neutral");
-                  startRoadStop(true);
-                } else {
-                  roadLeg += 1;
-                  setSpeech(`Great cruise! Time to refuel ⛽ — answer ${FUEL_NEEDED} facts to zoom again!`, "neutral");
-                  startRoadStop(true);
-                }
-              } else {
-                showCelebrationScreen();
-              }
-            }, arriving ? 2400 : 1950);
-          }
-        } else {
-          btn.classList.add("sign-wrong");
-          btn.classList.remove("targeted");
-          btn.disabled = true;
-          handleWrongAttempt(q);
-          moveRoadAim(1);
-        }
-      });
-
-      elRoadChoices.appendChild(btn);
-      roadChoiceButtons.push(btn);
+    chompOrbs = CHOMP_ORB_CORNERS.map((pos, idx) => {
+      chompPellets.delete(`${pos.x},${pos.y}`);
+      return {
+        x: pos.x,
+        y: pos.y,
+        value: choices[idx],
+        isCorrect: choices[idx] === q.answer,
+        eaten: false,
+        el: null
+      };
     });
 
-    highlightRoadSign(0);
+    if (!keepSpeech) {
+      setSpeech("Chomp through the maze with arrow keys and eat the orb with the right answer! 🟡", "neutral");
+    }
+
+    renderChompMazeDom();
+    startChompGhostLoop();
+  }
+
+  function moveChompPlayer(dx, dy) {
+    if (!screens.play.classList.contains("active") || selectedGame !== "chomp") return;
+    if (currentSolved || sessionPaused) return;
+
+    const nx = chompPlayer.x + dx;
+    const ny = chompPlayer.y + dy;
+    if (isChompWall(nx, ny)) return;
+
+    chompPlayer = { x: nx, y: ny };
+    positionChompActors();
+
+    const key = `${nx},${ny}`;
+
+    // Eat golden pellet if present
+    if (chompPellets.has(key)) {
+      chompPellets.delete(key);
+      chompPelletsEaten += 1;
+      elChompPelletsBadge.textContent = `🟡 ${chompPelletsEaten} dots`;
+      const cell = elChompGrid.querySelector(`.maze-cell[data-x="${nx}"][data-y="${ny}"]`);
+      if (cell) {
+        const dot = cell.querySelector(".maze-pellet");
+        if (dot) dot.remove();
+      }
+      playWakaSound();
+    }
+
+    // Check if player chomped an Answer Orb!
+    const orb = chompOrbs.find((o) => !o.eaten && o.x === nx && o.y === ny);
+    if (orb) {
+      orb.eaten = true;
+      if (orb.isCorrect) {
+        currentSolved = true;
+        if (orb.el) orb.el.classList.add("orb-win");
+        elChompGhost.classList.add("dizzy");
+        playCorrectSound();
+        launchConfetti(48);
+
+        elPlayBuddy.classList.remove("happy-jump");
+        void elPlayBuddy.offsetWidth;
+        elPlayBuddy.classList.add("happy-jump");
+
+        saveData.tableStars[currentQuestion.table] = (saveData.tableStars[currentQuestion.table] || 0) + 1;
+        saveData.totalFactsSolved = (saveData.totalFactsSolved || 0) + 1;
+        questionsSolvedInRound += 1;
+        if (!currentMissed) roundFirstTryWins += 1;
+        persistSave();
+        recordStudentActivity();
+        updateSessionUI();
+
+        const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+        setSpeech(`CHOMP! ${praise} (${currentQuestion.a} × ${currentQuestion.b} = ${currentQuestion.answer}) 🟡✨`, "success");
+
+        if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+        autoAdvanceTimerId = setTimeout(() => {
+          autoAdvanceTimerId = null;
+          if (!screens.play.classList.contains("active")) return;
+          if (!sessionTimeUp) {
+            startChompRound(true, false);
+          } else {
+            showCelebrationScreen();
+          }
+        }, 620);
+      } else {
+        if (orb.el) orb.el.remove();
+        handleWrongAttempt(currentQuestion);
+      }
+    }
   }
 
   // ---------------------------------------------------------
@@ -4014,7 +3995,18 @@
     }
   });
 
-  // Keyboard support for PIN Login + Type-It-In Gameplay
+  // Critter Chomp on-screen D-Pad listeners
+  document.querySelectorAll(".dpad-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dir = btn.dataset.dir;
+      if (dir === "up") moveChompPlayer(0, -1);
+      else if (dir === "down") moveChompPlayer(0, 1);
+      else if (dir === "left") moveChompPlayer(-1, 0);
+      else if (dir === "right") moveChompPlayer(1, 0);
+    });
+  });
+
+  // Keyboard support for PIN Login + Gameplay
   document.addEventListener("keydown", (e) => {
     if (screens.login.classList.contains("active")) {
       // Don't hijack typing while user is typing in the Class Code box
@@ -4055,21 +4047,26 @@
       }
     }
 
-    // Critter Road Trip keyboard controls (Left/Right arrows + Spacebar)
-    if (selectedGame === "road" && !sessionPaused) {
+    // Critter Chomp Pac-Man maze keyboard controls (Arrow keys or WASD)
+    if (selectedGame === "chomp" && !sessionPaused) {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        moveChompPlayer(0, -1);
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        moveChompPlayer(0, 1);
+        return;
+      }
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
         e.preventDefault();
-        moveRoadAim(-1);
+        moveChompPlayer(-1, 0);
         return;
       }
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
         e.preventDefault();
-        moveRoadAim(1);
-        return;
-      }
-      if (e.key === " " || e.code === "Space" || e.key === "ArrowUp") {
-        e.preventDefault();
-        pickRoadSignSelected();
+        moveChompPlayer(1, 0);
         return;
       }
     }

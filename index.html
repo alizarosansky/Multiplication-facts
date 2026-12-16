@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <!-- Decorative floating background shapes -->
@@ -283,10 +283,10 @@
               <span class="mode-name">Space Blasters</span>
               <span class="mode-desc">Galaga-style! Blast the alien with the right answer!</span>
             </button>
-            <button class="game-pick-btn" data-game="road" type="button">
-              <span class="mode-emoji" aria-hidden="true">🏎️</span>
-              <span class="mode-name">Critter Road Trip</span>
-              <span class="mode-desc">Drive down the highway and solve math at fun road stops!</span>
+            <button class="game-pick-btn" data-game="chomp" type="button">
+              <span class="mode-emoji" aria-hidden="true">🟡</span>
+              <span class="mode-name">Critter Chomp</span>
+              <span class="mode-desc">Pac-Man maze! Chomp pellets and eat the right answer orb!</span>
             </button>
           </div>
 
@@ -494,85 +494,30 @@
             <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to aim &amp; <strong>Spacebar</strong> to blast — or tap any alien!</p>
           </div>
 
-          <!-- MINI-GAME 6: CRITTER ROAD TRIP (GAS-UP & CRUISE ARCADE) -->
-          <div id="stage-road" class="game-stage hidden">
-            <div class="road-hud-pill" aria-live="polite">
-              <span id="road-dest-pill">🎢 Heading to: Critter Coaster Park</span>
-              <strong id="road-equation">4 × 8 = ?</strong>
-              <span id="road-trophy-badge" class="road-trophy-badge">🏆 0</span>
+          <!-- MINI-GAME 6: CRITTER CHOMP (PAC-MAN STYLE MAZE) -->
+          <div id="stage-chomp" class="game-stage hidden">
+            <div class="chomp-hud-pill" aria-live="polite">
+              <span>🟡 Chomp the answer orb:</span>
+              <strong id="chomp-equation">4 × 8 = ?</strong>
+              <span id="chomp-pellets-badge" class="chomp-pellets-badge">🟡 0 dots</span>
             </div>
 
-            <!-- Fuel Tank Meter + Trip Progress -->
-            <div class="road-dash-strip">
-              <div class="fuel-gauge-wrap" aria-label="Fuel tank meter">
-                <span class="fuel-label">⛽ Gas Tank:</span>
-                <div id="road-fuel-bars" class="fuel-bars">
-                  <span class="fuel-bar"></span>
-                  <span class="fuel-bar"></span>
-                  <span class="fuel-bar"></span>
-                  <span class="fuel-bar"></span>
-                  <span class="fuel-bar"></span>
-                </div>
-                <span id="road-fuel-text" class="fuel-text">0 / 5</span>
+            <div id="chomp-maze-wrap" class="chomp-maze-wrap">
+              <div id="chomp-grid" class="chomp-grid" aria-label="Critter Chomp Pac-Man maze">
+                <!-- 11x7 arcade maze cells populated by JS -->
               </div>
-              <span id="road-leg-badge" class="road-step-badge">Leg 1 / 3</span>
+              <div id="chomp-player" class="chomp-player" aria-hidden="true"></div>
+              <div id="chomp-ghost" class="chomp-ghost" aria-hidden="true">👻</div>
             </div>
 
-            <div id="road-arena" class="road-arena">
-              <!-- Scrolling sky, hills & trees -->
-              <div class="road-scenery" aria-hidden="true">
-                <div class="road-cloud rc-1"></div>
-                <div class="road-cloud rc-2"></div>
-                <div class="road-trees">
-                  <span>🌲</span><span>🌳</span><span>🌲</span><span>🌳</span><span>🌲</span><span>🌳</span>
-                </div>
-              </div>
-
-              <!-- Roadside Destination / Gas Sign -->
-              <div id="road-landmark" class="road-landmark" aria-hidden="true">
-                <span id="road-landmark-emoji" class="road-landmark-emoji">⛽</span>
-                <span id="road-landmark-label" class="road-landmark-label">Fill Up!</span>
-              </div>
-
-              <!-- Driving Banner shown while cruising! -->
-              <div id="road-cruising-banner" class="road-cruising-banner hidden" aria-live="polite">
-                🏎️💨 VROOM! Cruising toward Critter Coaster Park!
-              </div>
-
-              <!-- Asphalt highway with animated dashed center line -->
-              <div class="road-highway" aria-hidden="true">
-                <div class="road-dashes"></div>
-              </div>
-
-              <!-- Critter Car with active buddy in the driver's seat -->
-              <div id="road-car" class="road-car" aria-hidden="true">
-                <div id="road-car-driver" class="road-car-driver"></div>
-                <svg class="road-car-svg" viewBox="0 0 140 72" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M18,46 L26,22 Q30,14 44,14 L88,14 Q102,14 110,28 L126,32 Q134,34 134,46 L134,54 L14,54 L14,46 Z" fill="#ff595e" stroke="#b8292e" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M40,20 L84,20 Q92,20 96,30 L34,30 Z" fill="#d8f3ff" stroke="#79c2ef" stroke-width="2"/>
-                  <rect x="122" y="37" width="10" height="7" rx="3" fill="#ffca3a"/>
-                  <rect x="20" y="38" width="90" height="6" rx="3" fill="#ffca3a"/>
-                  <circle cx="38" cy="54" r="13" fill="#253652" stroke="#ffffff" stroke-width="3"/>
-                  <circle cx="38" cy="54" r="5" fill="#cbd5e1"/>
-                  <circle cx="104" cy="54" r="13" fill="#253652" stroke="#ffffff" stroke-width="3"/>
-                  <circle cx="104" cy="54" r="5" fill="#cbd5e1"/>
-                </svg>
-                <span id="road-boost-flame" class="road-boost-flame hidden">🔥</span>
-              </div>
-
-              <!-- Route progress bar to the fun destination -->
-              <div id="road-route-dots" class="road-route-dots" aria-hidden="true">
-                <span class="route-dot current">⛽</span>
-                <span class="route-dot">🛣️</span>
-                <span class="route-dot">🛣️</span>
-                <span id="road-dest-dot" class="route-dot">🎢</span>
-              </div>
+            <!-- Touch / Click D-Pad for iPads & Chromebooks -->
+            <div class="chomp-dpad" role="group" aria-label="Maze direction controls">
+              <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move Up">▲</button>
+              <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move Left">◀</button>
+              <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move Down">▼</button>
+              <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move Right">▶</button>
             </div>
-
-            <div id="road-choices" class="road-choices" role="group" aria-label="Choose the highway sign answer">
-              <!-- 3 green highway sign answer buttons populated by JS -->
-            </div>
-            <p class="space-controls-hint">⌨️ Use <strong>← →</strong> arrow keys to pick a road sign &amp; <strong>Spacebar</strong> to fill gas — or tap a sign!</p>
+            <p class="space-controls-hint">⌨️ Use <strong>↑ ↓ ← →</strong> arrow keys (or WASD / D-Pad) to chomp through the maze!</p>
           </div>
         </div>
       </section>
@@ -826,7 +771,7 @@
   <!-- Print-only Student PIN Cards Sheet -->
   <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=18"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

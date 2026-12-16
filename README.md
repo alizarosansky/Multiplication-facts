@@ -15,7 +15,7 @@ A fun, stress-free 1–12 multiplication fact game for 3rd graders.
   - **🃏 Critter Match** — memory card flip game matching facts (`4 × 6`) with answers (`24`)
   - **🧁 Critter Bakery** — reverse multiplication! Pick 2 frosted cupcakes that multiply to bake the customer's target number
   - **👾 Space Blasters** — Galaga-style alien attack! Fire lasers from your critter spaceship to blast the alien with the right answer
-  - **🏎️ Critter Road Trip** — arcade highway driving! Cruise in your critter car and solve math facts at fun roadside stops (Gas Station, Ice Cream Stand, Rainbow Bridge, Carnival, Finish Line!)
+  - **🟡 Critter Chomp** — Pac-Man style arcade maze! Chomp golden pellets with arrow keys, WASD, or the touch D-Pad and eat the glowing orb with the right answer!
 - **Time-based star rewards** — earn **1 ⭐ for every minute** of active practice (10 ⭐ per 10-minute session), taking all speed pressure off
 - **12 Adoptable Critter Buddies** — spend stars ⭐ earned from practice time to adopt new animal friends
 - **Personal Critter Boutiques** — each animal has its own unique outfits, backdrops, and treats (and outfits stay in that animal's own closet!)
