@@ -2861,6 +2861,24 @@
     positionChompActors();
   }
 
+  function handleChompGhostCollision() {
+    if (currentSolved || sessionPaused) return;
+    currentSolved = true;
+    playGentleRetrySound();
+    setSpeech("Boo! The ghost tagged you — restarting with a fresh question!", "encourage");
+
+    if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+    autoAdvanceTimerId = setTimeout(() => {
+      autoAdvanceTimerId = null;
+      if (!screens.play.classList.contains("active") || selectedGame !== "chomp") return;
+      if (!sessionTimeUp) {
+        startChompRound(true, true);
+      } else {
+        showCelebrationScreen();
+      }
+    }, 680);
+  }
+
   function startChompGhostLoop() {
     stopChompGhost();
     chompGhostTimerId = setInterval(() => {
@@ -2874,8 +2892,7 @@
       positionChompActors();
 
       if (chompGhost.x === chompPlayer.x && chompGhost.y === chompPlayer.y) {
-        playTapSound();
-        setSpeech("Hehe! Excuse me, friend! Keep chomping toward the answer orb! 👻", "neutral");
+        handleChompGhostCollision();
       }
     }, 640);
   }
@@ -2952,6 +2969,12 @@
 
     chompPlayer = { x: nx, y: ny };
     positionChompActors();
+
+    // If the critter bumps into the ghost, restart with a different question!
+    if (chompGhost.x === nx && chompGhost.y === ny) {
+      handleChompGhostCollision();
+      return;
+    }
 
     const key = `${nx},${ny}`;
 
