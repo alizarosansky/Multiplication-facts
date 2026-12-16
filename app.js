@@ -972,6 +972,8 @@
   let chompPlayer = { x: 5, y: 3 };
   let chompGhost = { x: 1, y: 2 };
   let chompGhostTimerId = null;
+  let chompMazeIndex = 0;
+  let chompLevel = 1;
   let chompPelletsEaten = 0;
   let chompPellets = new Set();
   let chompOrbs = []; // [{ x, y, value, isCorrect, el, eaten }]
@@ -1982,6 +1984,8 @@
       spaceWave = 1;
       startSpaceWave(false);
     } else if (selectedGame === "chomp") {
+      chompMazeIndex = 0;
+      chompLevel = 1;
       chompPelletsEaten = 0;
       startChompRound(false, true);
     } else {
@@ -2780,15 +2784,57 @@
 
   // ---------------------------------------------------------
   // MINI-GAME 6: CRITTER CHOMP (PAC-MAN STYLE MAZE)
+  // 4 distinct layouts — clear every pellet to unlock the next maze!
   // ---------------------------------------------------------
-  const CHOMP_MAZE = [
-    "...........",
-    ".##.###.##.",
-    "...........",
-    ".#.##.##.#.",
-    "...........",
-    ".##.###.##.",
-    "..........."
+  const CHOMP_MAZES = [
+    {
+      name: "Classic Arcade",
+      grid: [
+        "...........",
+        ".##.###.##.",
+        "...........",
+        ".#.##.##.#.",
+        "...........",
+        ".##.###.##.",
+        "..........."
+      ]
+    },
+    {
+      name: "Twin Chambers",
+      grid: [
+        "...........",
+        ".#.#...#.#.",
+        "...........",
+        ".##.#.#.##.",
+        "...........",
+        ".#.#...#.#.",
+        "..........."
+      ]
+    },
+    {
+      name: "Diamond Vault",
+      grid: [
+        "...........",
+        ".###.#.###.",
+        "...........",
+        ".##.....##.",
+        "...........",
+        ".###.#.###.",
+        "..........."
+      ]
+    },
+    {
+      name: "Starlight Lanes",
+      grid: [
+        "...........",
+        ".#.##.##.#.",
+        "...........",
+        ".#.#...#.#.",
+        "...........",
+        ".#.##.##.#.",
+        "..........."
+      ]
+    }
   ];
   const CHOMP_COLS = 11;
   const CHOMP_ROWS = 7;
@@ -2798,7 +2844,7 @@
     { x: 0, y: 6 },
     { x: 10, y: 6 }
   ];
-  // Friendly loop patrol for the goofy ghost
+  // Friendly loop patrol for the goofy ghost (open on all 4 maze layouts)
   const CHOMP_GHOST_PATH = [
     { x: 0, y: 2 }, { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 },
     { x: 5, y: 2 }, { x: 6, y: 2 }, { x: 7, y: 2 }, { x: 8, y: 2 }, { x: 9, y: 2 },
@@ -2808,6 +2854,14 @@
   ];
   let chompGhostPathIdx = 0;
 
+  function getCurrentChompMaze() {
+    return CHOMP_MAZES[chompMazeIndex % CHOMP_MAZES.length];
+  }
+
+  function updateChompHudBadge() {
+    elChompPelletsBadge.textContent = `Maze ${chompLevel} • 🟡 ${chompPellets.size} left`;
+  }
+
   function playWakaSound() {
     chompWakaToggle = !chompWakaToggle;
     playTone(chompWakaToggle ? 360 : 460, 0, 0.065, "triangle", 0.08);
@@ -2815,7 +2869,7 @@
 
   function isChompWall(x, y) {
     if (x < 0 || x >= CHOMP_COLS || y < 0 || y >= CHOMP_ROWS) return true;
-    return CHOMP_MAZE[y][x] === "#";
+    return getCurrentChompMaze().grid[y][x] === "#";
   }
 
   function positionChompActors() {
@@ -2824,6 +2878,7 @@
   }
 
   function renderChompMazeDom() {
+    const mazeGrid = getCurrentChompMaze().grid;
     elChompGrid.innerHTML = "";
     const orbMap = new Map();
     chompOrbs.forEach((o) => {
@@ -2834,7 +2889,7 @@
       for (let x = 0; x < CHOMP_COLS; x++) {
         const cell = document.createElement("div");
         const key = `${x},${y}`;
-        cell.className = "maze-cell" + (CHOMP_MAZE[y][x] === "#" ? " wall" : "");
+        cell.className = "maze-cell" + (mazeGrid[y][x] === "#" ? " wall" : "");
         cell.dataset.x = String(x);
         cell.dataset.y = String(y);
 
@@ -2857,7 +2912,7 @@
 
     const buddy = getActiveBuddy();
     elChompPlayer.innerHTML = `<div class="chomp-player-inner">${renderCritterSvg(buddy, true)}</div>`;
-    elChompPelletsBadge.textContent = `🟡 ${chompPelletsEaten} dots`;
+    updateChompHudBadge();
     positionChompActors();
   }
 
@@ -2872,11 +2927,36 @@
       autoAdvanceTimerId = null;
       if (!screens.play.classList.contains("active") || selectedGame !== "chomp") return;
       if (!sessionTimeUp) {
-        startChompRound(true, true);
+        // Reset positions and question, but KEEP already-chomped pellets so they can finish the board!
+        chompPlayer = { x: 5, y: 3 };
+        chompGhostPathIdx = 0;
+        chompGhost = { ...CHOMP_GHOST_PATH[0] };
+        startChompRound(true, false);
       } else {
         showCelebrationScreen();
       }
     }, 680);
+  }
+
+  function advanceToNextChompMaze() {
+    currentSolved = true;
+    chompLevel += 1;
+    chompMazeIndex = (chompMazeIndex + 1) % CHOMP_MAZES.length;
+    const nextMaze = getCurrentChompMaze();
+    playCelebrateSound();
+    launchConfetti(85);
+    setSpeech(`🎉 BOARD CLEARED! Welcome to Maze ${chompLevel}: ${nextMaze.name}! 🟡`, "success");
+
+    if (autoAdvanceTimerId) clearTimeout(autoAdvanceTimerId);
+    autoAdvanceTimerId = setTimeout(() => {
+      autoAdvanceTimerId = null;
+      if (!screens.play.classList.contains("active") || selectedGame !== "chomp") return;
+      if (!sessionTimeUp) {
+        startChompRound(true, true);
+      } else {
+        showCelebrationScreen();
+      }
+    }, 1050);
   }
 
   function startChompGhostLoop() {
@@ -2899,6 +2979,7 @@
 
   function startChompRound(keepSpeech = false, resetBoard = false) {
     const q = pullNextQuestion();
+    const mazeGrid = getCurrentChompMaze().grid;
     currentQuestion = q;
     currentSolved = false;
     currentMissed = false;
@@ -2910,14 +2991,12 @@
       chompPlayer = { x: 5, y: 3 };
       chompGhostPathIdx = 0;
       chompGhost = { ...CHOMP_GHOST_PATH[0] };
-    }
 
-    // Refill pellets whenever board starts or pellets run low
-    if (resetBoard || chompPellets.size < 12) {
+      // Fill every open corridor with golden pellets for the new maze layout
       chompPellets = new Set();
       for (let y = 0; y < CHOMP_ROWS; y++) {
         for (let x = 0; x < CHOMP_COLS; x++) {
-          if (CHOMP_MAZE[y][x] === "." && !(x === chompPlayer.x && y === chompPlayer.y)) {
+          if (mazeGrid[y][x] === "." && !(x === chompPlayer.x && y === chompPlayer.y)) {
             chompPellets.add(`${x},${y}`);
           }
         }
@@ -2934,7 +3013,7 @@
     }
     lastChompAnswerCorner = choices.indexOf(q.answer);
 
-    // If the player is standing right on one of the 4 corners, move them 1 step inward so they don't auto-eat on spawn
+    // If the player is standing right on one of the 4 corners, move them to center so they don't auto-eat on spawn
     if (CHOMP_ORB_CORNERS.some((c) => c.x === chompPlayer.x && c.y === chompPlayer.y)) {
       chompPlayer = { x: 5, y: 3 };
     }
@@ -2952,7 +3031,7 @@
     });
 
     if (!keepSpeech) {
-      setSpeech("Chomp through the maze with arrow keys and eat the orb with the right answer! 🟡", "neutral");
+      setSpeech(`Maze ${chompLevel}: ${getCurrentChompMaze().name} — chomp dots & eat the right answer orb! 🟡`, "neutral");
     }
 
     renderChompMazeDom();
@@ -2982,13 +3061,19 @@
     if (chompPellets.has(key)) {
       chompPellets.delete(key);
       chompPelletsEaten += 1;
-      elChompPelletsBadge.textContent = `🟡 ${chompPelletsEaten} dots`;
+      updateChompHudBadge();
       const cell = elChompGrid.querySelector(`.maze-cell[data-x="${nx}"][data-y="${ny}"]`);
       if (cell) {
         const dot = cell.querySelector(".maze-pellet");
         if (dot) dot.remove();
       }
       playWakaSound();
+
+      // If they just chomped the VERY LAST pellet on the board, unlock the next maze layout!
+      if (chompPellets.size === 0) {
+        advanceToNextChompMaze();
+        return;
+      }
     }
 
     // Check if player chomped an Answer Orb!
@@ -3022,7 +3107,11 @@
           autoAdvanceTimerId = null;
           if (!screens.play.classList.contains("active")) return;
           if (!sessionTimeUp) {
-            startChompRound(true, false);
+            if (chompPellets.size === 0) {
+              advanceToNextChompMaze();
+            } else {
+              startChompRound(true, false);
+            }
           } else {
             showCelebrationScreen();
           }
